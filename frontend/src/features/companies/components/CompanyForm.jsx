@@ -1,0 +1,116 @@
+import * as React from "react";
+import { SchemaForm, buildInitialFormData } from "@/components/common/SchemaForm";
+import { useGetClientsQuery } from "@/features/clients/api/clientsApiSlice";
+import { Spinner } from "@/components/ui/spinner";
+import { getCountryByCode, DEFAULT_COUNTRY_CODE } from "@/data/countries";
+
+/**
+ * Reusable company form shared by AddCompany and EditCompany.
+ */
+export function CompanyForm({ mode = "add", initialCompany = null, submitting, onSubmit }) {
+  const { data: clients = [], isLoading: clientsLoading } = useGetClientsQuery();
+  const isEdit = mode === "edit";
+
+  const overrides = React.useMemo(() => {
+    if (!initialCompany) {
+      return {
+        _primary_color: "#3b82f6",
+        _country: getCountryByCode(DEFAULT_COUNTRY_CODE)?.name ?? "Ethiopia",
+      };
+    }
+    return {
+      _name: initialCompany.name ?? "",
+      _email: initialCompany.email ?? "",
+      _phone: initialCompany.phone ?? "",
+      _website: initialCompany.website ?? "",
+      _street: initialCompany.street ?? "",
+      _city: initialCompany.city ?? "",
+      _stateprovince: initialCompany.stateprovince ?? "",
+      _country: initialCompany.country ?? "",
+      _zippostal_code: initialCompany.zippostal_code ?? "",
+      _primary_color: initialCompany.primary_color ?? "#3b82f6",
+      _default_tax_rate: initialCompany.default_tax_rate ?? "",
+      record_client_id: initialCompany.record_client_id ?? "",
+    };
+  }, [initialCompany]);
+
+  const schema = React.useMemo(
+    () => ({
+      _name: { type: "text", label: "Company Name", placeholder: "Company name", group: 1, required: true },
+      _email: { type: "email", label: "Email", placeholder: "company@example.com", group: 1, required: true },
+      _phone: { type: "phone", label: "Phone", placeholder: "Phone number", group: 1 },
+      _website: { type: "url", label: "Website", placeholder: "https://...", group: 1 },
+      record_client_id: {
+        type: "select",
+        label: "Client",
+        placeholder: "Select a client",
+        group: 1,
+        required: true,
+        options: clients.map((c) => ({ value: c.id, label: c.full_name })),
+      },
+      
+      _street: { type: "text", label: "Street", placeholder: "Street address", group: 2 },
+      _city: { type: "text", label: "City", placeholder: "City", group: 2 },
+      _stateprovince: { type: "text", label: "State / Province", placeholder: "State or Province", group: 2 },
+      _country: { type: "country", label: "Country", placeholder: "Select country", group: 2 },
+      _zippostal_code: { type: "text", label: "Zip / Postal Code", placeholder: "Zip or Postal code", group: 2 },
+      
+      _primary_color: { type: "color", label: "Primary Color", group: 3 },
+      _default_tax_rate: { type: "number", label: "Default Tax Rate (%)", placeholder: "0.00", group: 3 },
+    }),
+    [clients]
+  );
+
+  const [formData, setFormData] = React.useState(() =>
+    buildInitialFormData(schema, overrides)
+  );
+
+  const groups = [
+    { id: 1, name: "Basic Information" },
+    { id: 2, name: "Location" },
+    { id: 3, name: "Preferences & Tax" },
+  ];
+
+  const handleSubmit = () => {
+    const payload = {
+      _name: formData._name.value,
+      _email: formData._email.value,
+      _phone: formData._phone.value,
+      _website: formData._website.value,
+      _street: formData._street.value,
+      _city: formData._city.value,
+      _stateprovince: formData._stateprovince.value,
+      _country: formData._country.value,
+      _zippostal_code: formData._zippostal_code.value,
+      _primary_color: formData._primary_color.value,
+      _default_tax_rate: formData._default_tax_rate.value ? Number(formData._default_tax_rate.value) : null,
+      record_client_id: formData.record_client_id.value,
+    };
+
+    if (isEdit && initialCompany?.id != null) {
+      payload.id = initialCompany.id;
+    }
+
+    onSubmit(payload);
+  };
+
+  if (clientsLoading) {
+    return (
+      <div className="flex justify-center py-12">
+        <Spinner />
+      </div>
+    );
+  }
+
+  return (
+    <SchemaForm
+      schema={schema}
+      groups={groups}
+      formData={formData}
+      setFormData={setFormData}
+      onSubmit={handleSubmit}
+      submitLabel={isEdit ? "Update Company" : "Create Company"}
+      loading={submitting}
+    />
+  );
+}
