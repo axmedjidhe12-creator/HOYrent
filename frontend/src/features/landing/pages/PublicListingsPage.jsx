@@ -5,7 +5,6 @@ import { Building2 } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { ErrorAlert } from "@/components/error-alert";
 import LandingLayout from "../components/LandingLayout";
-import PageHero from "../components/PageHero";
 import { PropertyCard } from "../components/PropertyCard";
 import { PropertySearchBar, PRICE_RANGES } from "../components/PropertySearchBar";
 import { useGetPublicPropertiesQuery } from "../api/publicPropertiesApiSlice";
@@ -48,15 +47,17 @@ export default function PublicListingsPage() {
 
   return (
     <LandingLayout>
-      <PageHero
-        eyebrow="Listings"
-        title="Verified listings"
-        subtitle="Browse inspected, fraud-free rental homes."
-      >
-        <PropertySearchBar className="mt-6 max-w-4xl" initialValues={initialValues} />
-      </PageHero>
+      <section className="border-b bg-linear-to-b from-primary/5 to-background">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+          <h1 className="text-3xl font-bold tracking-tight">Verified Listings</h1>
+          <p className="mt-1 text-muted-foreground">
+            Browse inspected, fraud-free rental homes.
+          </p>
+          <PropertySearchBar className="mt-6 max-w-3xl" initialValues={initialValues} />
+        </div>
+      </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         {isError || data?.error ? (
           <ErrorAlert
             title="Failed to load listings"

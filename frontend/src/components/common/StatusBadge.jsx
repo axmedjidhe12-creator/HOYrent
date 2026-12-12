@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /**
- * HOOYrent status pill colors (from the design system).
+ * Status pill colours.
  * Each tone has a light and dark variant.
  */
 const TONES = {

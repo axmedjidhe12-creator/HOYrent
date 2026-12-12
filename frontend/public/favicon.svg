@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
-  <rect width="36" height="36" rx="8" fill="#1E3A5F"/>
-  <path d="M5 17L18 6L31 17" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M24 11V7H27.5V14" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="18" cy="19" r="3.4" fill="#F07C22"/>
-  <path d="M16.2 21.8L15.1 28.5H20.9L19.8 21.8H16.2Z" fill="#F07C22"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-31.5 0 166 166">
+  <style>.mark{fill:#151D37}@media (prefers-color-scheme:dark){.mark{fill:#FFFFFF}}</style>
+  <path class="mark" d="M0 45 L51.5 0 L103 45 L96.95 51.9 L51.5 12.2 L6.05 51.9 Z M74 9 H88 V34 L74 22 Z M14 40 H23 V80 H14 Z M80 40 H89 V80 H80 Z M14 75 H89 V80 Q89 87 82 87 H21 Q14 87 14 80 Z M38 84 H65 V106 L59 110 V115 L65 119 V128 L61 131 V135 L65 139 V151 L54 165 L52 165 V93 H46 V160 L38 152 Z"/>
+  <path fill="#FA711B" d="M41.5 73 V58 A10 10 0 0 1 61.5 58 V73 Z"/>
 </svg>

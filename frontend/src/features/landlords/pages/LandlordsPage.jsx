@@ -14,6 +14,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { setEditId } from "@/app/slices/commonSlice";
 import { DataTable } from "@/components/common/DataTable";
 import { ErrorAlert } from "@/components/error-alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -22,8 +23,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PageContainer } from "@/components/common/PageContainer";
-import { StatusBadge } from "@/components/common/StatusBadge";
 
+function statusVariant(status) {
+  if (status === "verified") return "default";
+  if (status === "rejected") return "destructive";
+  return "secondary";
+}
 
 export default function LandlordsPage() {
   const navigate = useNavigate();
@@ -91,7 +96,9 @@ export default function LandlordsPage() {
         header: "Status",
         enableHiding: true,
         cell: ({ row }) => (
-          <StatusBadge status={row.original.verification_status} />
+          <Badge variant={statusVariant(row.original.verification_status)}>
+            {row.original.verification_status}
+          </Badge>
         ),
       },
     ];

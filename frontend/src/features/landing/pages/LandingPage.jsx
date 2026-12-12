@@ -2,10 +2,13 @@ import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  ShieldCheck,
   Search,
   ListChecks,
   KeyRound,
+  Home,
   Building2,
+  Users2,
 } from "lucide-react";
 
 import { selectCurrentToken, selectCurrentUser } from "@/features/auth/store/authSlice";
@@ -46,7 +49,7 @@ const HOW_IT_WORKS = [
 
 const FAQS = [
   {
-    question: "What does “verified” mean on HOOYrent?",
+    question: "What does “verified” mean on HooyRent?",
     answer:
       "Every landlord and property goes through an inspection and verification process before being listed. This protects tenants from fraud and guarantees the listing is genuine.",
   },
@@ -79,58 +82,46 @@ export default function LandingPage() {
   return (
     <LandingLayout>
       {/* Hero */}
-      <section id="home" className="relative overflow-hidden bg-[#1E3A5F]">
-        <svg
-          className="pointer-events-none absolute -right-10 top-6 hidden opacity-10 lg:block"
-          width="420"
-          height="180"
-          viewBox="0 0 320 140"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path d="M20 120L160 18L300 120" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M235 72V34H260V90" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <svg
-          className="pointer-events-none absolute -left-16 bottom-0 hidden opacity-[0.06] lg:block"
-          width="300"
-          height="130"
-          viewBox="0 0 320 140"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path d="M20 120L160 18L300 120" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-
-        <div className="relative mx-auto flex max-w-7xl flex-col items-center gap-8 px-4 py-16 text-center sm:px-6 md:py-24">
-          <div className="flex max-w-3xl flex-col items-center gap-4">
-            <h1 className="font-heading text-4xl font-bold tracking-tight text-balance text-white sm:text-5xl">
-              Find your <span className="text-[#F07C22]">verified</span> home
+      <section
+        id="home"
+        className="border-b bg-linear-to-b from-primary/5 to-background"
+      >
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+          <div className="flex flex-col gap-6">
+            <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+              Your Trusted Path to a{" "}
+              <span className="text-primary">Verified Rental Home.</span>
             </h1>
-            <p className="max-w-2xl text-lg text-pretty text-white/85">
-              Fair, transparent, and fraud-free. {appName} verifies every
-              property and landlord, and your place in the rental queue is
-              always visible.
+            <p className="max-w-md text-lg text-muted-foreground">
+              Fair, transparent, and fraud-free. {appName} ensures verified
+              properties and landlords for your peace of mind.
             </p>
+            <PropertySearchBar className="max-w-xl" />
           </div>
-          <PropertySearchBar className="w-full max-w-4xl text-left" />
+
+          <div className="relative hidden lg:block">
+            <div className="aspect-4/3 w-full overflow-hidden rounded-2xl bg-primary/10">
+              <div className="flex size-full items-center justify-center">
+                <Home className="size-24 text-primary/40" />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Featured Verified Properties */}
-      <section id="listings" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <section id="listings" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="mb-8 flex items-end justify-between gap-4">
           <div>
-            <h2 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
-              Featured verified properties
+            <h2 className="text-2xl font-semibold tracking-tight">
+              Featured Verified Properties
             </h2>
             <p className="mt-1 text-muted-foreground">
-              Every listing is landlord-verified and inspected for accurate
-              photos and pricing.
+              Handpicked homes, inspected and ready for you.
             </p>
           </div>
-          <Button variant="link" nativeButton={false} render={<Link to="/listings" />}>
-            Browse all properties
+          <Button variant="outline" nativeButton={false} render={<Link to="/listings" />}>
+            View all
             <ArrowRight />
           </Button>
         </div>
@@ -154,35 +145,27 @@ export default function LandingPage() {
       </section>
 
       {/* How It Works */}
-      <section id="how-it-works" className="border-y bg-card">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-          <div className="mb-10 max-w-xl">
-            <h2 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
-              How {appName} works
-            </h2>
+      <section id="how-it-works" className="border-y bg-muted/30">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <div className="mb-10 text-center">
+            <h2 className="text-2xl font-semibold tracking-tight">How It Works</h2>
             <p className="mt-1 text-muted-foreground">
-              A transparent, queue-based rental process built for fairness and
-              peace of mind.
+              A transparent process built to protect tenants and landlords.
             </p>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-8 sm:grid-cols-3">
             {HOW_IT_WORKS.map((step, index) => (
-              <div
-                key={step.title}
-                className="flex flex-col gap-4 rounded-xl border bg-background p-6"
-              >
-                <div className="relative flex size-12 items-center justify-center rounded-lg border bg-card text-primary">
-                  <step.icon className="size-6" />
-                  <span className="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-foreground">
+              <div key={step.title} className="flex flex-col items-center text-center">
+                <div className="relative mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                  <step.icon className="size-7" />
+                  <span className="absolute -right-1 -top-1 flex size-6 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                     {index + 1}
                   </span>
                 </div>
-                <div>
-                  <h3 className="font-heading text-lg font-semibold">{step.title}</h3>
-                  <p className="mt-1.5 text-sm text-pretty text-muted-foreground">
-                    {step.description}
-                  </p>
-                </div>
+                <h3 className="font-semibold">{step.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {step.description}
+                </p>
               </div>
             ))}
           </div>
@@ -192,7 +175,7 @@ export default function LandingPage() {
       {/* FAQ */}
       <section id="faq" className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <div className="mb-8 text-center">
-          <h2 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
+          <h2 className="text-2xl font-semibold tracking-tight">
             Frequently Asked Questions
           </h2>
           <p className="mt-1 text-muted-foreground">
@@ -210,65 +193,33 @@ export default function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
-        <div className="relative overflow-hidden rounded-2xl bg-[#1E3A5F] p-8 md:p-12">
-          <svg
-            className="pointer-events-none absolute -right-6 -top-4 hidden opacity-10 md:block"
-            width="260"
-            height="120"
-            viewBox="0 0 320 140"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path d="M20 120L160 18L300 120" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M235 72V34H260V90" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <div className="relative grid gap-10 md:grid-cols-2">
-            <div className="flex flex-col items-start gap-3">
-              <h2 className="font-heading text-2xl font-bold text-white sm:text-3xl">
-                Own a property?
-              </h2>
-              <p className="max-w-md text-white/85">
-                Get your landlord badge verified, manage incoming rental
-                queues, and fill vacancies faster with trusted tenants.
-              </p>
-              <Button
-                variant="brand"
-                size="lg"
-                className="mt-2 h-11 px-5"
-                nativeButton={false}
-                render={
-                  <Link to={isAuthenticated ? "/landlords" : "/auth/signup?role=landlord"} />
-                }
-              >
-                <Building2 />
-                List your verified property
-              </Button>
-            </div>
-
-            <div className="flex flex-col items-start gap-3 md:border-l md:border-white/15 md:pl-10">
-              <h2 className="font-heading text-2xl font-bold text-white sm:text-3xl">
-                Looking for a home?
-              </h2>
-              <p className="max-w-md text-white/85">
-                Browse verified listings for free and join a fair, transparent
-                rental queue.
+      <section className="border-t bg-primary/5">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <div className="mb-10 text-center">
+            <h2 className="text-2xl font-semibold tracking-tight">
+              Ready to Rent or List?
+            </h2>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div className="flex flex-col items-start gap-3 rounded-xl border bg-background p-6">
+              <div className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Users2 className="size-6" />
+              </div>
+              <h3 className="text-lg font-semibold">Tenants</h3>
+              <p className="text-sm text-muted-foreground">
+                Find your verified home and join a fair rental queue.
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Button
-                  size="lg"
-                  className="h-11 bg-white px-5 text-[#1E3A5F] hover:bg-white/90"
                   nativeButton={false}
                   render={<Link to="/listings" />}
                 >
-                  Find your verified home
+                  Find Your Verified Home
                   <ArrowRight />
                 </Button>
                 {!isAuthenticated ? (
                   <Button
                     variant="ghost"
-                    size="lg"
-                    className="h-11 px-5 text-white hover:bg-white/10 hover:text-white"
                     nativeButton={false}
                     render={<Link to="/auth/signup?role=tenant" />}
                   >
@@ -276,6 +227,27 @@ export default function LandingPage() {
                   </Button>
                 ) : null}
               </div>
+            </div>
+
+            <div className="flex flex-col items-start gap-3 rounded-xl border bg-background p-6">
+              <div className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <ShieldCheck className="size-6" />
+              </div>
+              <h3 className="text-lg font-semibold">Landlords</h3>
+              <p className="text-sm text-muted-foreground">
+                List your verified property and reach trusted tenants.
+              </p>
+              <Button
+                className="mt-2"
+                variant="outline"
+                nativeButton={false}
+                render={
+                  <Link to={isAuthenticated ? "/landlords" : "/auth/signup?role=landlord"} />
+                }
+              >
+                List Your Verified Property
+                <ArrowRight />
+              </Button>
             </div>
           </div>
         </div>

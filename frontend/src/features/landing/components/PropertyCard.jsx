@@ -4,11 +4,11 @@ import {
   BathIcon,
   RulerIcon,
   MapPinIcon,
+  CheckCircle2Icon,
   ImageIcon,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { VerifiedBadge } from "@/components/common/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { getPropertyImageSrc, normalizePropertyImages } from "@/features/properties/components/PropertyImagesField";
@@ -25,7 +25,7 @@ export function PropertyCard({ property }) {
   const location = [property.city, property.country].filter(Boolean).join(", ");
 
   return (
-    <Card className="overflow-hidden pt-0 transition-all hover:shadow-md hover:ring-1 hover:ring-primary/30">
+    <Card className="overflow-hidden pt-0 transition-all hover:shadow-md hover:ring-1 hover:ring-primary/20">
       <Link to={`/listings/${property.id}`} className="block">
         <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
           {cover ? (
@@ -41,7 +41,10 @@ export function PropertyCard({ property }) {
             </div>
           )}
           {property.is_verified ? (
-            <VerifiedBadge className="absolute left-3 top-3" />
+            <Badge className="absolute left-3 top-3 gap-1 bg-primary text-primary-foreground shadow-sm">
+              <CheckCircle2Icon className="size-3.5" />
+              Verified
+            </Badge>
           ) : null}
           {property.status === "rented" ? (
             <Badge
@@ -58,7 +61,7 @@ export function PropertyCard({ property }) {
         <div className="flex items-start justify-between gap-2">
           <Link
             to={`/listings/${property.id}`}
-            className="line-clamp-1 font-heading font-semibold hover:text-primary"
+            className="line-clamp-1 font-semibold hover:text-primary"
           >
             {property.title}
           </Link>
@@ -72,7 +75,7 @@ export function PropertyCard({ property }) {
           {location || "Location not set"}
         </p>
 
-        <p className="font-heading text-lg font-bold text-primary tabular-nums">
+        <p className="text-lg font-semibold text-primary">
           {formatPrice(property.price, property.currency)}
           <span className="text-sm font-normal text-muted-foreground">
             {" "}

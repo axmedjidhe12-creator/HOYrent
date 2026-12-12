@@ -6,7 +6,6 @@ export default function TermsPage() {
 
   return (
     <ContentPage
-      eyebrow="Legal"
       title="Terms of Service"
       subtitle="The rules for using our platform."
     >

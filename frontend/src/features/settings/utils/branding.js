@@ -26,23 +26,17 @@ const DERIVED_CSS_VARS = [
 ];
 
 function applyDerivedTokens(root, colors) {
-  const sidebar = colors.sidebar ?? colors.background;
-  const sidebarText = colors.sidebarForeground ?? colors.foreground;
-  const tint = (amount) =>
-    `color-mix(in srgb, ${sidebarText} ${amount}%, transparent)`;
-
   const derived = {
     "--popover": colors.card ?? colors.background,
     "--popover-foreground": colors.cardForeground ?? colors.foreground,
-    "--sidebar": sidebar,
-    "--sidebar-foreground": sidebarText,
-    "--sidebar-primary": colors.brand ?? colors.primary,
-    "--sidebar-primary-foreground":
-      colors.brandForeground ?? colors.primaryForeground,
-    "--sidebar-accent": tint(10),
-    "--sidebar-accent-foreground": sidebarText,
-    "--sidebar-border": tint(14),
-    "--sidebar-ring": colors.brand ?? colors.ring,
+    "--sidebar": colors.background,
+    "--sidebar-foreground": colors.foreground,
+    "--sidebar-primary": colors.primary,
+    "--sidebar-primary-foreground": colors.primaryForeground,
+    "--sidebar-accent": colors.muted,
+    "--sidebar-accent-foreground": colors.foreground,
+    "--sidebar-border": colors.border,
+    "--sidebar-ring": colors.ring,
   };
 
   Object.entries(derived).forEach(([cssVar, value]) => {

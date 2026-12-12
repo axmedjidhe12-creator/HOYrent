@@ -99,28 +99,11 @@ export default function DashboardPage() {
 
   return (
     <PageContainer variant="full">
-      <div className="hooy-rise relative overflow-hidden rounded-2xl bg-[#1E3A5F] px-6 py-7 text-white shadow-sm sm:px-8">
-        <div className="pointer-events-none absolute -top-16 -left-10 size-56 rounded-full bg-[#F07C22]/20 blur-3xl" />
-        <svg
-          className="pointer-events-none absolute -right-6 -bottom-4 hidden opacity-10 sm:block"
-          width="260"
-          height="120"
-          viewBox="0 0 320 140"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path d="M20 120L160 18L300 120" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M235 72V34H260V90" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <div className="relative">
-          <p className="text-xs font-semibold tracking-wider text-[#F07C22] uppercase">
-            Dashboard
-          </p>
-          <h1 className="mt-1 font-heading text-2xl font-bold tracking-tight sm:text-3xl">
-            Welcome back, {user?.first_name || user?.username || "there"}
-          </h1>
-          <p className="mt-1 max-w-2xl text-white/75">{subtitle}.</p>
-        </div>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+        <p className="text-muted-foreground">
+          Welcome back, {user?.first_name} {user?.last_name}. {subtitle}.
+        </p>
       </div>
 
       {isLoading ? (

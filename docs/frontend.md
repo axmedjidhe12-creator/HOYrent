@@ -215,7 +215,7 @@ Bordered panel with optional `bg-muted/50` header — matches list table styling
 
 ### Flow
 
-1. `DEFAULT_BRANDING` in `brandingDefaults.js` (app name default: **HOOYrent**; navy `#1E3A5F` + orange `#F07C22` palette, Inter/Poppins fonts)
+1. `DEFAULT_BRANDING` in `brandingDefaults.js` (app name default: **HooyRent**)
 2. `main.jsx` applies defaults before React mounts
 3. `BrandingBootstrap` loads from API (`/api/branding` or `/api/branding/public`)
 4. `BrandingProvider` writes CSS variables on theme change

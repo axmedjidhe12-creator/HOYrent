@@ -62,7 +62,7 @@ export function PropertySearchBar({ initialValues = {}, className }) {
     <form
       onSubmit={handleSubmit}
       className={
-        "flex flex-col gap-3 rounded-xl border bg-card p-3 shadow-lg sm:flex-row sm:items-center " +
+        "flex flex-col gap-3 rounded-xl border bg-background p-3 shadow-sm sm:flex-row sm:items-center " +
         (className || "")
       }
     >
@@ -101,7 +101,7 @@ export function PropertySearchBar({ initialValues = {}, className }) {
         </SelectContent>
       </Select>
 
-      <Button type="submit" variant="brand" className="w-full sm:w-auto">
+      <Button type="submit" className="w-full sm:w-auto">
         <SearchIcon />
         Find My Home
       </Button>

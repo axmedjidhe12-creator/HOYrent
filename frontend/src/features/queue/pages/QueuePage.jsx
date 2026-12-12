@@ -48,7 +48,6 @@ import {
   isActiveTenantQueueStatus,
   isTenantApplicant as checkTenantApplicant,
 } from "@/utils/rentalQueue";
-import { StatusBadge } from "@/components/common/StatusBadge";
 
 function formatPropertyLabel(property) {
   if (!property) return "";
@@ -72,6 +71,14 @@ function formatUserLabel(user) {
   );
 }
 
+function statusVariant(status) {
+  if (status === "accepted") return "default";
+  if (status === "rejected" || status === "expired" || status === "cancelled") {
+    return "destructive";
+  }
+  if (status === "under_review") return "secondary";
+  return "outline";
+}
 
 function buildTenantColumns({ dispatch, navigate, isLeaving, onLeave }) {
   return [
@@ -108,7 +115,9 @@ function buildTenantColumns({ dispatch, navigate, isLeaving, onLeave }) {
       header: "Status",
       meta: { printValue: (row) => row.status },
       cell: ({ row }) => (
-        <StatusBadge status={row.original.status} />
+        <Badge variant={statusVariant(row.original.status)}>
+          {row.original.status}
+        </Badge>
       ),
     },
     {
@@ -203,7 +212,9 @@ function buildUserQueueColumns() {
       accessorKey: "status",
       header: "Status",
       cell: ({ row }) => (
-        <StatusBadge status={row.original.status} />
+        <Badge variant={statusVariant(row.original.status)}>
+          {row.original.status}
+        </Badge>
       ),
     },
     {
@@ -492,7 +503,9 @@ export default function QueuePage() {
                       {selectedQueueEntry.RequestProperty?.city || "—"}
                     </span>
                   </div>
-                  <StatusBadge status={selectedQueueEntry.status} />
+                  <Badge variant={statusVariant(selectedQueueEntry.status)}>
+                    {selectedQueueEntry.status}
+                  </Badge>
                   <span className="text-sm">
                     Position <strong>#{selectedQueueEntry.queue_position}</strong>
                   </span>

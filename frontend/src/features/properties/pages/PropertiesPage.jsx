@@ -19,6 +19,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { setEditId } from "@/app/slices/commonSlice";
 import { DataTable } from "@/components/common/DataTable";
 import { ErrorAlert } from "@/components/error-alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -39,9 +40,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { PageContainer } from "@/components/common/PageContainer";
-import { StatusBadge } from "@/components/common/StatusBadge";
-import { VerifiedBadge } from "@/components/common/BrandLogo";
 
+function statusVariant(status) {
+  if (status === "active") return "default";
+  if (status === "rented") return "secondary";
+  if (status === "inactive") return "destructive";
+  return "outline";
+}
 
 export default function PropertiesPage() {
   const navigate = useNavigate();
@@ -150,9 +155,11 @@ export default function PropertiesPage() {
         },
         cell: ({ row }) => (
           <div className="flex flex-wrap gap-1">
-            <StatusBadge status={row.original.status} />
+            <Badge variant={statusVariant(row.original.status)}>
+              {row.original.status}
+            </Badge>
             {row.original.is_verified ? (
-              <VerifiedBadge />
+              <Badge variant="outline">Verified</Badge>
             ) : null}
           </div>
         ),

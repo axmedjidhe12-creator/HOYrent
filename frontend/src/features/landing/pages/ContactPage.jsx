@@ -27,14 +27,13 @@ export default function ContactPage() {
 
   return (
     <ContentPage
-      eyebrow="Get in touch"
       title="Contact Us"
       subtitle={`Have a question? The ${appName} team is here to help.`}
     >
       <div className="grid gap-4 sm:grid-cols-3">
         {CONTACTS.map((contact) => (
-          <div key={contact.label} className="rounded-xl border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
-            <div className="mb-3 flex size-10 items-center justify-center rounded-lg bg-primary text-white [&_svg]:text-brand">
+          <div key={contact.label} className="rounded-xl border p-4">
+            <div className="mb-3 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <contact.icon className="size-5" />
             </div>
             <h2 className="text-base">{contact.label}</h2>

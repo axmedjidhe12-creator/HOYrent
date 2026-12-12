@@ -1,6 +1,6 @@
 # Documentation
 
-Technical documentation for HOOYrent.
+Technical documentation for the CodeBase SaaS template.
 
 ## Guides
 

@@ -17,6 +17,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { setEditId } from "@/app/slices/commonSlice";
 import { DataTable } from "@/components/common/DataTable";
 import { ErrorAlert } from "@/components/error-alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -28,10 +29,17 @@ import {
 import { PageContainer } from "@/components/common/PageContainer";
 import { selectCurrentUser } from "@/features/auth/store/authSlice";
 import { isActiveTenantQueueStatus } from "@/utils/rentalQueue";
-import { StatusBadge } from "@/components/common/StatusBadge";
 
 const MAX_QUEUE_ENTRIES = 5;
 
+function statusVariant(status) {
+  if (status === "accepted") return "default";
+  if (status === "rejected" || status === "expired" || status === "cancelled") {
+    return "destructive";
+  }
+  if (status === "under_review") return "secondary";
+  return "outline";
+}
 
 export default function RentalRequestsPage() {
   const navigate = useNavigate();
@@ -154,7 +162,9 @@ export default function RentalRequestsPage() {
         header: "Status",
         meta: { printValue: (row) => row.status },
         cell: ({ row }) => (
-          <StatusBadge status={row.original.status} />
+          <Badge variant={statusVariant(row.original.status)}>
+            {row.original.status}
+          </Badge>
         ),
       },
       {

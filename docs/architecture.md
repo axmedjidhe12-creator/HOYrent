@@ -1,6 +1,6 @@
 # Architecture
 
-High-level overview of HOOYrent.
+High-level overview of the CodeBase SaaS template.
 
 ---
 

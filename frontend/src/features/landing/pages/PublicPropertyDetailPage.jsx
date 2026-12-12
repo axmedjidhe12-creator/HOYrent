@@ -7,14 +7,13 @@ import {
   BathIcon,
   RulerIcon,
   MapPinIcon,
+  CheckCircle2Icon,
   ShieldCheckIcon,
 } from "lucide-react";
 
 import { selectCurrentToken, selectCurrentUser } from "@/features/auth/store/authSlice";
 import { usePermissions } from "@/hooks/usePermissions";
 import { Badge } from "@/components/ui/badge";
-import { VerifiedBadge } from "@/components/common/BrandLogo";
-import { StatusBadge } from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ErrorAlert } from "@/components/error-alert";
@@ -147,7 +146,7 @@ export default function PublicPropertyDetailPage() {
 
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div className="flex flex-col gap-2">
-            <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               {property.title}
             </h1>
             <p className="flex items-center gap-1 text-muted-foreground">
@@ -155,14 +154,21 @@ export default function PublicPropertyDetailPage() {
               {location || "Location not set"}
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              {property.is_verified ? <VerifiedBadge /> : null}
+              {property.is_verified ? (
+                <Badge className="gap-1">
+                  <CheckCircle2Icon className="size-3.5" />
+                  Verified
+                </Badge>
+              ) : null}
               <Badge variant="outline">{property.property_type}</Badge>
-              {property.status === "rented" ? <StatusBadge status="rented" /> : null}
+              {property.status === "rented" ? (
+                <Badge variant="secondary">Rented</Badge>
+              ) : null}
             </div>
           </div>
 
           <div className="text-right">
-            <p className="font-heading text-3xl font-bold text-primary tabular-nums">{priceLabel}</p>
+            <p className="text-2xl font-bold text-primary">{priceLabel}</p>
             <p className="text-sm text-muted-foreground">per month</p>
           </div>
         </div>
@@ -171,7 +177,7 @@ export default function PublicPropertyDetailPage() {
 
         <div className="mt-8 grid gap-8 md:grid-cols-3">
           <div className="md:col-span-2">
-            <h2 className="font-heading text-lg font-semibold">About this property</h2>
+            <h2 className="text-lg font-semibold">About this property</h2>
             <p className="mt-2 whitespace-pre-line text-muted-foreground">
               {property.description || "No description provided."}
             </p>
@@ -188,7 +194,7 @@ export default function PublicPropertyDetailPage() {
           </div>
 
           <div className="flex flex-col gap-4">
-            <div className="rounded-xl border bg-card p-4">
+            <div className="rounded-xl border p-4">
               <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 Location
               </h3>
@@ -197,10 +203,9 @@ export default function PublicPropertyDetailPage() {
               <DetailRow label="Country" value={property.country} />
             </div>
 
-            <div className="relative overflow-hidden rounded-xl border bg-card p-4 shadow-sm">
-              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-primary via-brand to-primary" />
+            <div className="rounded-xl border bg-primary/5 p-4">
               <div className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
-                <ShieldCheckIcon className="size-4 text-brand" />
+                <ShieldCheckIcon className="size-4 text-primary" />
                 Verified &amp; safe to apply
               </div>
 
@@ -219,8 +224,7 @@ export default function PublicPropertyDetailPage() {
                 </Button>
               ) : (
                 <Button
-                  variant="brand"
-                  className="hooy-shine h-10 w-full"
+                  className="w-full"
                   disabled={isApplying || !canJoin}
                   onClick={handleApply}
                 >

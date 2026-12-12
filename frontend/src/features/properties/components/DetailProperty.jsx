@@ -27,8 +27,6 @@ import {
   filterMyQueueEntries,
   propertyAcceptsQueueJoin,
 } from "@/utils/rentalQueue";
-import { StatusBadge } from "@/components/common/StatusBadge";
-import { VerifiedBadge } from "@/components/common/BrandLogo";
 
 function DetailRow({ label, value, icon: Icon }) {
   return (
@@ -42,6 +40,12 @@ function DetailRow({ label, value, icon: Icon }) {
   );
 }
 
+function statusVariant(status) {
+  if (status === "active") return "default";
+  if (status === "rented") return "secondary";
+  if (status === "inactive") return "destructive";
+  return "outline";
+}
 
 export default function DetailProperty({ propertyId }) {
   const navigate = useNavigate();
@@ -151,11 +155,11 @@ export default function DetailProperty({ propertyId }) {
         <div className="flex flex-col gap-1">
           <h3 className="text-lg font-semibold">{property.title}</h3>
           <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge status={property.status} />
+            <Badge variant={statusVariant(property.status)}>{property.status}</Badge>
             {property.is_verified ? (
-              <VerifiedBadge />
+              <Badge variant="outline">Verified</Badge>
             ) : (
-              <StatusBadge status="unverified" />
+              <Badge variant="secondary">Unverified</Badge>
             )}
             <Badge variant="outline">{property.property_type}</Badge>
           </div>

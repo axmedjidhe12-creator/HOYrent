@@ -62,9 +62,7 @@ const mainPermissions = async () => {
         await ensureUserPermission(1, i);
     }
 
-    // HR Manager also manages users (Add/Edit/View Users, View Detail) —
-    // limited to roles below HR Manager by utils/roleHierarchy.js.
-    const hrManagerPermissions = [1, 2, 3, 5, 6, 11, 12, 13, 14, 15, 16, 35, 36];
+    const hrManagerPermissions = [1, 11, 12, 13, 14, 15, 16, 35, 36];
     for (const permissionId of hrManagerPermissions) {
         await ensureRolePermission(2, permissionId, 1);
     }

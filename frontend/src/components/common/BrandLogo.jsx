@@ -1,33 +1,41 @@
 import { useBranding } from "@/hooks/useBranding";
 import { cn } from "@/lib/utils";
 
-const NAVY = "#1E3A5F";
-const ORANGE = "#F07C22";
+// Colours measured from the HooyRent logo.
+const ORANGE = "#FA711B";
 
-/**
- * The HOOYrent mark: roofline with chimney and an orange keyhole.
- * `tone="light"` draws the roof in white for navy/dark backgrounds.
- */
-export function BrandMark({ className, tone = "default" }) {
-  const roof = tone === "light" ? "#FFFFFF" : "currentColor";
+// House-and-key mark of the HooyRent logo (viewBox 103 x 166).
+const MARK_PATH = [
+  // roof with its eaves
+  "M0 45 L51.5 0 L103 45 L96.95 51.9 L51.5 12.2 L6.05 51.9 Z",
+  // chimney
+  "M74 9 H88 V34 L74 22 Z",
+  // walls
+  "M14 40 H23 V80 H14 Z",
+  "M80 40 H89 V80 H80 Z",
+  // floor
+  "M14 75 H89 V80 Q89 87 82 87 H21 Q14 87 14 80 Z",
+  // key blade with its teeth
+  "M38 84 H65 V106 L59 110 V115 L65 119 V128 L61 131 V135 L65 139 V151 L54 165 L52 165 V93 H46 V160 L38 152 Z",
+].join(" ");
+const DOOR_PATH = "M41.5 73 V58 A10 10 0 0 1 61.5 58 V73 Z";
+
+function HooyRentMark({ className }) {
   return (
     <svg
-      viewBox="0 0 36 36"
-      fill="none"
+      viewBox="0 0 103 166"
+      className={cn("h-7 w-auto shrink-0 text-[#151D37] dark:text-foreground", className)}
       aria-hidden="true"
-      className={cn("shrink-0", tone === "default" && "text-[#1E3A5F] dark:text-white", className)}
     >
-      <path d="M5 17L18 6L31 17" stroke={roof} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M24 11V7H27.5V14" stroke={roof} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="18" cy="19" r="3.4" fill={ORANGE} />
-      <path d="M16.2 21.8L15.1 28.5H20.9L19.8 21.8H16.2Z" fill={ORANGE} />
+      <path fill="currentColor" d={MARK_PATH} />
+      <path fill={ORANGE} d={DOOR_PATH} />
     </svg>
   );
 }
 
 /**
- * Square app icon. Renders the tenant's uploaded logo if branding has one,
- * otherwise the HOOYrent mark on a navy tile.
+ * Renders the tenant's custom logo image if configured in branding,
+ * or the HooyRent house-and-key mark.
  */
 export function BrandLogo({ className, alt }) {
   const { appName, logoUrl } = useBranding();
@@ -42,80 +50,23 @@ export function BrandLogo({ className, alt }) {
     );
   }
 
-  return (
-    <div
-      className={cn(
-        "flex size-7 shrink-0 items-center justify-center rounded-md",
-        className
-      )}
-      style={{ backgroundColor: NAVY }}
-      aria-hidden="true"
-    >
-      <BrandMark tone="light" className="size-[78%]" />
-    </div>
-  );
-}
-
-/** Splits "HOOYrent" into ["HOOY", "rent"] so the suffix can be orange. */
-function splitName(name) {
-  const match = /^(.*?)(rent)$/i.exec(name || "");
-  return match && match[1] ? [match[1], match[2]] : [name || "", ""];
+  return <HooyRentMark className={className} />;
 }
 
 /**
- * Full logo lockup: mark + two-tone wordmark + orange underline.
- * Use `inverted` on navy backgrounds (footer, auth side panel).
- * Falls back to the uploaded logo image when branding sets one.
+ * The app name. "HooyRent" is drawn like the logo: "Hooy" dark, "Rent" orange.
+ * Any other name a tenant sets in branding is shown as plain text.
  */
-export function BrandWordmark({ className, inverted = false }) {
-  const { appName, logoUrl } = useBranding();
-  const [head, tail] = splitName(appName);
+export function BrandName({ className }) {
+  const { appName } = useBranding();
+  const parts = /^(hooy)\s*(rent)$/i.exec(appName?.trim() ?? "");
 
-  if (logoUrl) {
-    return (
-      <span className={cn("inline-flex items-center gap-2", className)}>
-        <img src={logoUrl} alt={appName || "Logo"} className="h-8 w-auto object-contain" />
-        <span className={cn("font-heading text-lg font-bold", inverted ? "text-white" : "text-foreground")}>
-          {appName}
-        </span>
-      </span>
-    );
-  }
+  if (!parts) return <span className={className}>{appName}</span>;
 
   return (
-    <span className={cn("inline-flex items-center gap-1.5", className)} aria-label={appName}>
-      <BrandMark tone={inverted ? "light" : "default"} className="size-9" />
-      <span className="flex flex-col leading-none">
-        <span
-          className={cn(
-            "font-heading text-xl font-bold tracking-tight",
-            inverted ? "text-white" : "text-[#1E3A5F] dark:text-white"
-          )}
-        >
-          {head}
-          {tail ? <span style={{ color: ORANGE }}>{tail}</span> : null}
-        </span>
-        <span className="mt-1 h-[3px] w-full rounded-full" style={{ backgroundColor: ORANGE }} />
-      </span>
-    </span>
-  );
-}
-
-/** Navy shield with an orange check, used on verified landlords and properties. */
-export function VerifiedBadge({ className, label = "Verified" }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none text-white shadow-sm",
-        className
-      )}
-      style={{ backgroundColor: NAVY }}
-    >
-      <svg width="12" height="14" viewBox="0 0 18 20" fill="none" aria-hidden="true">
-        <path d="M9 1L2 4V9.5C2 14.1 5 18.2 9 19.5C13 18.2 16 14.1 16 9.5V4L9 1Z" fill={NAVY} stroke="#FFFFFF" strokeWidth="1.3" />
-        <path d="M6.2 10.2L8.1 12.1L12.2 7.8" stroke={ORANGE} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      {label}
+    <span className={cn("font-bold tracking-tight", className)}>
+      <span className="text-[#151D37] dark:text-foreground">{parts[1]}</span>
+      <span style={{ color: ORANGE }}>{parts[2]}</span>
     </span>
   );
 }

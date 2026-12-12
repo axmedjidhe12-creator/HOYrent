@@ -3,6 +3,7 @@ import {
   useGetLandlordQuery,
   useVerifyLandlordMutation,
 } from "@/features/landlords/api/landlordsApiSlice";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ErrorAlert } from "@/components/error-alert";
@@ -14,7 +15,6 @@ import {
   UserIcon,
   XCircleIcon,
 } from "lucide-react";
-import { StatusBadge } from "@/components/common/StatusBadge";
 
 function DetailRow({ label, value, icon: Icon }) {
   return (
@@ -28,6 +28,11 @@ function DetailRow({ label, value, icon: Icon }) {
   );
 }
 
+function statusVariant(status) {
+  if (status === "verified") return "default";
+  if (status === "rejected") return "destructive";
+  return "secondary";
+}
 
 function normalizeDocs(value) {
   if (!value) return [];
@@ -137,7 +142,9 @@ export default function DetailLandlord({ landlordId }) {
                 `${user?.first_name ?? ""} ${user?.last_name ?? ""}`.trim() ||
                 "Landlord"}
             </h3>
-            <StatusBadge status={landlord.verification_status} />
+            <Badge variant={statusVariant(landlord.verification_status)}>
+              {landlord.verification_status}
+            </Badge>
           </div>
         </div>
 

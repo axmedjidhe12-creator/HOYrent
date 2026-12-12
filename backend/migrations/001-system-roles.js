@@ -68,16 +68,9 @@ const systemRoles = async () => {
 
     await Role.upsert({ id: 1, role: 'Super Admin', plural: 'Super Admins', system: 1, added_by: 1, color: '#6366f1', updated_by: 1, record_client_id: null });
     await Role.upsert({ id: 2, role: 'HR Manager', plural: 'HR Managers', system: 1, added_by: 1, color: '#4f46e5', updated_by: 1, parent: 1, record_client_id: null });
-    await Role.upsert({ id: 3, role: 'Landlord', plural: 'Landlords', system: 1, added_by: 1, color: '#0f766e', updated_by: 1, parent: 2, record_client_id: null });
-    await Role.upsert({ id: 4, role: 'Tenant', plural: 'Tenants', system: 1, added_by: 1, color: '#0369a1', updated_by: 1, parent: 2, record_client_id: null });
-    await Role.upsert({ id: 5, role: 'Inspector', plural: 'Inspectors', system: 1, added_by: 1, color: '#b45309', updated_by: 1, parent: 2, record_client_id: null });
-
-    // `parent` is defined by the Role.hasMany(Role) association in server.js, not on the
-    // model itself, so upsert() above drops it when migrations run standalone. Set it directly.
-    // Hierarchy: Super Admin (1) > HR Manager (2) > Landlord (3), Tenant (4), Inspector (5).
-    await db.query('UPDATE Roles SET parent = NULL WHERE id = 1');
-    await db.query('UPDATE Roles SET parent = 1 WHERE id = 2');
-    await db.query('UPDATE Roles SET parent = 2 WHERE id IN (3, 4, 5)');
+    await Role.upsert({ id: 3, role: 'Landlord', plural: 'Landlords', system: 1, added_by: 1, color: '#0f766e', updated_by: 1, parent: 1, record_client_id: null });
+    await Role.upsert({ id: 4, role: 'Tenant', plural: 'Tenants', system: 1, added_by: 1, color: '#0369a1', updated_by: 1, parent: 1, record_client_id: null });
+    await Role.upsert({ id: 5, role: 'Inspector', plural: 'Inspectors', system: 1, added_by: 1, color: '#b45309', updated_by: 1, parent: 1, record_client_id: null });
 
     await Device.upsert({
         id: 1,

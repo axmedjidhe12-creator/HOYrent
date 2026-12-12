@@ -2,7 +2,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { NavUser } from "@/components/nav-user";
-import { BrandWordmark } from "@/components/common/BrandLogo";
+import { BrandLogo, BrandName } from "@/components/common/BrandLogo";
 import { useNavigation } from "@/config/navigation";
 import {
   selectCurrentUser,
@@ -46,25 +46,28 @@ export function AppSidebar({ ...props }) {
     .filter(Boolean)
     .join(" ");
 
-  const { visibleNav } = useNavigation();
+  const { initialPath, visibleNav } = useNavigation();
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
-      <SidebarHeader className="border-b border-sidebar-border px-4 py-4">
-        <Link
-          to="/"
-          aria-label="Go to home page"
-          className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-        >
-          <BrandWordmark inverted />
-        </Link>
+      <SidebarHeader>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              className="data-[slot=sidebar-menu-button]:p-1.5!"
+              nativeButton={false}
+              render={<Link to={initialPath} />}
+            >
+              <BrandLogo />
+              <BrandName className="text-base" />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
         {visibleNav.map((section) => (
           <SidebarGroup key={section.section}>
-            <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/55">
-              {section.section}
-            </SidebarGroupLabel>
+            <SidebarGroupLabel>{section.section}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {section.items.map((item) => {
@@ -76,7 +79,6 @@ export function AppSidebar({ ...props }) {
                       <SidebarMenuButton
                         isActive={isActive}
                         tooltip={item.title}
-                        className="text-sidebar-foreground/80 data-active:font-semibold data-active:text-sidebar-foreground data-active:shadow-[inset_3px_0_0_var(--sidebar-primary)] data-active:[&_svg]:text-sidebar-primary"
                         nativeButton={false}
                         render={<Link to={item.path} />}
                       >
