@@ -33,7 +33,9 @@ export default function SubscriptionPage() {
   const { data: invoices = [], isLoading: billingLoading } =
     useGetMyBillingQuery(undefined, { skip: !canManage });
 
-  const subscription = me?.subscription;
+  const expired = me?.expired;
+  // With no live plan, show the plan that ran out so the landlord can renew it.
+  const subscription = me?.subscription || expired;
   const pending = me?.pending;
   const usage = me?.usage;
   const billing = me?.billing;
@@ -85,7 +87,10 @@ export default function SubscriptionPage() {
             <div>
               <p className="text-xs text-muted-foreground">Status</p>
               <div className="mt-1">
-                <SubscriptionStatusBadge status={subscription?.status} />
+                <SubscriptionStatusBadge
+                  status={subscription?.status}
+                  expiresAt={subscription?.expires_at}
+                />
               </div>
             </div>
             <div>
@@ -101,6 +106,13 @@ export default function SubscriptionPage() {
               </p>
             </div>
           </div>
+          {expired && !me?.subscription ? (
+            <p className="mt-4 text-sm text-destructive">
+              Your subscription expired on{" "}
+              {new Date(expired.expires_at).toLocaleDateString()}. Choose a plan
+              below to renew it before adding properties.
+            </p>
+          ) : null}
           {pending?.status === "pending" ? (
             <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <span>

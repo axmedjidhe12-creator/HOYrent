@@ -12,6 +12,7 @@ const PLANS = [
         id: 1,
         code: 'starter',
         name: 'Starter',
+        description: 'For landlords with 1 to 3 properties.',
         price_cents: 1000,
         currency: 'USD',
         min_properties: 1,
@@ -23,6 +24,7 @@ const PLANS = [
         id: 2,
         code: 'professional',
         name: 'Professional',
+        description: 'For landlords with 4 to 20 properties.',
         price_cents: 3000,
         currency: 'USD',
         min_properties: 4,
@@ -34,6 +36,7 @@ const PLANS = [
         id: 3,
         code: 'enterprise',
         name: 'Enterprise',
+        description: 'Unlimited properties with custom pricing. Assigned by an administrator.',
         price_cents: null,
         currency: 'USD',
         min_properties: null,
@@ -47,9 +50,11 @@ const subscriptionsMigration = async () => {
     await SubscriptionPlan.sync();
     await LandlordSubscription.sync();
 
-    // for (const plan of PLANS) {
-    //     await SubscriptionPlan.upsert(plan);
-    // }
+    // Create the default plans once. Existing plans (and any price or limit an
+    // administrator changed) are left alone, so the migration is safe to repeat.
+    for (const { id, ...plan } of PLANS) {
+        await SubscriptionPlan.findOrCreate({ where: { code: plan.code }, defaults: plan });
+    }
 
     await ensurePermissionTables();
 

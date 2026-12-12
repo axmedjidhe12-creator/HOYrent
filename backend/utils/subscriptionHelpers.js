@@ -17,11 +17,19 @@ async function countLandlordProperties(userId) {
     });
 }
 
+/** A subscription counts as live only until its expiry date (no date = no expiry). */
+function notExpiredWhere(now = new Date()) {
+    return {
+        [Op.or]: [{ expires_at: null }, { expires_at: { [Op.gt]: now } }],
+    };
+}
+
 async function getActiveSubscription(userId) {
     return LandlordSubscription.findOne({
         where: {
             landlord_user_id: userId,
             status: { [Op.in]: ACTIVE_STATUSES },
+            ...notExpiredWhere(),
         },
         include: [
             {
@@ -30,6 +38,24 @@ async function getActiveSubscription(userId) {
             },
         ],
         order: [['id', 'DESC']],
+    });
+}
+
+/** The most recent subscription that is still marked active but whose period has ended. */
+async function getExpiredSubscription(userId) {
+    return LandlordSubscription.findOne({
+        where: {
+            landlord_user_id: userId,
+            status: { [Op.in]: ACTIVE_STATUSES },
+            expires_at: { [Op.lte]: new Date() },
+        },
+        include: [
+            {
+                model: SubscriptionPlan,
+                as: 'SubscriptionPlan',
+            },
+        ],
+        order: [['expires_at', 'DESC']],
     });
 }
 
@@ -76,13 +102,15 @@ async function assertCanAddProperty(userId) {
     const subscription = await getActiveSubscription(userId);
 
     if (!subscription) {
+        const expired = await getExpiredSubscription(userId);
         return {
             allowed: false,
             limit: 0,
             current,
             planName: null,
-            message:
-                'An active subscription is required before adding properties. Choose a plan under Subscription.',
+            message: expired
+                ? `Your ${expired.SubscriptionPlan?.name || ''} subscription expired on ${new Date(expired.expires_at).toISOString().slice(0, 10)}. Renew it under Subscription to add properties.`.replace('Your  ', 'Your ')
+                : 'An active subscription is required before adding properties. Choose a plan under Subscription.',
         };
     }
 
@@ -139,9 +167,13 @@ async function assertPlanChangeAllowed(userId, plan) {
     return { allowed: true, current, limit, message: null };
 }
 
-function buildUsagePayload(subscription, current, pending = null) {
+function isExpired(subscription, now = new Date()) {
+    return Boolean(subscription?.expires_at && new Date(subscription.expires_at) <= now);
+}
+
+function buildUsagePayload(subscription, current, pending = null, expired = null) {
     const isLive =
-        subscription && ACTIVE_STATUSES.includes(subscription.status);
+        subscription && ACTIVE_STATUSES.includes(subscription.status) && !isExpired(subscription);
     const plan = isLive ? subscription.SubscriptionPlan || null : null;
     const limit = isLive ? plan?.max_properties ?? null : 0;
     const priceCents = isLive
@@ -156,6 +188,7 @@ function buildUsagePayload(subscription, current, pending = null) {
     return {
         subscription: isLive ? subscription : null,
         pending: pending || null,
+        expired: expired || null,
         plan,
         usage: {
             current,
@@ -198,7 +231,10 @@ module.exports = {
     ACTIVE_STATUSES,
     normalizeCurrency,
     countLandlordProperties,
+    notExpiredWhere,
+    isExpired,
     getActiveSubscription,
+    getExpiredSubscription,
     getLatestSubscription,
     getPendingSubscription,
     assertCanAddProperty,

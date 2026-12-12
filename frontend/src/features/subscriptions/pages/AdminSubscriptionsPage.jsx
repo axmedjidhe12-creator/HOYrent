@@ -129,7 +129,10 @@ export default function AdminSubscriptionsPage() {
         accessorKey: "status",
         header: "Status",
         cell: ({ row }) => (
-          <SubscriptionStatusBadge status={row.original.status} />
+          <SubscriptionStatusBadge
+            status={row.original.status}
+            expiresAt={row.original.expires_at}
+          />
         ),
       },
       {

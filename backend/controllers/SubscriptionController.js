@@ -11,6 +11,7 @@ const {
     normalizeCurrency,
     countLandlordProperties,
     getActiveSubscription,
+    getExpiredSubscription,
     getPendingSubscription,
     assertPlanChangeAllowed,
     buildUsagePayload,
@@ -497,12 +498,13 @@ route.put('/billing/:id', verifyRoles(Roles?.subscription_adminRoles), async (re
 
 route.get('/me', verifyRoles(Roles?.subscription_viewRoles), async (req, res) => {
     try {
-        const [active, pending, current] = await Promise.all([
+        const [active, pending, current, expired] = await Promise.all([
             getActiveSubscription(req.user.id),
             getPendingSubscription(req.user.id),
             countLandlordProperties(req.user.id),
+            getExpiredSubscription(req.user.id),
         ]);
-        res.json(buildUsagePayload(active, current, pending));
+        res.json(buildUsagePayload(active, current, pending, active ? null : expired));
     } catch (e) {
         res.json({ error: true, message: e?.message || 'Something went wrong' });
     }

@@ -5,6 +5,7 @@ const RentalRequest = require('../models/RentalRequest');
 const LandlordSubscription = require('../models/LandlordSubscription');
 const SubscriptionBilling = require('../models/SubscriptionBilling');
 const SubscriptionPlan = require('../models/SubscriptionPlan');
+const { notExpiredWhere } = require('./subscriptionHelpers');
 
 const CURRENCIES = ['ETB', 'USD', 'EUR', 'SOS'];
 
@@ -77,7 +78,7 @@ async function buildAdminFinance(clientFilter = {}) {
     queueActive,
   ] = await Promise.all([
     LandlordSubscription.findAll({
-      where: { ...clientFilter, status: 'active' },
+      where: { ...clientFilter, status: 'active', ...notExpiredWhere() },
       include: [{ model: SubscriptionPlan, as: 'SubscriptionPlan' }],
     }),
     LandlordSubscription.count({ where: { ...clientFilter, status: 'pending' } }),
@@ -166,7 +167,7 @@ async function buildAdminFinance(clientFilter = {}) {
 
   // Include trialing in MRR as well (committed recurring)
   const trialingList = await LandlordSubscription.findAll({
-    where: { ...clientFilter, status: 'trialing' },
+    where: { ...clientFilter, status: 'trialing', ...notExpiredWhere() },
     include: [{ model: SubscriptionPlan, as: 'SubscriptionPlan' }],
   });
   for (const sub of trialingList) {
@@ -273,6 +274,7 @@ async function buildLandlordFinance(userId) {
       where: {
         landlord_user_id: userId,
         status: { [Op.in]: ['active', 'trialing'] },
+        ...notExpiredWhere(),
       },
       include: [{ model: SubscriptionPlan, as: 'SubscriptionPlan' }],
       order: [['id', 'DESC']],
