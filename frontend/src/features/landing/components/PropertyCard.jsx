@@ -22,7 +22,7 @@ function formatPrice(price, currency) {
 export function PropertyCard({ property }) {
   const images = normalizePropertyImages(property.images);
   const cover = getPropertyImageSrc(images[0]);
-  const location = [property.city, property.country].filter(Boolean).join(", ");
+  const location = [property.address, property.city, property.country].filter(Boolean).join(", ");
 
   return (
     <Card className="overflow-hidden pt-0 transition-all hover:shadow-md hover:ring-1 hover:ring-primary/20">
@@ -70,9 +70,9 @@ export function PropertyCard({ property }) {
           </Badge>
         </div>
 
-        <p className="flex items-center gap-1 text-sm text-muted-foreground">
-          <MapPinIcon className="size-3.5" />
-          {location || "Location not set"}
+        <p className="flex items-center gap-1 text-sm text-muted-foreground" title={location}>
+          <MapPinIcon className="size-3.5 shrink-0" />
+          <span className="truncate">{location || "Location not set"}</span>
         </p>
 
         <p className="text-lg font-semibold text-primary">

@@ -46,7 +46,7 @@ export function AppSidebar({ ...props }) {
     .filter(Boolean)
     .join(" ");
 
-  const { initialPath, visibleNav } = useNavigation();
+  const { visibleNav } = useNavigation();
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
@@ -56,7 +56,7 @@ export function AppSidebar({ ...props }) {
             <SidebarMenuButton
               className="h-auto data-[slot=sidebar-menu-button]:p-1.5!"
               nativeButton={false}
-              render={<Link to={initialPath} />}
+              render={<Link to="/" />}
             >
               <BrandLogo className="h-7! w-auto!" />
               <BrandName className="text-base" />
