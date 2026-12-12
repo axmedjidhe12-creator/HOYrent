@@ -1,17 +1,6 @@
-import { Badge } from "@/components/ui/badge";
-
-const VARIANT = {
-  active: "default",
-  trialing: "secondary",
-  pending: "outline",
-  cancelled: "destructive",
-};
+import { StatusBadge } from "@/components/common/StatusBadge";
 
 export function SubscriptionStatusBadge({ status }) {
-  if (!status) return <Badge variant="outline">None</Badge>;
-  return (
-    <Badge variant={VARIANT[status] || "outline"} className="capitalize">
-      {status}
-    </Badge>
-  );
+  if (!status) return <StatusBadge status="none" label="None" tone="neutral" />;
+  return <StatusBadge status={status} />;
 }

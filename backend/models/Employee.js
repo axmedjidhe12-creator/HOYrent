@@ -1,317 +1,127 @@
-const db = require('../database')
-const Sequelize = require('sequelize')
+const db = require('../database');
+const Sequelize = require('sequelize');
+const { ownershipColumns, money, enumOf, CURRENCIES } = require('../utils/hr/modelColumns');
 
-const Employee = db.define('Employee', {
-   id: {
-      type: Sequelize.INTEGER,
-      primaryKey: true,
-      allowNull: false,
-      autoIncrement: true,
-   },
-   first_name: {
-      type: Sequelize.STRING,
-      allowNull: true,
-   },
-   middle_name: {
-      type: Sequelize.STRING,
-      allowNull: true,
-   },
-   last_name: {
-      type: Sequelize.STRING,
-      allowNull: true,
-   },
-   code: {
-      type: Sequelize.STRING,
-      allowNull: true,
-   },
-   phone: {
-      type: Sequelize.STRING,
-      allowNull: true,
-   },
-   email: {
-      type: Sequelize.STRING,
-      allowNull: true,
-   },
-   date_of_birth: {
-      type: Sequelize.DATE,
-      allowNull: true,
-      validate: {
-        isDate: {
-          msg: "Date Of Birth must be a valid date or time!",
+const EMPLOYMENT_TYPES = ['full_time', 'part_time', 'contract', 'temporary', 'internship'];
+const EMPLOYMENT_STATUSES = [
+    'active',
+    'on_probation',
+    'on_leave',
+    'suspended',
+    'resigned',
+    'terminated',
+    'retired',
+];
+const SEPARATED_STATUSES = ['resigned', 'terminated', 'retired'];
+const PAYMENT_METHODS = ['bank_transfer', 'mobile_money', 'cash', 'cheque', 'other'];
+
+/**
+ * HR employee record. Linked to a login account through Users.employee_id
+ * (the existing User → Employee association), never duplicated.
+ */
+const Employee = db.define(
+    'Employee',
+    {
+        id: {
+            type: Sequelize.INTEGER,
+            primaryKey: true,
+            allowNull: false,
+            autoIncrement: true,
         },
-      }
-   },
-   gender: {
-      type: Sequelize.ENUM("Male", "Female"),
-      allowNull: true,
-      validate: {
-        isIn: {
-          args: [["Male", "Female"]],
-          msg: "Gender must be either one of 'Male' or 'Female'",
-        },
-      }
-   },
-   address: {
-      type: Sequelize.TEXT,
-      allowNull: true,
-   },
-   profile_picture: {
-      type: Sequelize.TEXT,
-      allowNull: true,
-   },
-   join_date: {
-      type: Sequelize.DATE,
-      allowNull: true,
-      validate: {
-        isDate: {
-          msg: "Join Date must be a valid date or time!",
-        },
-      }
-   },
-   national_id: {
-      type: Sequelize.STRING,
-      allowNull: true,
-   },
-   passport_number: {
-      type: Sequelize.STRING,
-      allowNull: true,
-   },
-   status: {
-      type: Sequelize.ENUM("Active", "Inactive"),
-      allowNull: true,
-      validate: {
-        isIn: {
-          args: [["Active", "Inactive"]],
-          msg: "Status must be either one of 'Active' or 'Inactive'",
-        },
-      }
-   },
-   bank: {
-      type: Sequelize.STRING,
-      allowNull: true,
-   },
-   account_number: {
-      type: Sequelize.DOUBLE,
-      allowNull: true,
-   },
-   emergency_contact: {
-      type: Sequelize.TEXT,
-      allowNull: true,
-   },
-   skills: {
-      type: Sequelize.TEXT,
-      allowNull: true,
-   },
-   work_experience_if_any: {
-      type: Sequelize.TEXT,
-      allowNull: true,
-   },
-   wallet_number: {
-      type: Sequelize.STRING,
-      allowNull: true,
-   },
-   employee_type: {
-      type: Sequelize.ENUM("Full Time", "Part Time", "Contract"),
-      allowNull: true,
-      validate: {
-        isIn: {
-          args: [["Full Time", "Part Time", "Contract"]],
-          msg: "Employee Type must be either one of 'Full Time', 'Part Time' or 'Contract'",
-        },
-      }
-   },
-   activity_logs_array: {
-      type: Sequelize.TEXT,
-      defaultValue: "[]"
-   },
-   isRecordArchived: {
-      type: Sequelize.BOOLEAN,
-      defaultValue: false,
-   },
-   archived_reason: {
-      type: Sequelize.TEXT,
-      defaultValue: "",
-   },
-   is_system_record: {
-      type: Sequelize.BOOLEAN,
-      defaultValue: false,
-   },
-   is_record_active: {
-      type: Sequelize.BOOLEAN,
-      defaultValue: true,
-   },
-   record_inactive_reason: {
-      type: Sequelize.TEXT,
-      defaultValue: "",
-   },
-   record_client_id: {
-      type: Sequelize.INTEGER,
-      allowNull: true,
-   },
-   record_company_id: {
-      type: Sequelize.INTEGER,
-      allowNull: true,
-   },
-})
+        // 1. Personal information
+        code: { type: Sequelize.STRING(40), allowNull: true },
+        first_name: { type: Sequelize.STRING, allowNull: false },
+        middle_name: { type: Sequelize.STRING, allowNull: true },
+        last_name: { type: Sequelize.STRING, allowNull: false },
+        gender: enumOf(['Male', 'Female'], null, true),
+        date_of_birth: { type: Sequelize.DATEONLY, allowNull: true },
+        national_id: { type: Sequelize.STRING, allowNull: true },
+        passport_number: { type: Sequelize.STRING, allowNull: true },
+        marital_status: enumOf(['single', 'married', 'divorced', 'widowed'], null, true),
+        profile_picture: { type: Sequelize.TEXT, allowNull: true },
 
-Employee.addHook('beforeCreate', async record => {
-  const prefix = "EMP";
-  const suffix = "";
-  const startNo = 1;
+        // 2. Contact information
+        phone: { type: Sequelize.STRING, allowNull: true },
+        alt_phone: { type: Sequelize.STRING, allowNull: true },
+        email: { type: Sequelize.STRING, allowNull: true },
+        address: { type: Sequelize.TEXT, allowNull: true },
+        city: { type: Sequelize.STRING, allowNull: true },
+        emergency_contact: { type: Sequelize.TEXT, allowNull: true },
+        emergency_contact_name: { type: Sequelize.STRING, allowNull: true },
+        emergency_contact_relationship: { type: Sequelize.STRING, allowNull: true },
+        emergency_contact_phone: { type: Sequelize.STRING, allowNull: true },
 
-  const lastRecord = await Employee.findOne({
-    where: { record_company_id: record?.record_company_id },
-    order: [['createdAt', 'DESC']]
-  });
+        // 3. Employment information
+        department_id: { type: Sequelize.INTEGER, allowNull: true },
+        position_id: { type: Sequelize.INTEGER, allowNull: true },
+        manager_id: { type: Sequelize.INTEGER, allowNull: true },
+        schedule_id: { type: Sequelize.INTEGER, allowNull: true },
+        employee_type: enumOf(EMPLOYMENT_TYPES, 'full_time'),
+        status: enumOf(EMPLOYMENT_STATUSES, 'active'),
+        join_date: { type: Sequelize.DATEONLY, allowNull: true },
+        contract_start_date: { type: Sequelize.DATEONLY, allowNull: true },
+        contract_end_date: { type: Sequelize.DATEONLY, allowNull: true },
+        probation_end_date: { type: Sequelize.DATEONLY, allowNull: true },
+        separation_date: { type: Sequelize.DATEONLY, allowNull: true },
+        work_location: { type: Sequelize.STRING, allowNull: true },
+        photo_key: { type: Sequelize.STRING, allowNull: true },
+        photo_mimetype: { type: Sequelize.STRING(40), allowNull: true },
+        basic_salary: money(true),
+        salary_currency: enumOf(CURRENCIES, 'ETB', true),
 
-  let nextNumber;
-  if (lastRecord) {
-    const lastNumber = parseInt(lastRecord?.code?.replace(/\D/g, ''));
-    nextNumber = lastNumber + 1;
-  } else {
-    nextNumber = startNo;
-  }
+        // 4. Financial and payment information (restricted)
+        payment_method: enumOf(PAYMENT_METHODS, null, true),
+        bank: { type: Sequelize.STRING, allowNull: true },
+        account_holder_name: { type: Sequelize.STRING, allowNull: true },
+        account_number: { type: Sequelize.STRING, allowNull: true },
+        wallet_number: { type: Sequelize.STRING, allowNull: true },
 
-  const paddedNumber = nextNumber.toString().padStart(4, '0');
-  record.code = `${prefix}${paddedNumber}${suffix}`;
-});
+        skills: { type: Sequelize.TEXT, allowNull: true },
+        work_experience_if_any: { type: Sequelize.TEXT, allowNull: true },
+        contract_alert_sent_for: { type: Sequelize.DATEONLY, allowNull: true },
 
-Employee.addScope('findByCompany', (company_id) => ({
-  where: {
-    record_company_id: company_id,
-  }
-}))
-
-Employee.addScope('findByClient', (client_id) => ({
-  where: {
-    record_client_id: client_id,
-  }
-}))
-
-Employee.addScope('nonArchivedActive', {
-  where: {
-    isRecordArchived: false,
-    is_record_active: true
-  }
-})
-
-Employee.addScope('active', {
-  where: {
-    is_record_active: true
-  }
-})
-
-Employee.addScope('archived', {
-  where: {
-    isRecordArchived: true
-  }
-})
-
-Employee.addScope('inactive', {
-  where: {
-    is_record_active: false
-  }
-})
-
-Employee.addScope('archivedInactive', {
-  where: {
-    isRecordArchived: true,
-    is_record_active: false
-  }
-})
-
-Employee.addScope('paginate', (page, limit) => ({
-  where: {
-    offset: (page - 1) * limit,
-    limit: limit
-  }
-}))
-
-Employee.addScope('search', (query, searchFields = []) => ({
-  where: {
-    [Sequelize.Op.or]: searchFields.map(field => ({
-      [field]: {
-        [Sequelize.Op.like]: `%${query}%`
-      }
-    })),
-  }
-}))
-
-Employee.addScope('dateFilter', (dateField, startDate, endDate) => {
-  const dateFilter = {};
-  if (startDate) {
-    dateFilter[Sequelize.Op.gte] = new Date(startDate);
-  }
-  if (endDate) {
-    dateFilter[Sequelize.Op.lte] = new Date(endDate);
-  }
-
-  return {
-    where: {
-      [dateField]: dateFilter
+        isRecordArchived: { type: Sequelize.BOOLEAN, defaultValue: false },
+        archived_reason: { type: Sequelize.TEXT, allowNull: true },
+        is_system_record: { type: Sequelize.BOOLEAN, defaultValue: false },
+        is_record_active: { type: Sequelize.BOOLEAN, defaultValue: true },
+        record_inactive_reason: { type: Sequelize.TEXT, allowNull: true },
+        ...ownershipColumns(),
+    },
+    {
+        indexes: [
+            { name: 'employees_company_code_unique', unique: true, fields: ['record_company_id', 'code'] },
+            { name: 'employees_department_idx', fields: ['department_id'] },
+            { name: 'employees_status_idx', fields: ['status'] },
+        ],
     }
-  };
+);
+
+Employee.addHook('beforeCreate', async (record, options) => {
+    if (record.code) return;
+    const [rows] = await db.query(
+        `SELECT code FROM Employees WHERE record_company_id <=> ? AND code LIKE 'EMP%'
+         ORDER BY CAST(SUBSTRING(code, 4) AS UNSIGNED) DESC LIMIT 1`,
+        { replacements: [record.record_company_id ?? null], transaction: options?.transaction }
+    );
+    const last = parseInt(String(rows?.[0]?.code || '').replace(/\D/g, ''), 10);
+    const next = Number.isFinite(last) ? last + 1 : 1;
+    record.code = `EMP${String(next).padStart(4, '0')}`;
 });
 
-Employee.addScope('sort', (sortField, sortOrder) => {
-  return {
-    order: [[sortField, sortOrder.toUpperCase()]]
-  };
-});
-
-Employee.addScope('multiFilter', (filters) => {
-  const whereConditions = {};
-
-  for (const field in filters) {
-    const { value, matchMode } = filters[field];
-    if (value !== undefined && matchMode) {
-      switch (matchMode) {
-        case 'contains':
-          whereConditions[field] = { [Sequelize.Op.like]: `%${value}%` };
-          break;
-        case 'startsWith':
-          whereConditions[field] = { [Sequelize.Op.like]: `${value}%` };
-          break;
-        case 'endsWith':
-          whereConditions[field] = { [Sequelize.Op.like]: `%${value}` };
-          break;
-        case '>=':
-          whereConditions[field] = { [Sequelize.Op.gte]: value };
-          break;
-        case '<=':
-          whereConditions[field] = { [Sequelize.Op.lte]: value };
-          break;
-        case '>':
-          whereConditions[field] = { [Sequelize.Op.gt]: value };
-          break;
-        case '<':
-          whereConditions[field] = { [Sequelize.Op.lt]: value };
-          break;
-        case 'equals':
-        case '==':
-        case '===':
-          whereConditions[field] = { [Sequelize.Op.eq]: value };
-          break;
-        case 'notEquals':
-        case '!=':
-        case '!==':
-          whereConditions[field] = { [Sequelize.Op.ne]: value };
-          break;
-        case 'in':
-          whereConditions[field] = { [Sequelize.Op.in]: Array.isArray(value) ? value : [value] };
-          break;
-        case 'between':
-          if (Array.isArray(value) && value.length === 2) {
-            whereConditions[field] = { [Sequelize.Op.between]: value };
-          }
-          break;
-        default:
-          break;
-      }
+// The storage key stays on the server; clients only learn whether a photo exists.
+Employee.prototype.toJSON = function toJSON() {
+    const data = { ...this.get({ plain: true }) };
+    if ('photo_key' in data) {
+        data.has_photo = Boolean(data.photo_key);
+        delete data.photo_key;
+        delete data.photo_mimetype;
     }
-  }
+    return data;
+};
 
-  return { where: whereConditions };
-});
+Employee.EMPLOYMENT_TYPES = EMPLOYMENT_TYPES;
+Employee.EMPLOYMENT_STATUSES = EMPLOYMENT_STATUSES;
+Employee.SEPARATED_STATUSES = SEPARATED_STATUSES;
+Employee.PAYMENT_METHODS = PAYMENT_METHODS;
 
-module.exports = Employee
+module.exports = Employee;

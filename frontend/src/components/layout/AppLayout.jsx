@@ -24,7 +24,7 @@ export default function AppLayout() {
         "--header-height": "calc(var(--spacing) * 12)",
       }}
     >
-      <AppSidebar variant="inset" />
+      <AppSidebar variant="sidebar" />
       <SidebarInset>
         <SiteHeader title={title} />
         <main className="flex flex-1 flex-col gap-4 bg-background p-4 text-foreground md:gap-6 md:p-6">

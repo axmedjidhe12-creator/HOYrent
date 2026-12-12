@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { toast } from "sonner";
-import { RotateCcwIcon, SaveIcon } from "lucide-react";
+import { ImagePlusIcon, RotateCcwIcon, SaveIcon, XIcon } from "lucide-react";
 
+import { BrandLogo } from "@/components/common/BrandLogo";
 import { PageContainer } from "@/components/common/PageContainer";
 import { ContentPanel } from "@/components/common/ContentPanel";
 import { useUpdateBrandingMutation } from "@/features/settings/api/brandingApiSlice";
@@ -46,7 +47,21 @@ export default function GeneralSettingsPage() {
   const dispatch = useDispatch();
   const branding = useBranding();
   const [colorMode, setColorMode] = useState("light");
+  const logoInputRef = useRef(null);
   const [updateBranding, { isLoading: isSaving }] = useUpdateBrandingMutation();
+
+  const handleLogoFileChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        dispatch(setBrandingField({ key: "logoUrl", value: reader.result }));
+      }
+    };
+    reader.readAsDataURL(file);
+    event.target.value = "";
+  };
 
   const handleReset = async () => {
     const defaults = {
@@ -158,6 +173,54 @@ export default function GeneralSettingsPage() {
                     )
                   }
                 />
+              </div>
+              <div className="flex flex-col gap-1.5 sm:col-span-2">
+                <Label htmlFor="app-logo-url">Logo</Label>
+                <div className="flex flex-wrap items-center gap-3">
+                  <BrandLogo className="size-10" />
+                  <Input
+                    id="app-logo-url"
+                    className="min-w-48 flex-1"
+                    placeholder="https://... or upload an image"
+                    value={branding.logoUrl ?? ""}
+                    onChange={(event) =>
+                      dispatch(
+                        setBrandingField({
+                          key: "logoUrl",
+                          value: event.target.value,
+                        })
+                      )
+                    }
+                  />
+                  <input
+                    ref={logoInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleLogoFileChange}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => logoInputRef.current?.click()}
+                  >
+                    <ImagePlusIcon />
+                    Upload
+                  </Button>
+                  {branding.logoUrl ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Clear logo"
+                      onClick={() =>
+                        dispatch(setBrandingField({ key: "logoUrl", value: "" }))
+                      }
+                    >
+                      <XIcon />
+                    </Button>
+                  ) : null}
+                </div>
               </div>
             </div>
           </ContentPanel>
@@ -299,7 +362,7 @@ export default function GeneralSettingsPage() {
 
           <ContentPanel
             title="Colors"
-            description="Customize theme colors for light and dark modes. Use the color picker or enter hex / oklch values."
+            description="Customize theme colors for the dashboard and public landing page (light and dark modes). Use the color picker or enter hex / oklch values."
           >
               <Tabs
                 value={colorMode}

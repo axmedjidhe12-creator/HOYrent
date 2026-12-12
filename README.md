@@ -1,6 +1,8 @@
-# CodeBase — SaaS Admin Template
+# HOOYrent — Verified Home Rentals
 
-Full-stack SaaS starter with multi-tenant backend, role-based access control, database-backed branding, and a React admin UI.
+HOOYrent ("hooy" means *home* in Somali) is a rental marketplace for East Africa: landlords and properties are verified by admins, tenants join a transparent rental queue, and landlords pay through subscription plans.
+
+It is built on a full-stack SaaS starter with multi-tenant backend, role-based access control, database-backed branding, and a React admin UI.
 
 | Layer | Stack |
 |-------|--------|

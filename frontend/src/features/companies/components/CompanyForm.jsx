@@ -1,14 +1,38 @@
 import * as React from "react";
+import { ImagePlusIcon, XIcon } from "lucide-react";
 import { SchemaForm, buildInitialFormData } from "@/components/common/SchemaForm";
+import { BrandLogo } from "@/components/common/BrandLogo";
 import { useGetClientsQuery } from "@/features/clients/api/clientsApiSlice";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { getCountryByCode, DEFAULT_COUNTRY_CODE } from "@/data/countries";
+
+function extractCompanyLogoUrl(company) {
+  const raw = company?.company_logo;
+  if (!raw) return "";
+  if (Array.isArray(raw)) return raw[0]?.filepath ?? "";
+  if (typeof raw === "string") {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed[0]?.filepath ?? "";
+    } catch {
+      return raw;
+    }
+  }
+  return "";
+}
 
 /**
  * Reusable company form shared by AddCompany and EditCompany.
  */
 export function CompanyForm({ mode = "add", initialCompany = null, submitting, onSubmit }) {
-  const { data: clients = [], isLoading: clientsLoading } = useGetClientsQuery();
+  const { data: clientsData, isLoading: clientsLoading } = useGetClientsQuery();
+  const clients = React.useMemo(
+    () => (Array.isArray(clientsData) ? clientsData : []),
+    [clientsData]
+  );
   const isEdit = mode === "edit";
 
   const overrides = React.useMemo(() => {
@@ -34,6 +58,9 @@ export function CompanyForm({ mode = "add", initialCompany = null, submitting, o
     };
   }, [initialCompany]);
 
+  const [logoUrl, setLogoUrl] = React.useState(() => extractCompanyLogoUrl(initialCompany));
+  const logoInputRef = React.useRef(null);
+
   const schema = React.useMemo(
     () => ({
       _name: { type: "text", label: "Company Name", placeholder: "Company name", group: 1, required: true },
@@ -57,8 +84,71 @@ export function CompanyForm({ mode = "add", initialCompany = null, submitting, o
       
       _primary_color: { type: "color", label: "Primary Color", group: 3 },
       _default_tax_rate: { type: "number", label: "Default Tax Rate (%)", placeholder: "0.00", group: 3 },
+      _company_logo: {
+        type: "custom",
+        label: "Company Logo",
+        group: 3,
+        render: () => (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="company-logo-url">Company Logo</Label>
+            <div className="flex flex-wrap items-center gap-3">
+              {logoUrl ? (
+                <img
+                  src={logoUrl}
+                  alt="Company logo"
+                  className="size-10 shrink-0 rounded-md border object-contain"
+                />
+              ) : (
+                <BrandLogo className="size-10" />
+              )}
+              <Input
+                id="company-logo-url"
+                className="min-w-48 flex-1"
+                placeholder="https://... or upload an image"
+                value={logoUrl}
+                onChange={(event) => setLogoUrl(event.target.value)}
+              />
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (!file || !file.type.startsWith("image/")) return;
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    if (typeof reader.result === "string") setLogoUrl(reader.result);
+                  };
+                  reader.readAsDataURL(file);
+                  event.target.value = "";
+                }}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => logoInputRef.current?.click()}
+              >
+                <ImagePlusIcon />
+                Upload
+              </Button>
+              {logoUrl ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Clear company logo"
+                  onClick={() => setLogoUrl("")}
+                >
+                  <XIcon />
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        ),
+      },
     }),
-    [clients]
+    [clients, logoUrl]
   );
 
   const [formData, setFormData] = React.useState(() =>
@@ -84,6 +174,7 @@ export function CompanyForm({ mode = "add", initialCompany = null, submitting, o
       _zippostal_code: formData._zippostal_code.value,
       _primary_color: formData._primary_color.value,
       _default_tax_rate: formData._default_tax_rate.value ? Number(formData._default_tax_rate.value) : null,
+      _company_logo: logoUrl ? [{ filepath: logoUrl }] : [],
       record_client_id: formData.record_client_id.value,
     };
 

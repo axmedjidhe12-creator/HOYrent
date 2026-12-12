@@ -119,7 +119,7 @@ export function SignupForm({ className, ...props }) {
     >
       <FieldGroup>
         <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-2xl font-bold">Create your account</h1>
+          <h1 className="font-heading text-2xl font-bold">Create your account</h1>
           <p className="text-sm text-balance text-muted-foreground">
             Join {appName} to rent or list verified properties
           </p>
@@ -134,17 +134,17 @@ export function SignupForm({ className, ...props }) {
                 type="button"
                 onClick={() => setRole(option.value)}
                 className={cn(
-                  "flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors",
+                  "flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-all hover:-translate-y-0.5 hover:shadow-sm",
                   active
-                    ? "border-primary bg-primary/5 ring-1 ring-primary"
-                    : "hover:bg-accent"
+                    ? "border-brand bg-brand/5 ring-1 ring-brand"
+                    : "hover:bg-muted"
                 )}
                 aria-pressed={active}
               >
                 <option.icon
                   className={cn(
                     "size-5",
-                    active ? "text-primary" : "text-muted-foreground"
+                    active ? "text-brand" : "text-muted-foreground"
                   )}
                 />
                 <span className="text-sm font-medium">{option.label}</span>
@@ -243,14 +243,19 @@ export function SignupForm({ className, ...props }) {
         {error ? <ErrorAlert description={error} /> : null}
 
         <Field>
-          <Button type="submit" disabled={isLoading}>
+          <Button
+            type="submit"
+            size="lg"
+            className="hooy-shine h-11 text-sm font-semibold shadow-md shadow-primary/20 transition-all hover:-translate-y-px hover:shadow-lg"
+            disabled={isLoading}
+          >
             {isLoading ? <Spinner /> : "Create account"}
           </Button>
         </Field>
 
         <p className="text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <Link to="/auth/login" className="underline underline-offset-4 hover:text-foreground">
+          <Link to="/auth/login" className="font-semibold text-primary underline-offset-4 hover:underline">
             Sign in
           </Link>
         </p>

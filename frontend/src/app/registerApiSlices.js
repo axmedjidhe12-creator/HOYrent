@@ -14,3 +14,4 @@ import "@/features/subscriptions/api/subscriptionsApiSlice";
 import "@/features/landing/api/publicPropertiesApiSlice";
 import "@/features/notifications/api/notificationsApiSlice";
 import "@/features/dashboard/api/dashboardApiSlice";
+import "@/features/hr/api/hrApiSlice";

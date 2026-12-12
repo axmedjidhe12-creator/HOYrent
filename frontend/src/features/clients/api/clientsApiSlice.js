@@ -4,6 +4,7 @@ export const clientsApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getClients: builder.query({
       query: () => "/api/clients",
+      transformResponse: (response) => (Array.isArray(response) ? response : []),
       providesTags: ["Clients"],
     }),
     getClient: builder.query({

@@ -6,9 +6,9 @@ import {
   selectCurrentUser,
 } from "@/features/auth/store/authSlice";
 import { ModeToggle } from "@/components/mode-toggle";
+import { BrandWordmark } from "@/components/common/BrandLogo";
 import { Button } from "@/components/ui/button";
-import { useAppName } from "@/hooks/useBranding";
-import { Building2, MenuIcon, XIcon } from "lucide-react";
+import { MenuIcon, XIcon } from "lucide-react";
 
 const NAV_LINKS = [
   { label: "Home", href: "/#home" },
@@ -21,27 +21,25 @@ export default function Navbar() {
   const token = useSelector(selectCurrentToken);
   const user = useSelector(selectCurrentUser);
   const isAuthenticated = Boolean(token && user);
-  const appName = useAppName();
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link
           to="/"
-          className="flex items-center gap-2 font-semibold text-foreground"
+          className="flex items-center"
         >
-          <Building2 className="size-5 text-primary" />
-          <span>{appName}</span>
+          <BrandWordmark />
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className="hidden items-center gap-8 md:flex">
           {NAV_LINKS.map((link) =>
             link.route ? (
               <Link
                 key={link.label}
                 to={link.href}
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
               >
                 {link.label}
               </Link>
@@ -49,7 +47,7 @@ export default function Navbar() {
               <a
                 key={link.label}
                 href={link.href}
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
               >
                 {link.label}
               </a>
@@ -66,14 +64,15 @@ export default function Navbar() {
           ) : (
             <>
               <Button
-                variant="ghost"
+                variant="outline"
                 nativeButton={false}
                 render={<Link to="/auth/login" />}
-                className="hidden sm:inline-flex"
+                className="hidden text-primary sm:inline-flex"
               >
                 Log in
               </Button>
               <Button
+                variant="brand"
                 nativeButton={false}
                 render={<Link to="/auth/signup?role=landlord" />}
                 className="hidden sm:inline-flex"
@@ -95,8 +94,8 @@ export default function Navbar() {
       </div>
 
       {open ? (
-        <div className="border-t bg-background md:hidden">
-          <nav className="mx-auto flex max-w-6xl flex-col px-4 py-3 sm:px-6">
+        <div className="border-t bg-card md:hidden">
+          <nav className="mx-auto flex max-w-7xl flex-col px-4 py-3 sm:px-6">
             {NAV_LINKS.map((link) =>
               link.route ? (
                 <Link
@@ -129,6 +128,7 @@ export default function Navbar() {
                   Log in
                 </Button>
                 <Button
+                  variant="brand"
                   nativeButton={false}
                   render={<Link to="/auth/signup" />}
                   onClick={() => setOpen(false)}

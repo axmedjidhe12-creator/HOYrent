@@ -1,6 +1,6 @@
 # Backend API
 
-Express 5 + Sequelize + MySQL API for the CodeBase SaaS template.
+Express 5 + Sequelize + MySQL API for HOOYrent, the verified home-rental platform.
 
 ## Quick start
 

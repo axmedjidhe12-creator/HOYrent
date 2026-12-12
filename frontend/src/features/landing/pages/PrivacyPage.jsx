@@ -6,6 +6,7 @@ export default function PrivacyPage() {
 
   return (
     <ContentPage
+      eyebrow="Legal"
       title="Privacy Policy"
       subtitle="How we collect, use, and protect your information."
     >

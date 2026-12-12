@@ -1,7 +1,8 @@
+// Legacy employee role groups — the HR module uses roles/hr.js.
 module.exports = {
-    employee_findAllRoles: ["HR Manager", "Preferences"],
-    employee_findOneRoles: ["HR Manager", "Preferences"],
-    employee_createRoles: ["HR Manager"],
-    employee_saveRoles: ["HR Manager"],
-    employee_destroyRoles: ["HR Manager"],
+    employee_findAllRoles: ['View Employees', 'Manage Team'],
+    employee_findOneRoles: ['View Employees', 'Manage Team'],
+    employee_createRoles: ['Add Employees'],
+    employee_saveRoles: ['Edit Employees'],
+    employee_destroyRoles: ['Archive Employees'],
 };

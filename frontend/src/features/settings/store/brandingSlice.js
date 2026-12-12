@@ -26,6 +26,7 @@ const brandingSlice = createSlice({
       const payload = action.payload;
       state.appName = payload.appName ?? state.appName;
       state.tagline = payload.tagline ?? state.tagline;
+      state.logoUrl = payload.logoUrl ?? state.logoUrl;
       state.fontFamily = payload.fontFamily ?? state.fontFamily;
       state.fontSize = payload.fontSize ?? state.fontSize;
       state.controlSize = payload.controlSize ?? state.controlSize;

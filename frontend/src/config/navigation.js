@@ -14,6 +14,20 @@ import {
   ListOrdered,
   ShieldCheck,
   CreditCard,
+  ChartColumn,
+  Contact,
+  Network,
+  Briefcase,
+  CalendarCheck,
+  CalendarDays,
+  Banknote,
+  Wallet,
+  ReceiptText,
+  HandCoins,
+  UserPlus,
+  FileChartColumn,
+  SlidersHorizontal,
+  IdCard,
 } from "lucide-react";
 import { filterNavByPermissions } from "@/utils/permissions";
 import { selectCurrentPermissions } from "@/features/auth/store/authSlice";
@@ -76,6 +90,89 @@ export const useNavigation = () => {
       ],
     },
     {
+      section: "HR Management",
+      items: [
+        {
+          title: "Dashboard",
+          path: "/hr/dashboard",
+          icon: ChartColumn,
+          permissions: permissions.hr.dashboard,
+        },
+        {
+          title: "Employees",
+          path: "/hr/employees",
+          icon: Contact,
+          permissions: permissions.hr.employees,
+        },
+        {
+          title: "Departments",
+          path: "/hr/departments",
+          icon: Network,
+          permissions: permissions.hr.departments,
+        },
+        {
+          title: "Positions",
+          path: "/hr/positions",
+          icon: Briefcase,
+          permissions: permissions.hr.positions,
+        },
+        {
+          title: "Attendance",
+          path: "/hr/attendance",
+          icon: CalendarCheck,
+          permissions: permissions.hr.attendance,
+        },
+        {
+          title: "Leave Management",
+          path: "/hr/leave",
+          icon: CalendarDays,
+          permissions: permissions.hr.leave,
+        },
+        {
+          title: "Salary & Compensation",
+          path: "/hr/salary",
+          icon: Banknote,
+          permissions: permissions.hr.salary,
+        },
+        {
+          title: "Payroll",
+          path: "/hr/payroll",
+          icon: Wallet,
+          permissions: permissions.hr.payroll,
+        },
+        {
+          title: "Payslips",
+          path: "/hr/payslips",
+          icon: ReceiptText,
+          permissions: permissions.hr.payslips,
+        },
+        {
+          title: "Loans & Advances",
+          path: "/hr/loans",
+          icon: HandCoins,
+          permissions: permissions.hr.loans,
+        },
+        {
+          title: "Recruitment",
+          path: "/hr/recruitment",
+          icon: UserPlus,
+          permissions: permissions.hr.recruitment,
+        },
+        {
+          title: "Reports",
+          path: "/hr/reports",
+          icon: FileChartColumn,
+          permissions: permissions.hr.reports,
+        },
+        {
+          title: "HR Settings",
+          path: "/hr/settings",
+          icon: SlidersHorizontal,
+          permissions: permissions.hr.settings,
+        },
+      ],
+    },
+    {
       section: "Administration",
       items: [
         {
@@ -101,6 +198,12 @@ export const useNavigation = () => {
     {
       section: "Account",
       items: [
+        {
+          title: "My HR",
+          path: "/my-hr",
+          icon: IdCard,
+          permissions: permissions.hr.self,
+        },
         {
           title: "Profile",
           path: "/profile",

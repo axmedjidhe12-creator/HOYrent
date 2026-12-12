@@ -1,6 +1,6 @@
 # Documentation
 
-Technical documentation for the CodeBase SaaS template.
+Technical documentation for HOOYrent.
 
 ## Guides
 
@@ -15,6 +15,10 @@ Technical documentation for the CodeBase SaaS template.
 5. **[Authentication & permissions](authentication-and-permissions.md)** — Login, tokens, session refresh, route guards, and the permission system on both sides.
 
 6. **[Architecture](architecture.md)** — High-level diagrams, tenant model, and end-to-end request flows.
+
+7. **[HR module](hr-module.md)** — Setup, data model, permissions, features, test results and limitations.
+
+8. **[HR architecture assessment](hr-architecture-assessment.md)** — State of the platform before the HR module and the design chosen.
 
 ## Who this is for
 

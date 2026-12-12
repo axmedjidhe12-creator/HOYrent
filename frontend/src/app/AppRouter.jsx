@@ -48,6 +48,7 @@ import CheckoutPage from "@/features/subscriptions/pages/CheckoutPage";
 import AdminSubscriptionsPage from "@/features/subscriptions/pages/AdminSubscriptionsPage";
 import ErrorPage from "@/features/common/pages/ErrorPage";
 import AppLayout from "@/components/layout/AppLayout";
+import { hrRoutes } from "@/features/hr/routes";
 
 export default function AppRouter() {
   return (
@@ -413,6 +414,17 @@ export default function AppRouter() {
               </PermissionGuard>
             }
           />
+          {hrRoutes.map(([path, permissions, Page]) => (
+            <Route
+              key={path}
+              path={path}
+              element={
+                <PermissionGuard permissions={permissions}>
+                  <Page />
+                </PermissionGuard>
+              }
+            />
+          ))}
         </Route>
       </Route>
 

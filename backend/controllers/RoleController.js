@@ -12,6 +12,7 @@ const Activity = require("../models/Activity")
 const UserUpload = require("../models/UserUpload");
 const { resolveMediaUrl } = require("../utils/r2Storage");
 const { pruneUserPermissionsForRoleChange } = require("../utils/permissionHelpers");
+const { getManageableRoleIds } = require("../utils/roleHierarchy");
 
 //get roles route
 route.get("/", verifyRoles(Roles.role_findAllRoles), async (req, res) => {
@@ -81,27 +82,6 @@ route.get("/", verifyRoles(Roles.role_findAllRoles), async (req, res) => {
   }
 });
 
-function filterBelow(roles, parentId) {
-  const arr = []
-  const children = roles.filter(role => role.parent === parentId);
-  children.map(role=>{
-       arr.push(...filterBelow(roles, role.id))
-  })
-  arr.push(...children)
-  return arr
-}
-
-function filterRolesBelow(roles, parentId) {
-  const arr = []
-  // const parentRole = roles.find(role => role.id === parentId && role.parent==null);
-  const parentRole = roles.find(role => role.id === parentId);
-  if(parentRole) {
-    arr.push({...parentRole})
-  }
-  arr.push(...filterBelow(roles, parentId))
-  return arr.sort((a,b)=>a.id-b.id);
-}
-
 //get user roles route
 route.get("/user", verifyRoles(Roles.role_findAllRoles), async (req, res) => {
  
@@ -164,8 +144,14 @@ route.get("/user", verifyRoles(Roles.role_findAllRoles), async (req, res) => {
       })
     );
     
-    const usr = await User.findOne({where: {id: req.user.id},attributes:["role_id"]})
-    return res.json(filterRolesBelow(rl, usr.role_id));
+    // Roles this user may assign: all for super admins, otherwise only roles below their own.
+    const manageableRoleIds = await getManageableRoleIds(req)
+    if (manageableRoleIds === null) {
+      return res.json(rl.sort((a, b) => a.id - b.id));
+    }
+    return res.json(
+      rl.filter((role) => manageableRoleIds.includes(role.id)).sort((a, b) => a.id - b.id)
+    );
   } catch (err) {
     return res.json({ error: true, message: "Something went wrong" });
   }

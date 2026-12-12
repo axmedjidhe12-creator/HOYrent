@@ -28,6 +28,7 @@ export default function AboutPage() {
 
   return (
     <ContentPage
+      eyebrow="About us"
       title={`About ${appName}`}
       subtitle="Your trusted path to a verified rental home."
     >
@@ -46,8 +47,8 @@ export default function AboutPage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         {VALUES.map((value) => (
-          <div key={value.title} className="rounded-xl border p-4">
-            <div className="mb-3 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div key={value.title} className="rounded-xl border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
+            <div className="mb-3 flex size-10 items-center justify-center rounded-lg bg-primary text-white [&_svg]:text-brand">
               <value.icon className="size-5" />
             </div>
             <h2 className="text-base">{value.title}</h2>

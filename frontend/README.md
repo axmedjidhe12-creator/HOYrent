@@ -1,6 +1,6 @@
 # Frontend
 
-React admin SPA for the CodeBase SaaS template.
+React SPA for HOOYrent: public landing site, auth, and the admin/landlord/tenant dashboard.
 
 ## Quick start
 

@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
+    "test": "node --test tests/hr.test.js",
     "start": "node server.js",
     "dev": "nodemon server.js",
     "migrate": "node -e \"require('./migrations')().then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1)})\"",

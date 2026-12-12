@@ -17,6 +17,7 @@ const Device = require("../models/Device");
 const Employee = require("../models/Employee");
 const { FOLDERS, uploadFile, deleteObject, resolveMediaUrl } = require("../utils/r2Storage");
 const { replaceUserExtraPermissions } = require("../utils/permissionHelpers");
+const { enforceRoleHierarchy, getManageableRoleIds } = require("../utils/roleHierarchy");
 
 function normalizeDateOfBirth(value) {
   if (value == null || value === "") return undefined;
@@ -159,6 +160,7 @@ const uploadFilesProfile = (update = false) => {
 route.post(
   "/",
   verifyRoles(Roles.user_createRoles),
+  enforceRoleHierarchy(),
   checkUsernameOrPasswordExist,
   uploadFilesProfile(false),
   async (req, res) => {
@@ -177,7 +179,6 @@ route.post(
         gender,
         about_me,
         warehouse_id,
-        employee_id,
 
         //other
         active,
@@ -205,7 +206,7 @@ route.post(
         updated_by: req.user.id,
         about_me: about_me??"",
         warehouse_id: warehouse_id || null,
-        employee_id: employee_id || null,
+        // employee_id is deliberately not accepted: only HR may link an employee record.
 
         //other
         active: active === true || active === "true",
@@ -246,7 +247,7 @@ route.post(
   }
 );
 
-route.delete("/", verifyRoles(Roles.user_destroyRoles), async (req,res)=>{
+route.delete("/", verifyRoles(Roles.user_destroyRoles), enforceRoleHierarchy({ checkTarget: true }), async (req,res)=>{
   try {
     const id = req.body.id;
     if(!id) {
@@ -412,7 +413,7 @@ route.put("/profile/update", uploadFilesProfile(true), async (req, res) => {
   }
 });
 
-route.put("/", verifyRoles(Roles.user_saveRoles), uploadFilesProfile(true), async (req, res) => {
+route.put("/", verifyRoles(Roles.user_saveRoles), enforceRoleHierarchy({ checkTarget: true }), uploadFilesProfile(true), async (req, res) => {
   try {
     const {
       //basic
@@ -573,31 +574,10 @@ route.put("/", verifyRoles(Roles.user_saveRoles), uploadFilesProfile(true), asyn
   }
 });
 
-function filterBelow(roles, parentId) {
-  const arr = []
-  const children = roles.filter(role => role.parent === parentId);
-  children.map(role=>{
-       arr.push(...filterBelow(roles, role.id))
-  })
-  arr.push(...children)
-  return arr
-}
-
-function filterRolesBelow(roles, parentId) {
-  const arr = []
-  const parentRole = roles.find(role => role.id === parentId && role.parent==null);
-  if(parentRole) {
-    arr.push({...parentRole})
-  }
-  
-  arr.push(...filterBelow(roles, parentId))
-  return arr.sort((a,b)=>a.id-b.id);
-}
-
 route.get("/", verifyRoles(Roles.user_findAllRoles), async (req, res) => {
   try {
-    const roles = await Role.findAll()
     const usr = await User.findOne({where: {id: req.user.id}})
+    const manageableRoleIds = await getManageableRoleIds(req)
 
     const userWhere = {};
     if (!req?.tenant?.isSuperAdmin) {
@@ -647,10 +627,10 @@ route.get("/", verifyRoles(Roles.user_findAllRoles), async (req, res) => {
         },
       ],
     }).then((users) => {
-      const filteredRoles = filterRolesBelow(roles,usr.role_id).map((frb)=>frb?.dataValues?.id)
       let updatedUsers = [];
       users.map((user) => {
-        if(true || filteredRoles.includes(user.role_id)) {
+        // Super admins see everyone; others see themselves and users below their role.
+        if(manageableRoleIds === null || user.id === req.user.id || manageableRoleIds.includes(user.role_id)) {
           // Merge direct permissions and role permissions
           const directPermissions = user.Permissions?.map(p => p.permission) || [];
           const rolePermissions = user.roles?.Permissions?.map(p => p.permission) || [];

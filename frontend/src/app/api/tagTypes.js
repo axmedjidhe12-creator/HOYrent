@@ -17,4 +17,5 @@ export const tagTypes = [
   "Subscriptions",
   "SubscriptionPlans",
   "SubscriptionBilling",
+  "Hr",
 ];
