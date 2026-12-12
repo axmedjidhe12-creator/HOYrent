@@ -54,11 +54,11 @@ export function AppSidebar({ ...props }) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              className="data-[slot=sidebar-menu-button]:p-1.5!"
+              className="h-auto data-[slot=sidebar-menu-button]:p-1.5!"
               nativeButton={false}
               render={<Link to={initialPath} />}
             >
-              <BrandLogo />
+              <BrandLogo className="h-7! w-auto!" />
               <BrandName className="text-base" />
             </SidebarMenuButton>
           </SidebarMenuItem>

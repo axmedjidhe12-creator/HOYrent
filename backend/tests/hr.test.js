@@ -515,8 +515,9 @@ test('photograph, monthly accrual, Excel export and account-link safety', async 
         assert.equal(res.data.subarray(0, 2).toString(), 'PK', url);
     }
 
-    // The user form must not be able to attach a new account to somebody's employee record.
-    await ok('hr', 'POST', '/api/users', { first_name: 'Mallory', last_name: 'Test', username: 't_mallory', email: 'mallory@example.test', phone: '+251922222222', password: PASSWORD, role: (await q("SELECT id FROM Roles WHERE role = 'Employee'"))[0].id, employee_id: ids.boss, active: true, confirmed: true });
+    // The user form must not be able to attach a new account to somebody's employee record,
+    // not even for an administrator; only HR links accounts.
+    await ok('admin', 'POST', '/api/users', { first_name: 'Mallory', last_name: 'Test', username: 't_mallory', email: 'mallory@example.test', phone: '+251922222222', password: PASSWORD, role: (await q("SELECT id FROM Roles WHERE role = 'Employee'"))[0].id, employee_id: ids.boss, active: true, confirmed: true });
     const [mallory] = await q("SELECT employee_id FROM Users WHERE username = 't_mallory'");
     assert.ok(mallory, 'user was created');
     assert.equal(mallory.employee_id, null);
