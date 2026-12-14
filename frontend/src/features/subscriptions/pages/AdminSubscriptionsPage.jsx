@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
   CheckCircle2Icon,
@@ -14,8 +15,6 @@ import {
   useUpdateSubscriptionMutation,
   useUpdateSubscriptionPlanMutation,
 } from "@/features/subscriptions/api/subscriptionsApiSlice";
-import { AssignPlanDialog } from "@/features/subscriptions/components/AssignPlanDialog";
-import { PlanFormDialog } from "@/features/subscriptions/components/PlanFormDialog";
 import { SubscriptionStatusBadge } from "@/features/subscriptions/components/SubscriptionStatusBadge";
 import { BillingStatusBadge } from "@/features/subscriptions/components/BillingStatusBadge";
 import { formatPlanPrice } from "@/features/subscriptions/utils/currencies";
@@ -35,7 +34,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { PageContainer } from "@/components/common/PageContainer";
 
 export default function AdminSubscriptionsPage() {
-  const [tab, setTab] = useState("subscriptions");
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(params.get("tab") || "subscriptions");
   const {
     data: subscriptions = [],
     isLoading: subsLoading,
@@ -55,10 +56,6 @@ export default function AdminSubscriptionsPage() {
   const [updateSubscription] = useUpdateSubscriptionMutation();
   const [updatePlan] = useUpdateSubscriptionPlanMutation();
   const [updateInvoice] = useUpdateBillingInvoiceMutation();
-
-  const [editingSub, setEditingSub] = useState(null);
-  const [planDialogOpen, setPlanDialogOpen] = useState(false);
-  const [editingPlan, setEditingPlan] = useState(null);
 
   const handleQuickStatus = async (row, status) => {
     try {
@@ -167,7 +164,7 @@ export default function AdminSubscriptionsPage() {
                 <MoreVerticalIcon />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-40">
-                <DropdownMenuItem onClick={() => setEditingSub(sub)}>
+                <DropdownMenuItem onClick={() => navigate(`/subscriptions/${sub.id}/manage`)}>
                   <PencilIcon />
                   Manage
                 </DropdownMenuItem>
@@ -194,7 +191,7 @@ export default function AdminSubscriptionsPage() {
         },
       },
     ],
-    []
+    [navigate]
   );
 
   const planColumns = useMemo(
@@ -262,10 +259,7 @@ export default function AdminSubscriptionsPage() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-40">
                 <DropdownMenuItem
-                  onClick={() => {
-                    setEditingPlan(plan);
-                    setPlanDialogOpen(true);
-                  }}
+                  onClick={() => navigate(`/subscriptions/plans/${plan.id}/edit`)}
                 >
                   <PencilIcon />
                   Edit
@@ -298,7 +292,7 @@ export default function AdminSubscriptionsPage() {
         },
       },
     ],
-    [updatePlan]
+    [navigate, updatePlan]
   );
 
   const billingColumns = useMemo(
@@ -428,10 +422,7 @@ export default function AdminSubscriptionsPage() {
         </div>
         {tab === "plans" ? (
           <Button
-            onClick={() => {
-              setEditingPlan(null);
-              setPlanDialogOpen(true);
-            }}
+            onClick={() => navigate("/subscriptions/plans/add")}
           >
             <PlusIcon />
             New plan
@@ -480,23 +471,6 @@ export default function AdminSubscriptionsPage() {
         </Tabs>
       )}
 
-      <AssignPlanDialog
-        open={Boolean(editingSub)}
-        onOpenChange={(open) => {
-          if (!open) setEditingSub(null);
-        }}
-        subscription={editingSub}
-        plans={plans}
-      />
-
-      <PlanFormDialog
-        open={planDialogOpen}
-        onOpenChange={(open) => {
-          setPlanDialogOpen(open);
-          if (!open) setEditingPlan(null);
-        }}
-        plan={editingPlan}
-      />
     </PageContainer>
   );
 }

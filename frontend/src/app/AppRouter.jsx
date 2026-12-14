@@ -46,6 +46,9 @@ import RentalAdminPage from "@/features/rental-admin/pages/RentalAdminPage";
 import SubscriptionPage from "@/features/subscriptions/pages/SubscriptionPage";
 import CheckoutPage from "@/features/subscriptions/pages/CheckoutPage";
 import AdminSubscriptionsPage from "@/features/subscriptions/pages/AdminSubscriptionsPage";
+import AddPlanPage from "@/features/subscriptions/pages/AddPlanPage";
+import EditPlanPage from "@/features/subscriptions/pages/EditPlanPage";
+import ManageSubscriptionPage from "@/features/subscriptions/pages/ManageSubscriptionPage";
 import ErrorPage from "@/features/common/pages/ErrorPage";
 import AppLayout from "@/components/layout/AppLayout";
 import { hrRoutes } from "@/features/hr/routes";
@@ -403,6 +406,36 @@ export default function AppRouter() {
                 permissions={["Manage Subscriptions", "Manage Clients"]}
               >
                 <AdminSubscriptionsPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="/subscriptions/plans/add"
+            element={
+              <PermissionGuard
+                permissions={["Manage Subscriptions", "Manage Clients"]}
+              >
+                <AddPlanPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="/subscriptions/plans/:id/edit"
+            element={
+              <PermissionGuard
+                permissions={["Manage Subscriptions", "Manage Clients"]}
+              >
+                <EditPlanPage />
+              </PermissionGuard>
+            }
+          />
+          <Route
+            path="/subscriptions/:id/manage"
+            element={
+              <PermissionGuard
+                permissions={["Manage Subscriptions", "Manage Clients"]}
+              >
+                <ManageSubscriptionPage />
               </PermissionGuard>
             }
           />
