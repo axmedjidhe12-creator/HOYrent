@@ -1,4 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeftIcon } from "lucide-react";
+import { ContentPanel } from "@/components/common/ContentPanel";
+import { PageContainer } from "@/components/common/PageContainer";
+import { ErrorAlert } from "@/components/error-alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -85,7 +90,7 @@ function Field({ field, value, onChange }) {
   );
 }
 
-function FormBody({ fields, initial, onSubmit, onClose, submitLabel }) {
+function FormBody({ fields, initial, onSubmit, onClose, onSaved = onClose, submitLabel, asPage = false }) {
   const [values, setValues] = useState(() => Object.fromEntries(fields.filter((f) => f.name).map((f) => [f.name, initialValue(f, initial)])));
   const [busy, setBusy] = useState(false);
   const visible = fields.filter((f) => !f.show || f.show(values));
@@ -104,12 +109,24 @@ function FormBody({ fields, initial, onSubmit, onClose, submitLabel }) {
     setBusy(true);
     const ok = await onSubmit(payload, values);
     setBusy(false);
-    if (ok) onClose();
+    if (ok) onSaved(ok);
   };
+
+  const buttons = (
+    <>
+      <Button type="button" variant="outline" onClick={onClose}>
+        Cancel
+      </Button>
+      <Button type="submit" disabled={busy}>
+        {busy ? <Spinner /> : null}
+        {submitLabel}
+      </Button>
+    </>
+  );
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <div className="grid max-h-[60vh] grid-cols-1 gap-3 overflow-y-auto px-0.5 sm:grid-cols-2">
+      <div className={cn("grid grid-cols-1 gap-3 px-0.5 sm:grid-cols-2", !asPage && "max-h-[60vh] overflow-y-auto")}>
         {visible.map((field) =>
           field.heading ? (
             <h4 key={field.heading} className="border-b pb-1 text-sm font-semibold sm:col-span-2">
@@ -122,15 +139,7 @@ function FormBody({ fields, initial, onSubmit, onClose, submitLabel }) {
           )
         )}
       </div>
-      <DialogFooter>
-        <Button type="button" variant="outline" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button type="submit" disabled={busy}>
-          {busy ? <Spinner /> : null}
-          {submitLabel}
-        </Button>
-      </DialogFooter>
+      {asPage ? <div className="flex justify-end gap-2 border-t pt-4">{buttons}</div> : <DialogFooter>{buttons}</DialogFooter>}
     </form>
   );
 }
@@ -147,5 +156,49 @@ export function FormDialog({ open, onClose, title, description, fields, initial,
         {open ? <FormBody fields={fields} initial={initial} onSubmit={onSubmit} onClose={onClose} submitLabel={submitLabel} /> : null}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * Page shell for an HR add or edit page: title, description and a Back button.
+ * The form itself is the page's child, as in the users pages.
+ */
+export function HrFormPage({ title, description, back, backLabel = "Back", children }) {
+  const navigate = useNavigate();
+  return (
+    <PageContainer variant="narrow" className="max-w-4xl">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          {description ? <p className="text-muted-foreground">{description}</p> : null}
+        </div>
+        <Button variant="outline" onClick={() => navigate(back)}>
+          <ArrowLeftIcon />
+          {backLabel}
+        </Button>
+      </div>
+      {children}
+    </PageContainer>
+  );
+}
+
+/**
+ * Schema-driven form card used inside an HR add or edit page.
+ * `onSubmit` resolves to the server response (null on failure); `onSuccess(result)` runs after a save.
+ * Edit forms pass `loading` and `error` while the record loads; the form opens once it is ready.
+ */
+export function HrFormCard({ fields, initial, onSubmit, onSuccess, onCancel, submitLabel = "Save", loading = false, error = null }) {
+  return (
+    <ContentPanel title="Details">
+      {loading ? (
+        <div className="flex justify-center py-10">
+          <Spinner />
+        </div>
+      ) : error ? (
+        <ErrorAlert description={error} />
+      ) : (
+        <FormBody asPage fields={fields} initial={initial} onSubmit={onSubmit} onClose={onCancel} onSaved={onSuccess} submitLabel={submitLabel} />
+      )}
+    </ContentPanel>
   );
 }
