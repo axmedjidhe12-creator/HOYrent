@@ -27,9 +27,8 @@ export default function ForgotPasswordPage() {
 
     try {
       const result = await requestReset({ email }).unwrap();
-      if (result?.error) setFieldError(result.message || "We could not find this email address.");
-      // The server also answers without an error flag when no email could be sent,
-      // so its own words are shown rather than a message that it was sent.
+      if (result?.error) setError(result.message || "We could not send your request. Please try again.");
+      // The server says the same for known and unknown addresses.
       else setAnswer(result?.message || "");
     } catch (err) {
       setError(err?.data?.message || "We could not send your request. Please try again.");

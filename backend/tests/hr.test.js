@@ -12,6 +12,7 @@ const assert = require('node:assert/strict');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const net = require('net');
 const { spawn, execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
@@ -23,15 +24,50 @@ const bcrypt = require('bcrypt');
 const SOURCE = process.env.DB_NAME;
 const TEST_DB = `${SOURCE}_test`;
 const PORT = 5099;
+const SMTP_PORT = 5098;
 const BASE = `http://127.0.0.1:${PORT}`;
 const PASSWORD = 'Test-Passw0rd!';
 const STORAGE = fs.mkdtempSync(path.join(os.tmpdir(), 'hr-test-files-'));
-const env = { ...process.env, DB_NAME: TEST_DB, PORT: String(PORT), NODE_ENV: 'test', HR_STORAGE_DIR: STORAGE, ENABLE_ENCRYPTION: 'false', RATE_LIMITING: 'false' };
+const env = { ...process.env, DB_NAME: TEST_DB, PORT: String(PORT), NODE_ENV: 'test', HR_STORAGE_DIR: STORAGE, ENABLE_ENCRYPTION: 'false', RATE_LIMITING: 'false',
+    SMTP_HOST: '127.0.0.1', SMTP_PORT: String(SMTP_PORT), SMTP_USER: '', SMTP_PASSWORD: '', MAIL_FROM: 'HooyRent <no-reply@example.test>', FRONTEND_URL: 'http://localhost:5173' };
 
 let conn;
 let server;
 let serverLog = '';
 const users = {};
+
+/** A mail server that keeps every message here and sends nothing. */
+const mailbox = [];
+const mailServer = net.createServer((socket) => {
+    let buffer = '';
+    let inMessage = false;
+    const to = [];
+    socket.on('error', () => {});
+    socket.write('220 test\r\n');
+    socket.on('data', (chunk) => {
+        buffer += chunk;
+        for (;;) {
+            const end = buffer.indexOf(inMessage ? '\r\n.\r\n' : '\r\n');
+            if (end < 0) return;
+            const part = buffer.slice(0, end);
+            buffer = buffer.slice(end + (inMessage ? 5 : 2));
+            if (inMessage) {
+                // Undo quoted-printable.
+                const body = part.replace(/=\r\n/g, '').replace(/=([0-9A-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+                mailbox.push({ to: to.splice(0), body });
+                inMessage = false;
+                socket.write('250 ok\r\n');
+            } else if (/^DATA/i.test(part)) {
+                inMessage = true;
+                socket.write('354 go\r\n');
+            } else if (/^QUIT/i.test(part)) socket.end('221 bye\r\n');
+            else {
+                if (/^RCPT/i.test(part)) to.push(/<([^>]*)>/.exec(part)[1]);
+                socket.write('250 ok\r\n');
+            }
+        }
+    });
+});
 
 const q = async (sql, params) => (await conn.query(sql, params))[0];
 
@@ -177,6 +213,7 @@ before(async () => {
     await createUser('tenant', 'Tenant');
     await createUser('otherhr', 'HR Manager', 2);
 
+    await new Promise((resolve) => mailServer.listen(SMTP_PORT, '127.0.0.1', resolve));
     server = spawn(process.execPath, ['server.js'], { cwd: ROOT, env });
     server.stdout.on('data', (d) => (serverLog += d));
     server.stderr.on('data', (d) => (serverLog += d));
@@ -189,6 +226,7 @@ before(async () => {
 
 after(async () => {
     server?.kill();
+    mailServer.close();
     fs.rmSync(STORAGE, { recursive: true, force: true });
     if (conn) {
         await q(`DROP DATABASE IF EXISTS \`${TEST_DB}\``);
@@ -579,4 +617,61 @@ test('regression: registration, verification, properties, rental requests, queue
     // Rental users have no way into HR.
     await denied('renter', 'GET', '/api/hr/employees');
     await denied('owner', 'GET', '/api/hr/payroll');
+});
+
+test('password reset: emailed link, one use, expiry and limits', async () => {
+    await createUser('forgetful', 'Tenant');
+    await createUser('disabled', 'Tenant');
+    await q('UPDATE Users SET active = 0 WHERE id = ?', [users.disabled.id]);
+    await q("UPDATE Users SET refresh_token = 'old-session' WHERE id = ?", [users.forgetful.id]);
+    const ask = (email) => api(null, 'POST', '/api/auth/reset_password', { email });
+    const change = (resetToken, newPassword) => api(null, 'POST', '/api/auth/set_new_password', { resetToken, newPassword });
+    const login = (password) => api(null, 'POST', '/api/auth/login', { userOrEmail: 'forgetful@example.test', password });
+    const linkOf = (mail) => new URL(/href="([^"]+)"/.exec(mail.body)[1]);
+
+    // Unknown and disabled accounts get the same answer, and no email.
+    const unknown = await ask('nobody@example.test');
+    const disabled = await ask('disabled@example.test');
+    assert.equal(mailbox.length, 0);
+
+    const first = await ask('forgetful@example.test');
+    assert.equal(first.status, 200);
+    assert.deepEqual([unknown.data, disabled.data], [first.data, first.data]);
+    assert.equal(mailbox.length, 1);
+    assert.deepEqual(mailbox[0].to, ['forgetful@example.test']);
+    const link = linkOf(mailbox[0]);
+    assert.equal(link.origin + link.pathname, 'http://localhost:5173/auth/reset-password');
+    const token = link.searchParams.get('token');
+
+    // The database holds a fingerprint, not the link, and the link is not a login.
+    const [row] = await q('SELECT reset_password_token AS stored FROM Users WHERE id = ?', [users.forgetful.id]);
+    assert.match(row.stored, /^[0-9a-f]{64}$/);
+    assert.notEqual(row.stored, token);
+    assert.throws(() => jwt.verify(token, process.env.ACCESS_TOKEN_SECRET));
+
+    // A newer link replaces the older one.
+    await ask('forgetful@example.test');
+    const latest = linkOf(mailbox[1]).searchParams.get('token');
+    assert.ok((await change(token, 'New-Passw0rd!')).data.error, 'the older link is refused');
+
+    // Wrong input is refused with an answer.
+    for (const bad of [undefined, '', 'abc', { a: 1 }, row.stored, users.forgetful.token]) {
+        assert.equal((await change(bad, 'New-Passw0rd!')).data.error, true);
+    }
+    const expired = jwt.sign({ id: users.forgetful.id }, `${process.env.ACCESS_TOKEN_SECRET}:reset-password`, { expiresIn: -10 });
+    assert.equal((await change(expired, 'New-Passw0rd!')).data.error, true);
+    assert.equal((await change(latest, '123')).data.error, true, 'short passwords are refused');
+
+    // The link works once, and ends the old session.
+    assert.ok(!(await change(latest, 'New-Passw0rd!')).data.error);
+    assert.equal((await change(latest, 'Other-Passw0rd!')).data.error, true);
+    const [after] = await q('SELECT refresh_token FROM Users WHERE id = ?', [users.forgetful.id]);
+    assert.equal(after.refresh_token, '');
+    assert.equal((await login(PASSWORD)).status, 401);
+    assert.ok((await login('New-Passw0rd!')).data.accessToken);
+
+    // Three requests per address in 15 minutes.
+    assert.equal((await ask('forgetful@example.test')).status, 200);
+    assert.equal((await ask('Forgetful@example.test')).status, 429);
+    assert.equal((await ask('')).status, 400);
 });
