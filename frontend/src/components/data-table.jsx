@@ -1,4 +1,6 @@
 import * as React from "react"
+import { plural } from "@/lib/plural";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import {
   closestCenter,
   DndContext,
@@ -26,14 +28,12 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 import { toast } from "sonner"
 import { z } from "zod"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Drawer,
@@ -63,7 +63,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Separator } from "@/components/ui/separator"
 import {
   Table,
   TableBody,
@@ -78,7 +77,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs"
-import { GripVerticalIcon, CircleCheckIcon, LoaderIcon, EllipsisVerticalIcon, Columns3Icon, ChevronDownIcon, PlusIcon, ChevronsLeftIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsRightIcon, TrendingUpIcon } from "lucide-react"
+import { GripVerticalIcon, EllipsisVerticalIcon, Columns3Icon, ChevronDownIcon, PlusIcon, ChevronsLeftIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsRightIcon } from "lucide-react"
 
 export const schema = z.object({
   id: z.number(),
@@ -167,14 +166,10 @@ function createColumns({ onReview }) {
       accessorKey: "status",
       header: "Status",
       cell: ({ row }) => (
-        <Badge variant="outline" className="px-1.5 text-muted-foreground">
-          {row.original.status === "Done" ? (
-            <CircleCheckIcon className="fill-green-500 dark:fill-green-400" />
-          ) : (
-            <LoaderIcon />
-          )}
-          {row.original.status}
-        </Badge>
+        <StatusBadge
+          tone={row.original.status === "Done" ? "success" : "warning"}
+          label={row.original.status}
+        />
       ),
     },
     {
@@ -188,9 +183,9 @@ function createColumns({ onReview }) {
     },
     {
       accessorKey: "limit",
-      header: () => <div className="w-full text-right">Detail</div>,
+      header: "Detail",
       cell: ({ row }) => (
-        <div className="text-right text-sm text-muted-foreground">
+        <div className="text-sm text-muted-foreground">
           {row.original.limit}
         </div>
       ),
@@ -446,7 +441,7 @@ export function DataTable({
       <TabsContent
         value="pending"
         className="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6">
-        <div className="overflow-hidden rounded-lg border">
+        <div className="surface-card overflow-hidden">
           <DndContext
             collisionDetection={closestCenter}
             modifiers={[restrictToVerticalAxis]}
@@ -454,7 +449,7 @@ export function DataTable({
             sensors={sensors}
             id={sortableId}>
             <Table>
-              <TableHeader className="sticky top-0 z-10 bg-muted">
+              <TableHeader className="sticky top-0 z-10">
                 {table.getHeaderGroups().map((headerGroup) => (
                   <TableRow key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
@@ -650,55 +645,12 @@ export function DataTable({
             {data.length} pending verification{data.length === 1 ? "" : "s"}
           </p>
           <p className="max-w-sm text-sm text-muted-foreground">
-            {landlordCount} landlords and {propertyCount} properties waiting for review.
+            {plural(landlordCount, "landlord")} and {plural(propertyCount, "property", "properties")} waiting for review.
           </p>
         </div>
       </TabsContent>
     </Tabs>
   );
-}
-const chartData = [
-  {
-    month: "January",
-    desktop: 186,
-    mobile: 80,
-  },
-  {
-    month: "February",
-    desktop: 305,
-    mobile: 200,
-  },
-  {
-    month: "March",
-    desktop: 237,
-    mobile: 120,
-  },
-  {
-    month: "April",
-    desktop: 73,
-    mobile: 190,
-  },
-  {
-    month: "May",
-    desktop: 209,
-    mobile: 130,
-  },
-  {
-    month: "June",
-    desktop: 214,
-    mobile: 140,
-  },
-]
-const chartConfig = {
-  desktop: {
-    label: "Desktop",
-    color: "var(--primary)",
-  },
-
-  mobile: {
-    label: "Mobile",
-    color: "var(--primary)",
-  }
 }
 function TableCellViewer({
   item,
@@ -721,54 +673,9 @@ function TableCellViewer({
           </DrawerDescription>
         </DrawerHeader>
         <div className="flex flex-col gap-4 overflow-y-auto px-4 text-sm">
-          {!isMobile && (
-            <>
-              <ChartContainer config={chartConfig}>
-                <AreaChart
-                  accessibilityLayer
-                  data={chartData}
-                  margin={{
-                    left: 0,
-                    right: 10,
-                  }}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis
-                    dataKey="month"
-                    tickLine={false}
-                    axisLine={false}
-                    tickMargin={8}
-                    tickFormatter={(value) => value.slice(0, 3)}
-                    hide />
-                  <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
-                  <Area
-                    dataKey="mobile"
-                    type="natural"
-                    fill="var(--color-mobile)"
-                    fillOpacity={0.6}
-                    stroke="var(--color-mobile)"
-                    stackId="a" />
-                  <Area
-                    dataKey="desktop"
-                    type="natural"
-                    fill="var(--color-desktop)"
-                    fillOpacity={0.4}
-                    stroke="var(--color-desktop)"
-                    stackId="a" />
-                </AreaChart>
-              </ChartContainer>
-              <Separator />
-              <div className="grid gap-2">
-                <div className="flex gap-2 leading-none font-medium">
-                  Ready for verification review{" "}
-                  <TrendingUpIcon className="size-4" />
-                </div>
-                <div className="text-muted-foreground">
-                  Open the full record to approve or reject this {item.type?.toLowerCase()}.
-                </div>
-              </div>
-              <Separator />
-            </>
-          )}
+          <p className="text-muted-foreground">
+            Open the full record to approve or reject this {item.type?.toLowerCase()}.
+          </p>
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-3">
               <Label htmlFor="header">Name</Label>

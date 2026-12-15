@@ -9,9 +9,9 @@ export default function AddCompanyPage() {
 
   return (
     <PageContainer variant="narrow">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Create Company</h1>
+          <h1 className="text-h1">Create Company</h1>
           <p className="text-muted-foreground">
             Add a new business entity to the system.
           </p>

@@ -20,14 +20,14 @@ export default function AppLayout() {
   return (
     <SidebarProvider
       style={{
-        "--sidebar-width": "calc(var(--spacing) * 72)",
+        "--sidebar-width": "calc(var(--spacing) * 64)",
         "--header-height": "calc(var(--spacing) * 12)",
       }}
     >
       <AppSidebar variant="inset" />
       <SidebarInset>
         <SiteHeader title={title} />
-        <main className="flex flex-1 flex-col gap-4 bg-background p-4 text-foreground md:gap-6 md:p-6">
+        <main className="flex flex-1 flex-col gap-4 bg-background p-4 text-sm text-foreground md:gap-6 md:p-6">
           <Outlet />
         </main>
       </SidebarInset>

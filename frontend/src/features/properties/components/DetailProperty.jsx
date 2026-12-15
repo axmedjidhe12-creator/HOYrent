@@ -1,4 +1,7 @@
 import { toast } from "sonner";
+import { VerifiedBadge } from "@/components/common/VerifiedBadge";
+import { confirmAction } from "@/lib/confirm";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -35,16 +38,9 @@ function DetailRow({ label, value, icon: Icon }) {
         {Icon && <Icon className="size-3.5" />}
         {label}
       </div>
-      <span className="text-sm">{value || "—"}</span>
+      <span className="text-sm tabular-nums">{value || "—"}</span>
     </div>
   );
-}
-
-function statusVariant(status) {
-  if (status === "active") return "default";
-  if (status === "rented") return "secondary";
-  if (status === "inactive") return "destructive";
-  return "outline";
 }
 
 export default function DetailProperty({ propertyId }) {
@@ -101,6 +97,16 @@ export default function DetailProperty({ propertyId }) {
     }
   };
 
+  const handleReject = async () => {
+    const revoking = property.is_verified;
+    const confirmed = await confirmAction({
+      title: revoking ? "Revoke this approval?" : "Reject this property?",
+      description: `${property.title || "This property"} will be marked as rejected. You can approve it again later.`,
+      action: revoking ? "Revoke" : "Reject",
+    });
+    if (confirmed) handleVerify("rejected");
+  };
+
   const handleApply = async () => {
     try {
       const result = await createRequest({ _property_id: propertyId }).unwrap();
@@ -153,13 +159,13 @@ export default function DetailProperty({ propertyId }) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h3 className="text-lg font-semibold">{property.title}</h3>
+          <h3 className="text-h3">{property.title}</h3>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={statusVariant(property.status)}>{property.status}</Badge>
+            <StatusBadge status={property.status} />
             {property.is_verified ? (
-              <Badge variant="outline">Verified</Badge>
+              <VerifiedBadge />
             ) : (
-              <Badge variant="secondary">Unverified</Badge>
+              <StatusBadge status="unverified" />
             )}
             <Badge variant="outline">{property.property_type}</Badge>
           </div>
@@ -171,9 +177,9 @@ export default function DetailProperty({ propertyId }) {
               {property.status === "pending_verification" ||
               property.is_verified ? (
                 <Button
-                  variant="outline"
+                  variant="destructive"
                   disabled={isVerifying}
-                  onClick={() => handleVerify("rejected")}
+                  onClick={handleReject}
                 >
                   <XCircleIcon />
                   {property.is_verified ? "Revoke / Reject" : "Reject"}
@@ -212,7 +218,7 @@ export default function DetailProperty({ propertyId }) {
               Join Queue
             </Button>
           ) : canApply && property.status === "rented" ? (
-            <Badge variant="secondary">Rented</Badge>
+            <StatusBadge status="rented" />
           ) : null}
           {canApply && atQueueLimit && !alreadyInQueue ? (
             <span className="text-xs text-muted-foreground">
@@ -237,10 +243,10 @@ export default function DetailProperty({ propertyId }) {
 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         <div className="flex flex-col gap-4">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          <h4 className="text-h3">
             Details
           </h4>
-          <div className="overflow-hidden rounded-lg border p-4">
+          <div className="surface-card overflow-hidden p-4">
             <DetailRow label="Rent" value={priceLabel} />
             <DetailRow label="Bedrooms" value={property.bedrooms} />
             <DetailRow label="Bathrooms" value={property.bathrooms} />
@@ -253,10 +259,10 @@ export default function DetailProperty({ propertyId }) {
         </div>
 
         <div className="flex flex-col gap-4">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          <h4 className="text-h3">
             Location
           </h4>
-          <div className="overflow-hidden rounded-lg border p-4">
+          <div className="surface-card overflow-hidden p-4">
             <DetailRow label="City" value={property.city} icon={MapPinIcon} />
             <DetailRow label="Address" value={property.address} />
             <DetailRow label="Country" value={property.country} />
@@ -265,10 +271,10 @@ export default function DetailProperty({ propertyId }) {
         </div>
 
         <div className="flex flex-col gap-4 md:col-span-2">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          <h4 className="text-h3">
             Landlord Contact
           </h4>
-          <div className="overflow-hidden rounded-lg border p-4">
+          <div className="surface-card overflow-hidden p-4">
             <DetailRow
               label="Name"
               value={`${landlord?.first_name ?? ""} ${landlord?.last_name ?? ""}`.trim()}
@@ -280,7 +286,7 @@ export default function DetailProperty({ propertyId }) {
                 landlord?.email ? (
                   <a
                     href={`mailto:${landlord.email}`}
-                    className="text-primary hover:underline"
+                    className="text-accent-text hover:underline"
                   >
                     {landlord.email}
                   </a>
@@ -294,7 +300,7 @@ export default function DetailProperty({ propertyId }) {
                 landlord?.phone ? (
                   <a
                     href={`tel:${landlord.phone}`}
-                    className="text-primary hover:underline"
+                    className="text-accent-text hover:underline"
                   >
                     {landlord.phone}
                   </a>

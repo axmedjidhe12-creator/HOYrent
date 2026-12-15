@@ -55,7 +55,7 @@ export function SalaryPanel({ employeeId }) {
     <div className="flex flex-col gap-4">
       <ContentPanel title="Current basic salary" description="Changes are recorded in the salary history.">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-2xl font-semibold tabular-nums">{money(data.basic_salary, data.currency)}</p>
+          <p className="text-stat tabular-nums">{money(data.basic_salary, data.currency)}</p>
           {manage ? (
             <div className="flex gap-2">
               <Button onClick={() => setDialog("change")}>Change salary</Button>

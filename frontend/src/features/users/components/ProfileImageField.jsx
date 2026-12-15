@@ -49,7 +49,7 @@ export function ProfileImageField({
         type="button"
         disabled={disabled}
         onClick={() => inputRef.current?.click()}
-        className="group relative shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+        className="group relative shrink-0 rounded-full disabled:pointer-events-none disabled:opacity-50"
         aria-label={hasImage ? "Replace profile photo" : "Add profile photo"}
       >
         <Avatar className="size-20">
@@ -58,8 +58,8 @@ export function ProfileImageField({
             <CameraIcon className="size-6 text-muted-foreground" />
           </AvatarFallback>
         </Avatar>
-        <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-          <CameraIcon className="size-5 text-white" />
+        <span className="absolute inset-0 flex items-center justify-center rounded-full bg-scrim/40 opacity-0 transition-opacity group-hover:opacity-100">
+          <CameraIcon className="size-5 text-scrim-foreground" />
         </span>
       </button>
 

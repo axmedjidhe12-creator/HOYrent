@@ -1,4 +1,6 @@
 import { useGetUserQuery } from "@/features/users/api/usersApiSlice";
+import { RoleBadge } from "@/components/common/RoleBadge";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
@@ -57,16 +59,14 @@ export default function DetailUser({ userId }) {
           </AvatarFallback>
         </Avatar>
         <div className="flex flex-col gap-1">
-          <h3 className="text-lg font-semibold">
+          <h3 className="text-h3">
             {fullName || user.username}
           </h3>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">{user.roles.role || "No role"}</Badge>
-            <Badge variant={user.active ? "default" : "destructive"}>
-              {user.active ? "Active" : "Inactive"}
-            </Badge>
+            <RoleBadge role={user.roles.role} />
+            <StatusBadge status={user.active ? "active" : "inactive"} />
             {user.confirmed ? (
-              <Badge variant="outline">Confirmed</Badge>
+              <StatusBadge status="verified" label="Confirmed" />
             ) : null}
           </div>
           {!user.img_url ? (

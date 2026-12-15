@@ -68,7 +68,7 @@ export default function SubscriptionPage() {
   return (
     <PageContainer variant="full">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Subscription</h1>
+        <h1 className="text-h1">Subscription</h1>
         <p className="text-muted-foreground">
           Choose a plan to open checkout. Your subscription is created only when
           you submit payment.
@@ -127,7 +127,7 @@ export default function SubscriptionPage() {
         </ContentPanel>
 
         <ContentPanel title="Property usage">
-          <p className="text-3xl font-semibold tabular-nums">
+          <p className="text-stat tabular-nums">
             {usage?.current ?? 0}
             <span className="text-base font-normal text-muted-foreground">
               {!hasActivePlan

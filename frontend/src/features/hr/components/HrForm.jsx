@@ -5,6 +5,7 @@ import { ContentPanel } from "@/components/common/ContentPanel";
 import { PageContainer } from "@/components/common/PageContainer";
 import { ErrorAlert } from "@/components/error-alert";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -33,7 +34,7 @@ function Field({ field, value, onChange }) {
   if (field.type === "checkbox") {
     return (
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" className="size-4 accent-primary" checked={value} onChange={(e) => onChange(e.target.checked)} />
+        <Checkbox checked={value} onCheckedChange={onChange} />
         {field.label}
       </label>
     );
@@ -58,7 +59,7 @@ function Field({ field, value, onChange }) {
       <div className="flex max-h-44 flex-wrap gap-x-4 gap-y-2 overflow-y-auto rounded-lg border p-3">
         {(field.options || []).map((o) => (
           <label key={o.value} className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="size-4 accent-primary" checked={value.includes(o.value)} onChange={() => toggle(o.value)} />
+            <Checkbox checked={value.includes(o.value)} onCheckedChange={() => toggle(o.value)} />
             {o.label}
           </label>
         ))}
@@ -169,7 +170,7 @@ export function HrFormPage({ title, description, back, backLabel = "Back", child
     <PageContainer variant="narrow" className="max-w-4xl">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="text-h1">{title}</h1>
           {description ? <p className="text-muted-foreground">{description}</p> : null}
         </div>
         <Button variant="outline" onClick={() => navigate(back)}>

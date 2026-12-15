@@ -1,4 +1,7 @@
 import { Badge } from "@/components/ui/badge";
+import { countChip } from "@/components/section-cards";
+import { StatusBadge } from "@/components/common/StatusBadge";
+import { plural } from "@/lib/plural";
 import { ContentPanel } from "@/components/common/ContentPanel";
 import {
   formatMoney,
@@ -72,7 +75,7 @@ function AdminFinancePanels({ finance }) {
                     <div className="min-w-0">
                       <p className="truncate font-medium">{plan.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {plan.count} subscriber{plan.count === 1 ? "" : "s"}
+                        {plural(plan.count, "subscriber")}
                       </p>
                     </div>
                     <Badge variant="outline" className="shrink-0 tabular-nums">
@@ -172,7 +175,7 @@ function LandlordFinancePanels({ finance }) {
       <ContentPanel title="Your subscription" description="Plan and billing status">
         {sub ? (
           <div className="flex flex-col gap-3">
-            <StatRow label="Status" value={sub.status} />
+            <StatRow label="Status" value={<StatusBadge status={sub.status} />} />
             <StatRow label="Plan" value={sub.plan_name || "—"} />
             <StatRow
               label="Monthly"
@@ -344,8 +347,7 @@ export function buildFinanceCards({ scope, finance, metrics }) {
       {
         description: "MRR",
         valueLabel: formatMoney(mrrMap[mrrCurrency], mrrCurrency, { cents: true }),
-        badge: `${finance.subscriptions?.active ?? 0} active`,
-        trendUp: (finance.subscriptions?.active ?? 0) > 0,
+        chip: countChip(finance.subscriptions?.active, `${finance.subscriptions?.active ?? 0} active`),
         footerTitle: "Monthly recurring subscription revenue",
         footerHint: `${finance.subscriptions?.pending ?? 0} pending · ${finance.subscriptions?.trialing ?? 0} trialing`,
       },
@@ -354,24 +356,21 @@ export function buildFinanceCards({ scope, finance, metrics }) {
         valueLabel: formatMoney(paidMap[paidCurrency], paidCurrency, {
           cents: true,
         }),
-        badge: `${finance.billing?.paid_count ?? 0} invoices`,
-        trendUp: (finance.billing?.paid_count ?? 0) > 0,
+        chip: { label: plural(finance.billing?.paid_count, "invoice") },
         footerTitle: "Lifetime confirmed subscription payments",
         footerHint: `${finance.billing?.awaiting_count ?? 0} awaiting confirmation`,
       },
       {
         description: "Rented monthly",
         valueLabel: formatMoney(rentedMap[rentCurrency], rentCurrency),
-        badge: `${finance.rentals?.rented ?? 0} units`,
-        trendUp: (finance.rentals?.rented ?? 0) > 0,
+        chip: { label: plural(finance.rentals?.rented, "unit") },
         footerTitle: "Ask rent on currently rented properties",
         footerHint: `${finance.rentals?.occupancy_rate ?? 0}% occupancy`,
       },
       {
         description: "Occupancy",
         valueLabel: `${finance.rentals?.occupancy_rate ?? 0}%`,
-        badge: `${finance.rentals?.queue_active ?? 0} in queue`,
-        trendUp: (finance.rentals?.occupancy_rate ?? 0) >= 50,
+        chip: { label: `${finance.rentals?.queue_active ?? 0} in queue` },
         footerTitle: "Rented vs active + rented listings",
         footerHint: `${finance.rentals?.accepted_requests ?? 0} accepted leases`,
       },
@@ -386,8 +385,7 @@ export function buildFinanceCards({ scope, finance, metrics }) {
       {
         description: "Subscription",
         valueLabel: sub?.plan_name || "None",
-        badge: sub?.status || "inactive",
-        trendUp: sub?.status === "active" || sub?.status === "trialing",
+        chip: { status: sub?.status || "inactive" },
         footerTitle: sub
           ? formatMoney(sub.monthly_cents, sub.currency, { cents: true })
           : "No active plan",
@@ -398,24 +396,20 @@ export function buildFinanceCards({ scope, finance, metrics }) {
       {
         description: "Properties",
         valueLabel: String(finance.properties?.total ?? 0),
-        badge: `${finance.properties?.rented ?? 0} rented`,
-        trendUp: (finance.properties?.total ?? 0) > 0,
+        chip: { label: `${finance.properties?.rented ?? 0} rented` },
         footerTitle: `${finance.properties?.active ?? 0} active listings`,
         footerHint: `${finance.properties?.pending ?? 0} pending verification`,
       },
       {
         description: "Rental income",
         valueLabel: formatMoney(incomeMap[currency], currency),
-        badge: `${finance.rentals?.occupancy_rate ?? 0}% occ.`,
-        trendUp: (finance.properties?.rented ?? 0) > 0,
+        chip: { label: `${finance.rentals?.occupancy_rate ?? 0}% occupied` },
         footerTitle: "Monthly from rented units",
         footerHint: `${finance.rentals?.queue_active ?? 0} queue requests`,
       },
       {
         description: "Billing pending",
         valueLabel: String(finance.billing?.awaiting_count ?? 0),
-        badge: "invoices",
-        trendUp: (finance.billing?.awaiting_count ?? 0) === 0,
         footerTitle:
           (finance.billing?.awaiting_count ?? 0) > 0
             ? "Waiting for admin confirmation"
@@ -432,32 +426,26 @@ export function buildFinanceCards({ scope, finance, metrics }) {
       {
         description: "In queue",
         valueLabel: String(finance.requests?.active_queue ?? 0),
-        badge: "requests",
-        trendUp: true,
+        featured: true,
         footerTitle: "Active rental requests",
         footerHint: `${finance.requests?.pending ?? 0} pending · ${finance.requests?.under_review ?? 0} under review`,
       },
       {
         description: "Accepted",
         valueLabel: String(finance.requests?.accepted ?? 0),
-        badge: "leases",
-        trendUp: (finance.requests?.accepted ?? 0) > 0,
+        chip: countChip(finance.requests?.accepted, plural(finance.requests?.accepted ?? 0, "lease")),
         footerTitle: "Requests accepted by landlords",
         footerHint: `${finance.requests?.rejected ?? 0} rejected`,
       },
       {
         description: "Monthly rent",
         valueLabel: formatMoney(rentMap[currency], currency),
-        badge: currency,
-        trendUp: (finance.leases?.count ?? 0) > 0,
         footerTitle: "On accepted properties",
         footerHint: "Based on listing ask prices",
       },
       {
         description: "Cancelled",
         valueLabel: String(finance.requests?.cancelled ?? 0),
-        badge: "requests",
-        trendUp: true,
         footerTitle: "Withdrawn or cancelled requests",
         footerHint: "Browse listings to join a new queue",
       },

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { confirmAction } from "@/lib/confirm";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PlusIcon } from "lucide-react";
 import { ContentPanel } from "@/components/common/ContentPanel";
@@ -10,7 +11,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmployeePhoto } from "@/features/hr/employees/components/EmployeePhoto";
 import { FormDialog } from "@/features/hr/components/HrForm";
-import { Details, HrPage, HrTable } from "@/features/hr/components/HrUi";
+import { Details, FilterField, HrPage, HrTable } from "@/features/hr/components/HrUi";
 import { documentField } from "../components/selfServiceFields";
 import { day, label, money, personName, todayStr } from "@/features/hr/lib/format";
 import { useGetMyAttendanceQuery, useGetMyDocumentsQuery, useGetMyLeaveQuery, useGetMyLoansQuery, useGetMyOnboardingQuery, useGetMyPayslipsQuery, useGetMyRecordQuery, useSelfServiceActions } from "../api/selfServiceApi";
@@ -62,9 +63,11 @@ function Attendance({ data: me }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Input type="month" aria-label="Month" className="w-44" value={month} onChange={(e) => setMonth(e.target.value)} />
-        <span className="text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-end gap-2">
+        <FilterField label="Month">
+          <Input type="month" className="w-44" value={month} onChange={(e) => setMonth(e.target.value)} />
+        </FilterField>
+        <span className="self-center text-sm text-muted-foreground">
           Today: {today?.check_in ? `in ${today.check_in}` : "not checked in"}
           {today?.check_out ? `, out ${today.check_out}` : ""}
         </span>
@@ -111,7 +114,7 @@ function Attendance({ data: me }) {
               header: "",
               render: (r) =>
                 r.status === "pending" ? (
-                  <Button variant="destructive" size="sm" onClick={() => api.cancelCorrection(r.id)}>
+                  <Button variant="destructive" size="sm" onClick={async () => (await confirmAction({ title: "Cancel this correction request?", action: "Cancel request" })) && api.cancelCorrection(r.id)}>
                     Cancel
                   </Button>
                 ) : null,
@@ -172,7 +175,7 @@ function Leave() {
                   </Button>
                 ) : null}
                 {["pending", "info_requested", "approved"].includes(r.status) ? (
-                  <Button variant="destructive" size="sm" onClick={() => window.confirm("Cancel this leave request?") && api.cancelLeave(r.id)}>
+                  <Button variant="destructive" size="sm" onClick={async () => (await confirmAction({ title: "Cancel this leave request?", action: "Cancel request" })) && api.cancelLeave(r.id)}>
                     Cancel
                   </Button>
                 ) : null}
@@ -250,7 +253,7 @@ function Loans() {
             header: "",
             render: (r) =>
               r.status === "pending" ? (
-                <Button variant="destructive" size="sm" onClick={() => window.confirm("Cancel this application?") && api.cancelLoan(r.id)}>
+                <Button variant="destructive" size="sm" onClick={async () => (await confirmAction({ title: "Cancel this application?", action: "Cancel application" })) && api.cancelLoan(r.id)}>
                   Cancel
                 </Button>
               ) : null,

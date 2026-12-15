@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Home, ShieldCheck } from "lucide-react";
 
@@ -8,10 +8,12 @@ import { useRegisterMutation } from "@/features/auth/api/authApiSlice";
 import { setCredentials } from "@/features/auth/store/authSlice";
 import { setBranding } from "@/features/settings/store/brandingSlice";
 import { ErrorAlert } from "@/components/error-alert";
+import { AuthField } from "@/features/auth/components/AuthField";
+import { AuthLink } from "@/features/auth/components/AuthLayout";
+import { getFieldErrors } from "@/lib/formErrors";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { PhoneNumberField } from "@/components/common/PhoneNumberField";
 import { useNavigation } from "@/config/navigation";
@@ -54,24 +56,26 @@ export function SignupForm({ className, ...props }) {
     device: navigator.userAgent,
   });
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const handleChange = (event) => {
     const { id, value } = event.target;
     setForm((prev) => ({ ...prev, [id]: value }));
+    setFieldErrors((prev) => ({ ...prev, [id]: undefined }));
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
 
-    if (form.password.length < 6) {
-      setError("Password must be at least 6 characters.");
-      return;
+    const errors = getFieldErrors(event.currentTarget);
+    if (!errors.password && form.password.length < 6) {
+      errors.password = "Password must be at least 6 characters.";
+    } else if (!errors.confirmPassword && form.password !== form.confirmPassword) {
+      errors.confirmPassword = "Passwords do not match.";
     }
-    if (form.password !== form.confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) return;
 
     try {
       const { confirmPassword, ...payload } = form;
@@ -115,16 +119,10 @@ export function SignupForm({ className, ...props }) {
     <form
       className={cn("flex flex-col gap-6", className)}
       onSubmit={handleSubmit}
+      noValidate
       {...props}
     >
       <FieldGroup>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-2xl font-bold">Create your account</h1>
-          <p className="text-sm text-balance text-muted-foreground">
-            Join {appName} to rent or list verified properties
-          </p>
-        </div>
-
         <div className="grid grid-cols-2 gap-3">
           {ROLE_OPTIONS.map((option) => {
             const active = role === option.value;
@@ -136,19 +134,19 @@ export function SignupForm({ className, ...props }) {
                 className={cn(
                   "flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors",
                   active
-                    ? "border-primary bg-primary/5 ring-1 ring-primary"
-                    : "hover:bg-accent"
+                    ? "border-primary bg-accent-subtle ring-1 ring-primary"
+                    : "hover:bg-muted-surface"
                 )}
                 aria-pressed={active}
               >
                 <option.icon
                   className={cn(
                     "size-5",
-                    active ? "text-primary" : "text-muted-foreground"
+                    active ? "text-accent-text" : "text-muted-foreground"
                   )}
                 />
                 <span className="text-sm font-medium">{option.label}</span>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-xs text-foreground-secondary">
                   {option.description}
                 </span>
               </button>
@@ -156,55 +154,47 @@ export function SignupForm({ className, ...props }) {
           })}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <Field>
-            <FieldLabel htmlFor="first_name">First name</FieldLabel>
-            <Input
-              id="first_name"
-              type="text"
-              value={form.first_name}
-              onChange={handleChange}
-              autoComplete="given-name"
-              required
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="last_name">Last name</FieldLabel>
-            <Input
-              id="last_name"
-              type="text"
-              value={form.last_name}
-              onChange={handleChange}
-              autoComplete="family-name"
-              required
-            />
-          </Field>
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
+          <AuthField
+            id="first_name"
+            label="First name"
+            value={form.first_name}
+            onChange={handleChange}
+            error={fieldErrors.first_name}
+            autoComplete="given-name"
+            required
+          />
+          <AuthField
+            id="last_name"
+            label="Last name"
+            value={form.last_name}
+            onChange={handleChange}
+            error={fieldErrors.last_name}
+            autoComplete="family-name"
+            required
+          />
         </div>
 
-        <Field>
-          <FieldLabel htmlFor="username">Username</FieldLabel>
-          <Input
-            id="username"
-            type="text"
-            value={form.username}
-            onChange={handleChange}
-            autoComplete="username"
-            required
-          />
-        </Field>
-
-        <Field>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
-          <Input
-            id="email"
-            type="email"
-            placeholder="m@example.com"
-            value={form.email}
-            onChange={handleChange}
-            autoComplete="email"
-            required
-          />
-        </Field>
+        <AuthField
+          id="username"
+          label="Username"
+          value={form.username}
+          onChange={handleChange}
+          error={fieldErrors.username}
+          autoComplete="username"
+          required
+        />
+        <AuthField
+          id="email"
+          type="email"
+          label="Email"
+          placeholder="name@example.com"
+          value={form.email}
+          onChange={handleChange}
+          error={fieldErrors.email}
+          autoComplete="email"
+          required
+        />
 
         <Field>
           <FieldLabel htmlFor="phone">Phone number</FieldLabel>
@@ -215,44 +205,41 @@ export function SignupForm({ className, ...props }) {
           />
         </Field>
 
-        <div className="grid grid-cols-2 gap-3">
-          <Field>
-            <FieldLabel htmlFor="password">Password</FieldLabel>
-            <Input
-              id="password"
-              type="password"
-              value={form.password}
-              onChange={handleChange}
-              autoComplete="new-password"
-              required
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="confirmPassword">Confirm password</FieldLabel>
-            <Input
-              id="confirmPassword"
-              type="password"
-              value={form.confirmPassword}
-              onChange={handleChange}
-              autoComplete="new-password"
-              required
-            />
-          </Field>
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
+          <AuthField
+            id="password"
+            type="password"
+            label="Password"
+            value={form.password}
+            onChange={handleChange}
+            error={fieldErrors.password}
+            autoComplete="new-password"
+            required
+          />
+          <AuthField
+            id="confirmPassword"
+            type="password"
+            label="Confirm password"
+            value={form.confirmPassword}
+            onChange={handleChange}
+            error={fieldErrors.confirmPassword}
+            autoComplete="new-password"
+            required
+          />
         </div>
 
-        {error ? <ErrorAlert description={error} /> : null}
+        {error ? <ErrorAlert title="Registration failed" description={error} /> : null}
 
         <Field>
-          <Button type="submit" disabled={isLoading}>
-            {isLoading ? <Spinner /> : "Create account"}
+          <Button type="submit" size="lg" disabled={isLoading}>
+            {isLoading ? <Spinner /> : null}
+            Create account
           </Button>
         </Field>
 
         <p className="text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <Link to="/auth/login" className="underline underline-offset-4 hover:text-foreground">
-            Sign in
-          </Link>
+          <AuthLink to="/auth/login">Sign in</AuthLink>
         </p>
       </FieldGroup>
     </form>

@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { StatusBadge } from "@/components/common/StatusBadge";
+import { confirmAction } from "@/lib/confirm";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
@@ -17,7 +19,6 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { setEditId } from "@/app/slices/commonSlice";
 import { DataTable } from "@/components/common/DataTable";
 import { ErrorAlert } from "@/components/error-alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -31,15 +32,6 @@ import { selectCurrentUser } from "@/features/auth/store/authSlice";
 import { isActiveTenantQueueStatus } from "@/utils/rentalQueue";
 
 const MAX_QUEUE_ENTRIES = 5;
-
-function statusVariant(status) {
-  if (status === "accepted") return "default";
-  if (status === "rejected" || status === "expired" || status === "cancelled") {
-    return "destructive";
-  }
-  if (status === "under_review") return "secondary";
-  return "outline";
-}
 
 export default function RentalRequestsPage() {
   const navigate = useNavigate();
@@ -162,9 +154,7 @@ export default function RentalRequestsPage() {
         header: "Status",
         meta: { printValue: (row) => row.status },
         cell: ({ row }) => (
-          <Badge variant={statusVariant(row.original.status)}>
-            {row.original.status}
-          </Badge>
+          <StatusBadge status={row.original.status} />
         ),
       },
       {
@@ -232,7 +222,12 @@ export default function RentalRequestsPage() {
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         variant="destructive"
-                        onClick={() => handleStatus(request.id, "rejected")}
+                        onClick={async () =>
+                          (await confirmAction({
+                            title: "Reject this request?",
+                            action: "Reject",
+                          })) && handleStatus(request.id, "rejected")
+                        }
                       >
                         <XIcon />
                         Reject
@@ -244,7 +239,12 @@ export default function RentalRequestsPage() {
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         variant="destructive"
-                        onClick={() => handleStatus(request.id, "cancelled")}
+                        onClick={async () =>
+                          (await confirmAction({
+                            title: "Cancel this request?",
+                            action: "Cancel request",
+                          })) && handleStatus(request.id, "cancelled")
+                        }
                       >
                         Cancel request
                       </DropdownMenuItem>
@@ -276,7 +276,7 @@ export default function RentalRequestsPage() {
   return (
     <PageContainer variant="full">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Rental Requests</h1>
+        <h1 className="text-h1">Rental Requests</h1>
         <p className="text-muted-foreground">
           {isTenantView
             ? `Your rental applications and queue positions (${activeQueueCount}/${MAX_QUEUE_ENTRIES} active).`
@@ -293,6 +293,7 @@ export default function RentalRequestsPage() {
         searchPlaceholder="Search requests..."
         emptyMessage="No rental requests found."
         printTitle="Rental Requests"
+        collapseOnMobile
         toolbar={
           <>
             {isTenantView ? (

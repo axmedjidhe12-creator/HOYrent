@@ -29,14 +29,14 @@ export default function RoleDetailPage() {
 
   return (
     <PageContainer variant="narrow">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Role Details</h1>
+          <h1 className="text-h1">Role Details</h1>
           <p className="text-muted-foreground">
             Members and assigned permissions for this role.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" onClick={() => navigate("/roles")}>
             <ArrowLeftIcon />
             Back to roles

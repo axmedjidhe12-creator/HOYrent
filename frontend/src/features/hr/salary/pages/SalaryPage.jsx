@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { confirmAction } from "@/lib/confirm";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Filter, HrPage, HrTable } from "@/features/hr/components/HrUi";
+import { Filter, FilterField, HrPage, HrTable } from "@/features/hr/components/HrUi";
 import { Pager } from "@/features/hr/components/Pager";
 import { SalaryPanel } from "../components/SalaryPanel";
 import { departmentOptions, label, money } from "@/features/hr/lib/format";
@@ -22,7 +23,7 @@ function Employees({ lookups }) {
     return (
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold">
+          <h3 className="text-h3">
             {selected.name} ({selected.code})
           </h3>
           <Button variant="outline" onClick={() => setSelected(null)}>
@@ -36,7 +37,9 @@ function Employees({ lookups }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        <Input className="w-full sm:w-56" placeholder="Search name or code…" value={filters.search} onChange={(e) => set("search")(e.target.value)} />
+        <FilterField label="Search" className="w-full sm:w-56">
+          <Input placeholder="Search name or code…" value={filters.search} onChange={(e) => set("search")(e.target.value)} />
+        </FilterField>
         <Filter label="departments" value={filters.department_id} onChange={set("department_id")} options={departmentOptions(lookups?.departments)} />
       </div>
       <HrTable
@@ -105,7 +108,7 @@ function Components({ manage }) {
                   <Button variant="outline" size="sm" onClick={() => navigate(`/hr/salary/components/${r.id}/edit`)}>
                     Edit
                   </Button>
-                  <Button variant="destructive" size="sm" onClick={() => window.confirm(`Delete ${r.name}?`) && api.deleteComponent(r.id)}>
+                  <Button variant="destructive" size="sm" onClick={async () => (await confirmAction({ title: `Delete ${r.name}?`, action: "Delete" })) && api.deleteComponent(r.id)}>
                     Delete
                   </Button>
                 </div>

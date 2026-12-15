@@ -2,7 +2,7 @@ import { useState } from "react";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { HrPage, HrTable } from "@/features/hr/components/HrUi";
+import { FilterField, HrPage, HrTable } from "@/features/hr/components/HrUi";
 import { Pager } from "@/features/hr/components/Pager";
 import { day, label, money } from "@/features/hr/lib/format";
 import { useGetPayslipsQuery, usePayrollActions } from "../api/payrollApi";
@@ -14,7 +14,9 @@ export default function PayslipsPage() {
   const { downloadPayslip } = usePayrollActions();
   return (
     <HrPage title="Payslips" description="Published when a payroll is finalised.">
-      <Input className="w-full sm:w-64" placeholder="Search employee or payslip number…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+      <FilterField label="Search" className="w-full sm:w-64">
+        <Input placeholder="Search employee or payslip number…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+      </FilterField>
       <HrTable
         columns={[
           { key: "payslip_number", header: "Payslip" },

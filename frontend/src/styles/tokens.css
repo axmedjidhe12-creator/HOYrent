@@ -1,0 +1,155 @@
+/**
+ * HooyRent design tokens: the single source of truth for colour.
+ *
+ * Components use these through the Tailwind names mapped in index.css
+ * (bg-primary, text-accent-text, border-input, ...), never raw colour values.
+ * Branding settings may override some of them per client at runtime.
+ * brandingDefaults.js reads this file; backend/utils/brandingHelpers.js keeps
+ * a copy of the values sent as defaults, so change both together.
+ */
+
+/* .theme-light and .theme-dark give one panel a fixed theme (the style guide). */
+:root,
+.theme-light {
+  color-scheme: light;
+
+  /* Brand artwork: the logo does not change with the theme colours. */
+  --brand-navy: #161C2E;
+  --brand-orange: #F97316;
+
+  /* Surfaces */
+  --background: #FFFFFF;
+  --background-subtle: #F4F6FA;
+  --card: #FFFFFF;
+  --popover: #FFFFFF;
+  --muted-surface: #EEF1F8;
+  --image-fallback: #F4F6FA;
+
+  /* Lines. --border-input is the darker one, for form controls. */
+  --border: #E3E7EF;
+  --border-input: #818B9F;
+  --border-strong: #161C2E;
+  --ring: #EA580C;
+
+  /* Text */
+  --foreground: #161C2E;
+  --foreground-secondary: #475467;
+  --foreground-muted: #646E83;
+
+  /* Actions. Labels on orange are navy, never white. */
+  --primary: #F97316;
+  --primary-foreground: #161C2E;
+  --primary-hover: #EA580C;
+  --primary-active: #E1590D;
+  --secondary: #161C2E;
+  --secondary-foreground: #FFFFFF;
+
+  /* Filled checkboxes, radios and switches: navy in light, orange in dark */
+  --control: var(--secondary);
+  --control-foreground: var(--secondary-foreground);
+
+  /* Orange as text: --primary is too light to read on white. */
+  --accent-text: #C2410C;
+  --accent-text-large: #EA580C;
+  --accent-subtle: #FFEDD5;
+
+  /* Status */
+  --success: #027A48;
+  --success-subtle: #ECFDF3;
+  --warning: #B54708;
+  --warning-subtle: #FFFAEB;
+  --danger: #B42318;
+  --danger-subtle: #FEF3F2;
+  /* Fill of destructive buttons, the same in both modes */
+  --danger-solid: #B42318;
+  --danger-solid-foreground: #FFFFFF;
+  --info: #4A5A85;
+  --info-subtle: #EEF1F8;
+
+  /* Dark layer behind dialogs and on photographs, with its label colour */
+  --scrim: #000000;
+  --scrim-foreground: #FFFFFF;
+
+  /* Chart series, in fixed order: neighbours stay apart for colour-blind readers.
+     The oranges are pale on white, so a chart also needs a legend or a table. */
+  --chart-1: #161C2E;
+  --chart-2: #F97316;
+  --chart-3: #4A5A85;
+  --chart-4: #FDBA74;
+  --chart-5: #646E83;
+}
+
+.dark,
+.theme-dark {
+  color-scheme: dark;
+
+  --brand-navy: #F4F6FA;
+
+  --background: #0C1020;
+  --background-subtle: #11172B;
+  --card: #141B33;
+  --popover: #1B2440;
+  --muted-surface: #1B2440;
+  --image-fallback: #161C2E;
+
+  --border: #2A3558;
+  --border-input: #616E94;
+  --border-strong: #616E94;
+  --ring: #FB923C;
+
+  --foreground: #F4F6FA;
+  --foreground-secondary: #B4BCD0;
+  --foreground-muted: #8D97B0;
+
+  --primary: #F97316;
+  --primary-foreground: #161C2E;
+  --primary-hover: #FB923C;
+  --primary-active: #FDBA74;
+  --secondary: #232C47;
+  --secondary-foreground: #F4F6FA;
+
+  --control: var(--primary);
+  --control-foreground: var(--primary-foreground);
+
+  --accent-text: #FB923C;
+  --accent-text-large: #FB923C;
+  --accent-subtle: #3A2412;
+
+  --success: #6CE9A6;
+  --success-subtle: #0B2E22;
+  --warning: #FEC84B;
+  --warning-subtle: #3A2A07;
+  --danger: #FDA29B;
+  --danger-subtle: #3B1411;
+  --info: #9DB0E0;
+  --info-subtle: #1B2750;
+
+  --chart-1: #9DB0E0;
+  --chart-2: #F97316;
+  --chart-3: #6B7DB0;
+  --chart-4: #FDBA74;
+  --chart-5: #98A2B3;
+}
+
+/* Names used by the shadcn/ui components, pointing at the tokens above. */
+:root,
+.dark,
+.theme-light,
+.theme-dark {
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --muted: var(--muted-surface);
+  --muted-foreground: var(--foreground-muted);
+  --accent: var(--muted-surface);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--danger);
+  --input: var(--border-input);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--muted-surface);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}

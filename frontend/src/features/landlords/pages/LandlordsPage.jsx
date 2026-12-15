@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import {
@@ -14,7 +15,6 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { setEditId } from "@/app/slices/commonSlice";
 import { DataTable } from "@/components/common/DataTable";
 import { ErrorAlert } from "@/components/error-alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -23,12 +23,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PageContainer } from "@/components/common/PageContainer";
-
-function statusVariant(status) {
-  if (status === "verified") return "default";
-  if (status === "rejected") return "destructive";
-  return "secondary";
-}
 
 export default function LandlordsPage() {
   const navigate = useNavigate();
@@ -96,9 +90,7 @@ export default function LandlordsPage() {
         header: "Status",
         enableHiding: true,
         cell: ({ row }) => (
-          <Badge variant={statusVariant(row.original.verification_status)}>
-            {row.original.verification_status}
-          </Badge>
+          <StatusBadge status={row.original.verification_status} />
         ),
       },
     ];
@@ -165,7 +157,7 @@ export default function LandlordsPage() {
   return (
     <PageContainer variant="full">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-h1">
           {isOwnProfileView ? "My Landlord Profile" : "Landlords"}
         </h1>
         <p className="text-muted-foreground">

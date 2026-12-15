@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { confirmAction } from "@/lib/confirm";
 import { useNavigate, useParams } from "react-router-dom";
 import { ContentPanel } from "@/components/common/ContentPanel";
 import { StatusBadge } from "@/components/common/StatusBadge";
@@ -101,7 +102,7 @@ function DocumentsTab({ id, types }) {
                 <Button variant="outline" size="sm" onClick={() => api.downloadDocument(r.id)}>
                   Download
                 </Button>
-                <Button variant="destructive" size="sm" onClick={() => window.confirm(`Remove “${r.title}”?`) && api.deleteDocument(r.id)}>
+                <Button variant="destructive" size="sm" onClick={async () => (await confirmAction({ title: `Remove “${r.title}”?`, action: "Remove" })) && api.deleteDocument(r.id)}>
                   Remove
                 </Button>
               </div>

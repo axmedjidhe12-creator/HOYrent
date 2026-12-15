@@ -49,17 +49,17 @@ export function AppSidebar({ ...props }) {
   const { visibleNav } = useNavigation();
 
   return (
-    <Sidebar collapsible="offcanvas" {...props}>
+    <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               className="h-auto data-[slot=sidebar-menu-button]:p-1.5!"
-              nativeButton={false}
               render={<Link to="/" />}
             >
-              <BrandLogo className="h-7! w-auto!" />
-              <BrandName className="text-base" />
+              {/* Collapsed, only the mark is left. */}
+              <BrandLogo className="h-7! w-auto! group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:h-5!" />
+              <BrandName className="text-base group-data-[collapsible=icon]:hidden" />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -79,7 +79,6 @@ export function AppSidebar({ ...props }) {
                       <SidebarMenuButton
                         isActive={isActive}
                         tooltip={item.title}
-                        nativeButton={false}
                         render={<Link to={item.path} />}
                       >
                         {Icon ? <Icon /> : null}

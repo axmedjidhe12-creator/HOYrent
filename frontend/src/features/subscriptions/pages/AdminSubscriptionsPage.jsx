@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { StatusBadge } from "@/components/common/StatusBadge";
+import { confirmAction } from "@/lib/confirm";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
@@ -21,7 +23,6 @@ import { formatPlanPrice } from "@/features/subscriptions/utils/currencies";
 import { DataTable } from "@/components/common/DataTable";
 import { ErrorAlert } from "@/components/error-alert";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -181,7 +182,13 @@ export default function AdminSubscriptionsPage() {
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   variant="destructive"
-                  onClick={() => handleQuickStatus(sub, "cancelled")}
+                  onClick={async () =>
+                    (await confirmAction({
+                      title: "Cancel this subscription?",
+                      description: "You can activate it again later.",
+                      action: "Cancel subscription",
+                    })) && handleQuickStatus(sub, "cancelled")
+                  }
                 >
                   Cancel
                 </DropdownMenuItem>
@@ -234,9 +241,7 @@ export default function AdminSubscriptionsPage() {
         accessorKey: "is_active",
         header: "Status",
         cell: ({ row }) => (
-          <Badge variant={row.original.is_active ? "secondary" : "outline"}>
-            {row.original.is_active ? "Active" : "Inactive"}
-          </Badge>
+          <StatusBadge status={row.original.is_active ? "active" : "inactive"} />
         ),
       },
       {
@@ -413,7 +418,7 @@ export default function AdminSubscriptionsPage() {
     <PageContainer variant="full">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-h1">
             Subscription management
           </h1>
           <p className="text-muted-foreground">

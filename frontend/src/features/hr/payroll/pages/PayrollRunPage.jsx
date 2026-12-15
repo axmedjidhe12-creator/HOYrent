@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { confirmAction } from "@/lib/confirm";
 import { useNavigate, useParams } from "react-router-dom";
 import { ContentPanel } from "@/components/common/ContentPanel";
 import { StatusBadge } from "@/components/common/StatusBadge";
@@ -39,7 +40,7 @@ function ItemPanel({ run, itemId, onClose }) {
               header: "",
               render: (r) =>
                 adjustable && r.source === "adjustment" ? (
-                  <Button variant="destructive" size="sm" onClick={() => api.deleteAdjustment(run.id, r.id)}>
+                  <Button variant="destructive" size="sm" onClick={async () => (await confirmAction({ title: `Remove “${r.name}”?`, action: "Remove" })) && api.deleteAdjustment(run.id, r.id)}>
                     Remove
                   </Button>
                 ) : null,
@@ -51,6 +52,7 @@ function ItemPanel({ run, itemId, onClose }) {
           empty="Not calculated yet."
           title={`Payroll – ${item.employee_name}`}
           pageSize={30}
+          density="compact"
         />
         <p className="text-right text-sm font-semibold">
           Earnings {money(item.total_earnings)} − deductions {money(item.total_deductions)} = net {money(item.net_salary, item.currency)}
@@ -99,7 +101,8 @@ export default function PayrollRunPage() {
   if (error || !run) return <ErrorAlert description={error || "Payroll not found"} />;
 
   const editable = EDITABLE.includes(run.status);
-  const act = (path, question) => () => (!question || window.confirm(question)) && api.runStep(id, path);
+  const act = (path, question) => async () =>
+    (!question || (await confirmAction({ destructive: false, ...question }))) && api.runStep(id, path);
   const unpaid = run.items.filter((i) => i.payment_status !== "paid" && Number(i.net_salary) > 0);
   const action = (show, name, onClick, variant) =>
     show ? (
@@ -118,9 +121,9 @@ export default function PayrollRunPage() {
           {action(true, "Back", () => navigate("/hr/payroll"), "outline")}
           {action(editable && can("Calculate Payroll"), run.status === "draft" ? "Calculate" : "Recalculate", act("calculate"))}
           {action(run.status === "calculated" && can("Calculate Payroll"), "Submit for review", act("submit"))}
-          {action(run.status === "under_review" && can("Approve Payroll"), "Approve", act("approve", `Approve ${run.reference}?`))}
+          {action(run.status === "under_review" && can("Approve Payroll"), "Approve", act("approve", { title: `Approve ${run.reference}?`, action: "Approve" }))}
           {action(["under_review", "approved"].includes(run.status) && can("Approve Payroll"), "Return", () => setDialog("return"), "outline")}
-          {action(run.status === "approved" && can("Finalize Payroll"), "Finalise", act("finalize", "Finalising publishes payslips and cannot be undone. Continue?"))}
+          {action(run.status === "approved" && can("Finalize Payroll"), "Finalise", act("finalize", { title: `Finalise ${run.reference}?`, description: "This publishes the payslips and cannot be undone.", action: "Finalise" }))}
           {action(["finalized", "partially_paid"].includes(run.status) && can("Record Payroll Payments"), "Record payment", () => setDialog("pay"))}
           {action(editable && can("Create Payroll"), "Add employees", act("employees"), "outline")}
           {action([...EDITABLE, "approved"].includes(run.status) && can("Create Payroll", "Approve Payroll"), "Cancel payroll", () => setDialog("cancel"), "destructive")}
@@ -130,7 +133,7 @@ export default function PayrollRunPage() {
         </>
       }
     >
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-5">
         <Stat title="Employees" value={run.employee_count} />
         <Stat title={`Earnings (${run.currency})`} value={money(run.total_earnings)} />
         <Stat title="Deductions" value={money(run.total_deductions)} />
@@ -164,7 +167,7 @@ export default function PayrollRunPage() {
                   Review
                 </Button>
                 {editable && can("Create Payroll") ? (
-                  <Button variant="destructive" size="sm" onClick={() => window.confirm(`Remove ${r.employee_name}?`) && api.removeItem(id, r.id)}>
+                  <Button variant="destructive" size="sm" onClick={async () => (await confirmAction({ title: `Remove ${r.employee_name}?`, action: "Remove" })) && api.removeItem(id, r.id)}>
                     Remove
                   </Button>
                 ) : null}

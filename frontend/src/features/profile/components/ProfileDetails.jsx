@@ -1,5 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { RoleBadge } from "@/components/common/RoleBadge";
+import { StatusBadge } from "@/components/common/StatusBadge";
 
 function getInitials(first = "", last = "") {
   return `${first?.[0] ?? ""}${last?.[0] ?? ""}`.toUpperCase() || "U";
@@ -32,15 +33,13 @@ export function ProfileDetails({ user }) {
           </AvatarFallback>
         </Avatar>
         <div className="flex flex-col gap-1">
-          <h3 className="text-lg font-semibold">
+          <h3 className="text-h3">
             {fullName || user.username}
           </h3>
           <div className="flex flex-wrap items-center gap-2">
-            {user.role ? <Badge variant="secondary">{user.role}</Badge> : null}
-            <Badge variant={user.active ? "default" : "destructive"}>
-              {user.active ? "Active" : "Inactive"}
-            </Badge>
-            {user.confirmed ? <Badge variant="outline">Confirmed</Badge> : null}
+            {user.role ? <RoleBadge role={user.role} /> : null}
+            <StatusBadge status={user.active ? "active" : "inactive"} />
+            {user.confirmed ? <StatusBadge status="verified" label="Confirmed" /> : null}
           </div>
         </div>
       </div>

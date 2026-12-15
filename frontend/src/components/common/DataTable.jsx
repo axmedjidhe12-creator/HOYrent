@@ -1,4 +1,5 @@
 import * as React from "react";
+import { plural } from "@/lib/plural";
 import {
   flexRender,
   getCoreRowModel,
@@ -19,6 +20,7 @@ import {
   SlidersHorizontalIcon,
 } from "lucide-react";
 
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -54,6 +56,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { LIGHT_TOKENS } from "@/styles/tokens";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 40, 50];
 
@@ -78,6 +81,26 @@ function getPrintCellValue(column, row) {
   }
 
   return "—";
+}
+
+const NUMBER_TEXT = /^#?-?(?:0|[1-9][\d,]*)(?:\.\d+)?%?(?: [A-Z]{3})?$/;
+
+/**
+ * Columns holding only numbers or amounts, which line up on the right.
+ * `meta.numeric` decides for a column this reads wrongly.
+ */
+function getNumericColumnIds(table) {
+  const rows = table.getCoreRowModel().rows.slice(0, 50);
+  const numeric = table.getAllLeafColumns().filter((column) => {
+    if (column.columnDef.meta?.numeric != null) return column.columnDef.meta.numeric;
+    // Identifiers are digits, not quantities.
+    if (isActionColumn(column) || /(^|_)(id|phone|code|number)$/i.test(column.id)) return false;
+    const values = rows
+      .map((row) => String(getPrintCellValue(column, row) ?? "").trim())
+      .filter((value) => value && value !== "—");
+    return values.length > 0 && values.every((value) => NUMBER_TEXT.test(value));
+  });
+  return new Set(numeric.map((column) => column.id));
 }
 
 function escapeHtml(value) {
@@ -106,13 +129,13 @@ function printDataTable({ title, columns, rows }) {
   <head>
     <title>${escapeHtml(title)}</title>
     <style>
-      body { font-family: Arial, sans-serif; margin: 24px; color: #111; }
+      body { font-family: Arial, sans-serif; margin: 24px; color: ${LIGHT_TOKENS["--foreground"]}; }
       h1 { font-size: 20px; margin: 0 0 8px; }
-      p { margin: 0 0 16px; color: #555; font-size: 12px; }
+      p { margin: 0 0 16px; color: ${LIGHT_TOKENS["--foreground-secondary"]}; font-size: 12px; }
       table { width: 100%; border-collapse: collapse; font-size: 12px; }
-      th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; vertical-align: top; }
-      th { background: #f5f5f5; }
-      tr:nth-child(even) td { background: #fafafa; }
+      th, td { border: 1px solid ${LIGHT_TOKENS["--border"]}; padding: 8px 10px; text-align: left; vertical-align: top; }
+      th { background: ${LIGHT_TOKENS["--muted-surface"]}; }
+      tr:nth-child(even) td { background: ${LIGHT_TOKENS["--background-subtle"]}; }
       @media print {
         body { margin: 0; }
       }
@@ -209,7 +232,7 @@ function DataTableGridView({ table }) {
           <Card
             key={row.id}
             size="sm"
-            className="transition-all hover:ring-foreground/20"
+            className="transition-colors hover:border-border-strong"
           >
             {(primaryCell || actionCell) && (
               <CardHeader className="pb-2">
@@ -243,10 +266,10 @@ function DataTableGridView({ table }) {
                         isFullWidth && "col-span-2"
                       )}
                     >
-                      <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                      <span className="text-xs font-medium text-muted-foreground first-letter:uppercase">
                         {getColumnHeaderLabel(cell.column)}
                       </span>
-                      <div className="text-xs wrap-break-word">
+                      <div className="text-sm wrap-break-word tabular-nums">
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext()
@@ -275,8 +298,10 @@ function DataTableGridView({ table }) {
  * @param {React.ReactNode} toolbar Extra content rendered on the right of the toolbar.
  * @param {string} emptyMessage Message displayed when there are no rows.
  * @param {number} pageSize Initial page size.
+ * @param {boolean} collapseOnMobile Show one card per row on phones instead of a wide table.
  * @param {boolean} enableViewToggle Whether to show the table/grid view toggle.
  * @param {boolean} enablePrint Whether to show the print button.
+ * @param {"default"|"compact"} density 48px or 40px rows.
  * @param {string} printTitle Title used in the print view.
  */
 export function DataTable({
@@ -293,11 +318,16 @@ export function DataTable({
   enablePrint = true,
   printTitle = "Report",
   defaultView = "table",
+  density = "default",
+  collapseOnMobile = false,
 }) {
+  const rowsPerPageId = React.useId();
   const [sorting, setSorting] = React.useState([]);
   const [globalFilter, setGlobalFilter] = React.useState("");
   const [columnVisibility, setColumnVisibility] = React.useState({});
-  const [viewMode, setViewMode] = React.useState(defaultView);
+  const isMobile = useIsMobile();
+  const [chosenView, setViewMode] = React.useState(null);
+  const viewMode = chosenView ?? (collapseOnMobile && isMobile ? "grid" : defaultView);
   const [pagination, setPagination] = React.useState({
     pageIndex: 0,
     pageSize,
@@ -316,6 +346,8 @@ export function DataTable({
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   });
+
+  const numericColumns = getNumericColumnIds(table);
 
   const handlePrint = () => {
     const printableColumns = getPrintableColumns(table);
@@ -340,13 +372,13 @@ export function DataTable({
                 value={globalFilter ?? ""}
                 onChange={(event) => setGlobalFilter(event.target.value)}
                 placeholder={searchPlaceholder}
-                className="h-9 pl-8"
+                className="pl-8"
               />
             </div>
           ) : (
             <span />
           )}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {enableViewToggle ? (
               <ToggleGroup
                 multiple={false}
@@ -425,13 +457,16 @@ export function DataTable({
           </div>
         )
       ) : (
-        <div className="overflow-hidden rounded-lg border">
-          <Table>
-            <TableHeader className="bg-muted/50">
+        <div className="surface-card overflow-hidden">
+          <Table density={density}>
+            <TableHeader>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id} className="h-11">
+                    <TableHead
+                      key={header.id}
+                      className={cn(numericColumns.has(header.column.id) && "text-right")}
+                    >
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -448,7 +483,10 @@ export function DataTable({
                 table.getRowModel().rows.map((row) => (
                   <TableRow key={row.id}>
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>
+                      <TableCell
+                        key={cell.id}
+                        className={cn(numericColumns.has(cell.column.id) && "text-right")}
+                      >
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext()
@@ -475,11 +513,11 @@ export function DataTable({
       {!loading && table.getFilteredRowModel().rows.length > 0 && (
         <div className="flex items-center justify-between">
           <div className="hidden flex-1 text-sm text-muted-foreground lg:flex">
-            {table.getFilteredRowModel().rows.length} row(s) total.
+            {plural(table.getFilteredRowModel().rows.length, "row")} total.
           </div>
           <div className="flex w-full items-center gap-8 lg:w-fit">
             <div className="hidden items-center gap-2 lg:flex">
-              <Label htmlFor="rows-per-page" className="text-sm font-medium">
+              <Label htmlFor={rowsPerPageId} className="text-sm font-medium">
                 Rows per page
               </Label>
               <Select
@@ -492,7 +530,7 @@ export function DataTable({
                   value: `${size}`,
                 }))}
               >
-                <SelectTrigger size="sm" className="w-20" id="rows-per-page">
+                <SelectTrigger size="sm" className="w-20" id={rowsPerPageId}>
                   <SelectValue
                     placeholder={table.getState().pagination.pageSize}
                   />

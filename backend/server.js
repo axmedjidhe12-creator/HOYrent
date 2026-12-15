@@ -239,7 +239,7 @@ Client.belongsTo(User, {
     as: 'UpdatedByClient',
 });
 
-// Feature module associations (e.g. Hoyrent) live in backend/modules/*
+// Feature module associations (e.g. HooyRent) live in backend/modules/*
 initializeAssociations();
 //#endregion
 
@@ -625,7 +625,7 @@ initializeModules(app);
 
 app.get('/', async (req, res) => {
     try {
-        return res.send("Welcome to Hoyrent");
+        return res.send("Welcome to HooyRent");
     } catch (error) {
         res.json({ error: error.message });
     }

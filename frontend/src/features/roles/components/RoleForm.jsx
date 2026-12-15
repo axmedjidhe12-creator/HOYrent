@@ -5,8 +5,9 @@ import { SchemaForm, buildInitialFormData } from "@/components/common/SchemaForm
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { LIGHT_TOKENS } from "@/styles/tokens";
 
-const DEFAULT_COLOR = "#3b82f6";
+const DEFAULT_COLOR = LIGHT_TOKENS["--secondary"];
 
 function normalizeColor(value) {
   if (!value || typeof value !== "string") return DEFAULT_COLOR;
@@ -68,8 +69,8 @@ function PermissionSelector({ allowed, value, onChange, loading }) {
   return (
     <div className="flex flex-col gap-3">
       {allowed.map((category) => (
-        <div key={category.category} className="overflow-hidden rounded-lg border">
-          <div className="border-b bg-muted/50 px-3 py-2">
+        <div key={category.category} className="surface-card overflow-hidden">
+          <div className="border-b bg-background-subtle px-3 py-2">
             <p className="text-sm font-medium">{category.category}</p>
           </div>
           <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2">

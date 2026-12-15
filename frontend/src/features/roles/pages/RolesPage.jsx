@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { plural } from "@/lib/plural";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { toast } from "sonner";
@@ -145,7 +146,7 @@ export default function RolesPage() {
         header: "Type",
         enableHiding: true,
         cell: ({ row }) => (
-          <Badge variant={row.original.system ? "outline" : "default"}>
+          <Badge variant={row.original.system ? "secondary" : "outline"}>
             {row.original.system ? "System" : "Custom"}
           </Badge>
         ),
@@ -224,7 +225,7 @@ export default function RolesPage() {
   return (
     <PageContainer variant="full">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Roles</h1>
+        <h1 className="text-h1">Roles</h1>
         <p className="text-muted-foreground">
           Manage roles, their hierarchy, and assigned permissions.
         </p>
@@ -255,7 +256,7 @@ export default function RolesPage() {
             <AlertDialogTitle>Delete role?</AlertDialogTitle>
             <AlertDialogDescription>
               {roleToDelete?.users?.length
-                ? `"${roleToDelete?.role}" still has ${roleToDelete?.users?.length} user(s). Reassign them before deleting.`
+                ? `"${roleToDelete?.role}" still has ${plural(roleToDelete.users.length, "user")}. Reassign them before deleting.`
                 : `This will permanently remove "${roleToDelete?.role}". This action cannot be undone.`}
             </AlertDialogDescription>
           </AlertDialogHeader>

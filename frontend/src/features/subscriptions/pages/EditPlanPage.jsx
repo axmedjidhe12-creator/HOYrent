@@ -11,9 +11,9 @@ export default function EditPlanPage() {
 
   return (
     <PageContainer variant="narrow">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Edit plan</h1>
+          <h1 className="text-h1">Edit plan</h1>
           <p className="text-muted-foreground">Update pricing, property limits and visibility.</p>
         </div>
         <Button variant="outline" onClick={back}>

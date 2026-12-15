@@ -9,9 +9,9 @@ export default function AddUserPage() {
 
   return (
     <PageContainer variant="narrow">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Create User</h1>
+          <h1 className="text-h1">Create User</h1>
           <p className="text-muted-foreground">
             Fill out the form to add a new user to your organization.
           </p>

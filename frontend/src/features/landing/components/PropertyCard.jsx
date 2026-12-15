@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
+import { plural } from "@/lib/plural";
+import { ListingImage } from "@/components/common/ListingImage";
+import { VerifiedBadge } from "@/components/common/VerifiedBadge";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import {
   BedDoubleIcon,
   BathIcon,
   RulerIcon,
   MapPinIcon,
-  CheckCircle2Icon,
-  ImageIcon,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -25,34 +27,15 @@ export function PropertyCard({ property }) {
   const location = [property.address, property.city, property.country].filter(Boolean).join(", ");
 
   return (
-    <Card className="overflow-hidden pt-0 transition-all hover:shadow-md hover:ring-1 hover:ring-primary/20">
+    <Card className="overflow-hidden pt-0 transition duration-150 ease-out hover:-translate-y-px hover:shadow-md dark:hover:border-border-strong dark:hover:shadow-none">
       <Link to={`/listings/${property.id}`} className="block">
         <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
-          {cover ? (
-            <img
-              src={cover}
-              alt={property.title}
-              className="size-full object-cover transition-transform duration-300 hover:scale-105"
-              loading="lazy"
-            />
-          ) : (
-            <div className="flex size-full items-center justify-center text-muted-foreground">
-              <ImageIcon className="size-8" />
-            </div>
-          )}
+          <ListingImage src={cover} title={property.title} loading="lazy" />
           {property.is_verified ? (
-            <Badge className="absolute left-3 top-3 gap-1 bg-primary text-primary-foreground shadow-sm">
-              <CheckCircle2Icon className="size-3.5" />
-              Verified
-            </Badge>
+            <VerifiedBadge className="absolute top-3 left-3" />
           ) : null}
           {property.status === "rented" ? (
-            <Badge
-              variant="secondary"
-              className="absolute right-3 top-3 shadow-sm"
-            >
-              Rented
-            </Badge>
+            <StatusBadge status="rented" className="absolute top-3 right-3" />
           ) : null}
         </div>
       </Link>
@@ -61,7 +44,7 @@ export function PropertyCard({ property }) {
         <div className="flex items-start justify-between gap-2">
           <Link
             to={`/listings/${property.id}`}
-            className="line-clamp-1 font-semibold hover:text-primary"
+            className="line-clamp-1 font-semibold hover:text-accent-text"
           >
             {property.title}
           </Link>
@@ -75,7 +58,7 @@ export function PropertyCard({ property }) {
           <span className="truncate">{location || "Location not set"}</span>
         </p>
 
-        <p className="text-lg font-semibold text-primary">
+        <p className="text-price text-foreground tabular-nums">
           {formatPrice(property.price, property.currency)}
           <span className="text-sm font-normal text-muted-foreground">
             {" "}
@@ -86,11 +69,11 @@ export function PropertyCard({ property }) {
         <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
             <BedDoubleIcon className="size-3.5" />
-            {property.bedrooms ?? 0} Beds
+            {plural(property.bedrooms, "Bed")}
           </span>
           <span className="flex items-center gap-1">
             <BathIcon className="size-3.5" />
-            {property.bathrooms ?? 0} Baths
+            {plural(property.bathrooms, "Bath")}
           </span>
           {property.area_sqm ? (
             <span className="flex items-center gap-1">
@@ -103,6 +86,7 @@ export function PropertyCard({ property }) {
 
       <CardFooter>
         <Button
+          size="lg"
           className="w-full"
           nativeButton={false}
           render={<Link to={`/listings/${property.id}`} />}

@@ -1,9 +1,10 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LIGHT_TOKENS } from "@/styles/tokens";
 
 function toHexColor(value) {
   if (/^#[0-9A-Fa-f]{6}$/.test(value)) return value;
-  return "#6366f1";
+  return LIGHT_TOKENS["--primary"];
 }
 
 export function ColorInputField({ id, label, value, onChange }) {
@@ -27,7 +28,7 @@ export function ColorInputField({ id, label, value, onChange }) {
           value={value}
           onChange={(event) => onChange(event.target.value)}
           className="h-8 font-mono text-xs"
-          placeholder="#000000 or oklch(...)"
+          placeholder="Hex or OKLCH value"
         />
       </div>
     </div>

@@ -25,9 +25,9 @@ export default function EditClientPage() {
 
   return (
     <PageContainer variant="narrow">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Edit Client</h1>
+          <h1 className="text-h1">Edit Client</h1>
           <p className="text-muted-foreground">
             Update the client's information and allocated resources.
           </p>

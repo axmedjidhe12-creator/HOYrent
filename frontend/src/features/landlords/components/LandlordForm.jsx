@@ -60,7 +60,7 @@ function DocumentField({
           href={existingUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 text-sm text-primary underline-offset-4 hover:underline"
+          className="inline-flex items-center gap-2 text-sm text-accent-text underline-offset-4 hover:underline"
         >
           <FileTextIcon className="size-4" />
           {existingDocs[0]?.filename || "View current document"}

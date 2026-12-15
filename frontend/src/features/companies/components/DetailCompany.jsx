@@ -47,7 +47,7 @@ export default function DetailCompany({ companyId }) {
           <Building2Icon className="size-8 text-muted-foreground" />
         </div>
         <div className="flex flex-col gap-1">
-          <h3 className="text-lg font-semibold">{company.name}</h3>
+          <h3 className="text-h3">{company.name}</h3>
           <div className="flex items-center gap-2">
             <Badge variant="outline">{company.industry || "General"}</Badge>
             <div
@@ -60,10 +60,10 @@ export default function DetailCompany({ companyId }) {
 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         <div className="flex flex-col gap-4">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          <h4 className="text-h3">
             Basic Contact
           </h4>
-          <div className="overflow-hidden rounded-lg border p-4">
+          <div className="surface-card overflow-hidden p-4">
             <DetailRow label="Email" value={company.email} icon={MailIcon} />
             <DetailRow label="Phone" value={company.phone} icon={PhoneIcon} />
             <DetailRow label="Website" value={company.website} icon={GlobeIcon} />
@@ -71,10 +71,10 @@ export default function DetailCompany({ companyId }) {
         </div>
 
         <div className="flex flex-col gap-4">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          <h4 className="text-h3">
             Location
           </h4>
-          <div className="overflow-hidden rounded-lg border p-4">
+          <div className="surface-card overflow-hidden p-4">
             <DetailRow label="Street" value={company.street} />
             <DetailRow label="City" value={company.city} />
             <DetailRow label="State / Province" value={company.stateprovince} />
@@ -84,10 +84,10 @@ export default function DetailCompany({ companyId }) {
         </div>
 
         <div className="flex flex-col gap-4">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          <h4 className="text-h3">
             Financial & System
           </h4>
-          <div className="overflow-hidden rounded-lg border p-4">
+          <div className="surface-card overflow-hidden p-4">
             <DetailRow
               label="Tax Rate"
               value={

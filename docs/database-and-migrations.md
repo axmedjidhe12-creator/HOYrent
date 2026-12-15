@@ -125,8 +125,8 @@ npm run migrate
 **`001-system-roles.js`**
 
 - User `admin` (id 1)
-- Client "Hoyrent Platform" (id 1)
-- Company "Hoyrent" (id 1)
+- Client "HooyRent Platform" (id 1)
+- Company "HooyRent" (id 1)
 - Roles: Super Admin, HR Manager
 - Default device record for admin
 

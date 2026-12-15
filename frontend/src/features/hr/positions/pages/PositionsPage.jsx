@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { confirmAction } from "@/lib/confirm";
 import { PlusIcon } from "lucide-react";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,7 @@ export default function PositionsPage() {
             <Button variant="outline" size="sm" onClick={() => navigate(`/hr/positions/${r.id}/edit`)}>
               Edit
             </Button>
-            <Button variant="destructive" size="sm" onClick={() => window.confirm(`Delete ${r.title}?`) && api.deletePosition(r.id)}>
+            <Button variant="destructive" size="sm" onClick={async () => (await confirmAction({ title: `Delete ${r.title}?`, action: "Delete" })) && api.deletePosition(r.id)}>
               Delete
             </Button>
           </div>

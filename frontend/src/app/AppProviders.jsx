@@ -1,6 +1,7 @@
 import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import BrandingProvider from "@/features/settings/components/BrandingProvider";
@@ -22,6 +23,7 @@ export default function AppProviders() {
                 <SessionRefresh>
                   <AppRouter />
                 </SessionRefresh>
+                <ConfirmDialog />
                 <Toaster richColors closeButton position="top-right" />
               </TooltipProvider>
             </ErrorBoundary>

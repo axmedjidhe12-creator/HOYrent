@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
@@ -73,23 +74,23 @@ export function PlanForm({ plan = null, submitting = false, submitLabel = "Save"
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <Label>Name</Label>
-            <Input value={form.name} onChange={(e) => setField("name", e.target.value)} placeholder="Starter" />
+            <Label htmlFor="plan-name">Name</Label>
+            <Input id="plan-name" value={form.name} onChange={(e) => setField("name", e.target.value)} placeholder="Starter" />
           </div>
           <div className="flex flex-col gap-2">
-            <Label>Code</Label>
-            <Input value={form.code} onChange={(e) => setField("code", e.target.value)} placeholder="starter" />
+            <Label htmlFor="plan-code">Code</Label>
+            <Input id="plan-code" value={form.code} onChange={(e) => setField("code", e.target.value)} placeholder="starter" />
           </div>
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label>Description</Label>
-          <Input value={form.description} onChange={(e) => setField("description", e.target.value)} placeholder="Best for small landlords" />
+          <Label htmlFor="plan-description">Description</Label>
+          <Input id="plan-description" value={form.description} onChange={(e) => setField("description", e.target.value)} placeholder="Best for small landlords" />
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <Label>Currency</Label>
+            <Label htmlFor="plan-currency">Currency</Label>
             <Select
                 value={form.currency}
                 onValueChange={(value) => {
@@ -97,7 +98,7 @@ export function PlanForm({ plan = null, submitting = false, submitLabel = "Save"
                 }}
                 items={SUBSCRIPTION_CURRENCIES}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger id="plan-currency" className="w-full">
                   <SelectValue placeholder="Currency" />
                 </SelectTrigger>
                 <SelectContent>
@@ -112,8 +113,9 @@ export function PlanForm({ plan = null, submitting = false, submitLabel = "Save"
               </Select>
           </div>
           <div className="flex flex-col gap-2">
-            <Label>Monthly price</Label>
+            <Label htmlFor="plan-price">Monthly price</Label>
             <Input
+              id="plan-price"
               type="number"
               min="0"
               step="0.01"
@@ -123,7 +125,7 @@ export function PlanForm({ plan = null, submitting = false, submitLabel = "Save"
               placeholder="10"
             />
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
-              <input type="checkbox" checked={form.is_custom} onChange={(e) => setField("is_custom", e.target.checked)} />
+              <Checkbox checked={form.is_custom} onCheckedChange={(checked) => setField("is_custom", checked)} />
               Custom / Enterprise (no fixed price)
             </label>
           </div>
@@ -131,12 +133,13 @@ export function PlanForm({ plan = null, submitting = false, submitLabel = "Save"
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="flex flex-col gap-2">
-            <Label>Min properties</Label>
-            <Input type="number" min="0" value={form.min_properties} onChange={(e) => setField("min_properties", e.target.value)} />
+            <Label htmlFor="plan-min-properties">Min properties</Label>
+            <Input id="plan-min-properties" type="number" min="0" value={form.min_properties} onChange={(e) => setField("min_properties", e.target.value)} />
           </div>
           <div className="flex flex-col gap-2">
-            <Label>Max properties</Label>
+            <Label htmlFor="plan-max-properties">Max properties</Label>
             <Input
+              id="plan-max-properties"
               type="number"
               min="0"
               value={form.max_properties}
@@ -145,13 +148,13 @@ export function PlanForm({ plan = null, submitting = false, submitLabel = "Save"
             />
           </div>
           <div className="flex flex-col gap-2">
-            <Label>Sort order</Label>
-            <Input type="number" value={form.sort_order} onChange={(e) => setField("sort_order", e.target.value)} />
+            <Label htmlFor="plan-sort-order">Sort order</Label>
+            <Input id="plan-sort-order" type="number" value={form.sort_order} onChange={(e) => setField("sort_order", e.target.value)} />
           </div>
         </div>
 
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={form.is_active} onChange={(e) => setField("is_active", e.target.checked)} />
+          <Checkbox checked={form.is_active} onCheckedChange={(checked) => setField("is_active", checked)} />
           Active (visible for landlord checkout)
         </label>
 

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { plural } from "@/lib/plural";
+import { confirmAction } from "@/lib/confirm";
 import { useNavigate } from "react-router-dom";
 import { PlusIcon } from "lucide-react";
 import { StatusBadge } from "@/components/common/StatusBadge";
@@ -39,7 +41,7 @@ export default function DepartmentsPage() {
             <Button variant="outline" size="sm" onClick={() => setAssigning(r)}>
               Assign
             </Button>
-            <Button variant="destructive" size="sm" onClick={() => window.confirm(`Delete ${r.name}?`) && api.deleteDepartment(r.id)}>
+            <Button variant="destructive" size="sm" onClick={async () => (await confirmAction({ title: `Delete ${r.name}?`, action: "Delete" })) && api.deleteDepartment(r.id)}>
               Delete
             </Button>
           </div>
@@ -50,7 +52,7 @@ export default function DepartmentsPage() {
   return (
     <HrPage
       title="Departments"
-      description={data?.unassigned ? `${data.unassigned} employee(s) have no department.` : "Organisation structure and department heads."}
+      description={data?.unassigned ? `${plural(data.unassigned, "employee")} without a department.` : "Organisation structure and department heads."}
       actions={
         manage ? (
           <Button onClick={() => navigate("/hr/departments/add")}>

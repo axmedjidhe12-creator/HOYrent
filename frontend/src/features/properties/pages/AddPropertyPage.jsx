@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
+import { plural } from "@/lib/plural";
 import { ArrowLeftIcon } from "lucide-react";
 import AddProperty from "../components/AddProperty";
 import { useGetMySubscriptionQuery } from "@/features/subscriptions/api/subscriptionsApiSlice";
@@ -35,9 +36,9 @@ export default function AddPropertyPage() {
 
   return (
     <PageContainer variant="narrow">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Add Property</h1>
+          <h1 className="text-h1">Add Property</h1>
           <p className="text-muted-foreground">
             Submit a new listing with photos for inspection and verification.
           </p>
@@ -67,7 +68,7 @@ export default function AddPropertyPage() {
                 {usage?.current ?? 0}
                 {usage?.limit == null
                   ? " / Unlimited properties"
-                  : ` / ${usage.limit} properties`}
+                  : ` / ${plural(usage.limit, "property", "properties")}`}
                 {me?.plan?.name ? (
                   <span className="text-muted-foreground">
                     {" "}

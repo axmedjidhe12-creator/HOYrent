@@ -1,9 +1,10 @@
 import { toast } from "sonner";
+import { confirmAction } from "@/lib/confirm";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import {
   useGetLandlordQuery,
   useVerifyLandlordMutation,
 } from "@/features/landlords/api/landlordsApiSlice";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ErrorAlert } from "@/components/error-alert";
@@ -26,12 +27,6 @@ function DetailRow({ label, value, icon: Icon }) {
       <span className="text-sm">{value || "—"}</span>
     </div>
   );
-}
-
-function statusVariant(status) {
-  if (status === "verified") return "default";
-  if (status === "rejected") return "destructive";
-  return "secondary";
 }
 
 function normalizeDocs(value) {
@@ -67,7 +62,7 @@ function DocumentLinks({ label, docs }) {
                 href={href}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sm text-primary underline-offset-4 hover:underline"
+                className="text-sm text-accent-text underline-offset-4 hover:underline"
               >
                 {doc.filename || `Document ${index + 1}`}
               </a>
@@ -110,6 +105,16 @@ export default function DetailLandlord({ landlordId }) {
     }
   };
 
+  const handleReject = async () => {
+    const revoking = landlord.verification_status === "verified";
+    const confirmed = await confirmAction({
+      title: revoking ? "Revoke this approval?" : "Reject this landlord?",
+      description: `${landlord.business_name || "This landlord"} will be marked as rejected. You can approve it again later.`,
+      action: revoking ? "Revoke" : "Reject",
+    });
+    if (confirmed) handleVerify("rejected");
+  };
+
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
@@ -137,14 +142,12 @@ export default function DetailLandlord({ landlordId }) {
             <UserIcon className="size-8 text-muted-foreground" />
           </div>
           <div className="flex flex-col gap-1">
-            <h3 className="text-lg font-semibold">
+            <h3 className="text-h3">
               {landlord.business_name ||
                 `${user?.first_name ?? ""} ${user?.last_name ?? ""}`.trim() ||
                 "Landlord"}
             </h3>
-            <Badge variant={statusVariant(landlord.verification_status)}>
-              {landlord.verification_status}
-            </Badge>
+            <StatusBadge status={landlord.verification_status} />
           </div>
         </div>
 
@@ -153,9 +156,9 @@ export default function DetailLandlord({ landlordId }) {
             {landlord.verification_status === "pending" ||
             landlord.verification_status === "verified" ? (
               <Button
-                variant="outline"
+                variant="destructive"
                 disabled={isVerifying}
-                onClick={() => handleVerify("rejected")}
+                onClick={handleReject}
               >
                 <XCircleIcon />
                 {landlord.verification_status === "verified"
@@ -181,10 +184,10 @@ export default function DetailLandlord({ landlordId }) {
 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         <div className="flex flex-col gap-4">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          <h4 className="text-h3">
             Identity
           </h4>
-          <div className="overflow-hidden rounded-lg border p-4">
+          <div className="surface-card overflow-hidden p-4">
             <DetailRow label="National ID" value={landlord.national_id} />
             <DetailRow
               label="Owner"
@@ -197,10 +200,10 @@ export default function DetailLandlord({ landlordId }) {
         </div>
 
         <div className="flex flex-col gap-4">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          <h4 className="text-h3">
             Location & Bio
           </h4>
-          <div className="overflow-hidden rounded-lg border p-4">
+          <div className="surface-card overflow-hidden p-4">
             <DetailRow label="City" value={landlord.city} icon={MapPinIcon} />
             <DetailRow label="Address" value={landlord.address} />
             <DetailRow label="Bio" value={landlord.bio} />
@@ -212,10 +215,10 @@ export default function DetailLandlord({ landlordId }) {
       </div>
 
       <div className="flex flex-col gap-4">
-        <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        <h4 className="text-h3">
           Property Documents
         </h4>
-        <div className="overflow-hidden rounded-lg border p-4">
+        <div className="surface-card overflow-hidden p-4">
           <DetailRow
             label="Relationship"
             value={

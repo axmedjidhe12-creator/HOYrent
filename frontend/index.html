@@ -4,7 +4,38 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HooyRent</title>
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="__LIGHT_BACKGROUND__" />
+    <title>HooyRent | Verified rental homes</title>
+    <meta name="description" content="HooyRent lists inspected rental homes from verified landlords. Search, join a fair and open queue, and move in with confidence." />
+    <meta name="application-name" content="HooyRent" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HooyRent" />
+    <meta property="og:title" content="HooyRent | Verified rental homes" />
+    <meta property="og:description" content="Inspected rental homes from verified landlords, with a fair and open queue." />
+    <meta property="og:image" content="__SITE_URL__/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The HooyRent logo: a house and a key" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Before the first paint. The backgrounds are filled in from tokens.css by vite.config.js. -->
+    <style>
+      html { background: var(--background, __LIGHT_BACKGROUND__); }
+      html.dark { background: var(--background, __DARK_BACKGROUND__); }
+    </style>
+    <script>
+      (function () {
+        var stored = null;
+        try { stored = localStorage.getItem("theme"); } catch (e) { /* storage blocked */ }
+        var dark = stored === "dark" ||
+          (stored !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        var root = document.documentElement;
+        root.classList.add(dark ? "dark" : "light");
+        root.style.colorScheme = dark ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').content =
+          dark ? "__DARK_BACKGROUND__" : "__LIGHT_BACKGROUND__";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,4 +1,6 @@
 import { useNavigate, useParams, Link } from "react-router-dom";
+import { VerifiedBadge } from "@/components/common/VerifiedBadge";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import { useSelector } from "react-redux";
 import { toast } from "sonner";
 import {
@@ -7,7 +9,6 @@ import {
   BathIcon,
   RulerIcon,
   MapPinIcon,
-  CheckCircle2Icon,
   ShieldCheckIcon,
 } from "lucide-react";
 
@@ -132,7 +133,7 @@ export default function PublicPropertyDetailPage() {
 
   return (
     <LandingLayout>
-      <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <section className="mx-auto w-full max-w-page px-4 py-8 sm:px-6">
         <Button
           variant="ghost"
           size="sm"
@@ -146,7 +147,7 @@ export default function PublicPropertyDetailPage() {
 
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div className="flex flex-col gap-2">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="text-h1">
               {property.title}
             </h1>
             <p className="flex items-center gap-1 text-muted-foreground">
@@ -155,20 +156,17 @@ export default function PublicPropertyDetailPage() {
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {property.is_verified ? (
-                <Badge className="gap-1">
-                  <CheckCircle2Icon className="size-3.5" />
-                  Verified
-                </Badge>
+                <VerifiedBadge />
               ) : null}
               <Badge variant="outline">{property.property_type}</Badge>
               {property.status === "rented" ? (
-                <Badge variant="secondary">Rented</Badge>
+                <StatusBadge status="rented" />
               ) : null}
             </div>
           </div>
 
           <div className="text-right">
-            <p className="text-2xl font-bold text-primary">{priceLabel}</p>
+            <p className="text-price text-foreground tabular-nums">{priceLabel}</p>
             <p className="text-sm text-muted-foreground">per month</p>
           </div>
         </div>
@@ -177,7 +175,7 @@ export default function PublicPropertyDetailPage() {
 
         <div className="mt-8 grid gap-8 md:grid-cols-3">
           <div className="md:col-span-2">
-            <h2 className="text-lg font-semibold">About this property</h2>
+            <h2 className="text-h2">About this property</h2>
             <p className="mt-2 whitespace-pre-line text-muted-foreground">
               {property.description || "No description provided."}
             </p>
@@ -194,8 +192,8 @@ export default function PublicPropertyDetailPage() {
           </div>
 
           <div className="flex flex-col gap-4">
-            <div className="rounded-xl border p-4">
-              <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            <div className="surface-card p-4">
+              <h3 className="mb-2 text-h3">
                 Location
               </h3>
               <DetailRow label="City" value={property.city} />
@@ -203,9 +201,9 @@ export default function PublicPropertyDetailPage() {
               <DetailRow label="Country" value={property.country} />
             </div>
 
-            <div className="rounded-xl border bg-primary/5 p-4">
+            <div className="rounded-lg border bg-background-subtle p-4">
               <div className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
-                <ShieldCheckIcon className="size-4 text-primary" />
+                <ShieldCheckIcon className="size-4 text-accent-text" />
                 Verified &amp; safe to apply
               </div>
 
@@ -215,6 +213,7 @@ export default function PublicPropertyDetailPage() {
                 </Badge>
               ) : alreadyInQueue ? (
                 <Button
+                  size="lg"
                   className="w-full"
                   variant="outline"
                   nativeButton={false}
@@ -224,6 +223,7 @@ export default function PublicPropertyDetailPage() {
                 </Button>
               ) : (
                 <Button
+                  size="lg"
                   className="w-full"
                   disabled={isApplying || !canJoin}
                   onClick={handleApply}
