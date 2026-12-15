@@ -162,13 +162,7 @@ function buildTenantColumns({ dispatch, navigate, isLeaving, onLeave }) {
                   <DropdownMenuItem
                     variant="destructive"
                     disabled={isLeaving}
-                    onClick={async () =>
-                      (await confirmAction({
-                        title: "Leave this queue?",
-                        description: "You will lose your place in it.",
-                        action: "Leave queue",
-                      })) && onLeave(request)
-                    }
+                    onClick={() => onLeave(request)}
                   >
                     Leave queue
                   </DropdownMenuItem>
@@ -369,6 +363,16 @@ export default function QueuePage() {
   }, [propertyIdFromStore, selectedAdminPropertyId]);
 
   const handleLeave = async (request) => {
+    const title = request?.RequestProperty?.title;
+    const confirmed = await confirmAction({
+      title: "Leave this queue?",
+      description: title
+        ? `You will lose your place in the queue for ${title}.`
+        : "You will lose your place in it.",
+      action: "Leave queue",
+    });
+    if (!confirmed) return;
+
     const payload = request?.property_id
       ? { _property_id: request.property_id }
       : { _property_id: selectedQueuePropertyId };
