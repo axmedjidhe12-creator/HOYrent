@@ -232,7 +232,7 @@ export default function CompaniesPage() {
   return (
     <PageContainer variant="full">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Companies</h1>
+        <h1 className="text-h1">Companies</h1>
         <p className="text-muted-foreground">
           Manage your business entities and their contact information.
         </p>

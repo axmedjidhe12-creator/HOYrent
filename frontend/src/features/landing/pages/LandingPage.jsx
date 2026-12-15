@@ -6,8 +6,6 @@ import {
   Search,
   ListChecks,
   KeyRound,
-  Home,
-  Building2,
   Users2,
 } from "lucide-react";
 
@@ -21,9 +19,11 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
+import { BrandLogo } from "@/components/common/BrandLogo";
 import LandingLayout from "../components/LandingLayout";
 import { PropertySearchBar } from "../components/PropertySearchBar";
 import { PropertyCard } from "../components/PropertyCard";
+import { HeroVisual } from "../components/HeroVisual";
 import { useGetPublicPropertiesQuery } from "../api/publicPropertiesApiSlice";
 
 const HOW_IT_WORKS = [
@@ -84,36 +84,31 @@ export default function LandingPage() {
       {/* Hero */}
       <section
         id="home"
-        className="border-b bg-linear-to-b from-primary/5 to-background"
+        className="border-b bg-linear-to-b from-background-subtle to-background"
       >
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+        <div className="mx-auto grid max-w-page items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
           <div className="flex flex-col gap-6">
-            <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+            <h1 className="text-hero-mobile text-foreground lg:text-hero">
               Your Trusted Path to a{" "}
-              <span className="text-primary">Verified Rental Home.</span>
+              <span className="text-accent-text-large">Verified Rental Home.</span>
             </h1>
-            <p className="max-w-md text-lg text-muted-foreground">
+            <p className="max-w-md text-muted-foreground">
               Fair, transparent, and fraud-free. {appName} ensures verified
               properties and landlords for your peace of mind.
             </p>
-            <PropertySearchBar className="max-w-xl" />
+            {/* The column is too narrow for one row: location first, the rest below it. */}
+            <PropertySearchBar className="max-w-xl sm:flex-wrap sm:*:first:basis-full sm:*:nth-2:flex-1 sm:*:nth-3:flex-1" />
           </div>
 
-          <div className="relative hidden lg:block">
-            <div className="aspect-4/3 w-full overflow-hidden rounded-2xl bg-primary/10">
-              <div className="flex size-full items-center justify-center">
-                <Home className="size-24 text-primary/40" />
-              </div>
-            </div>
-          </div>
+          <HeroVisual properties={properties} isLoading={isLoading} />
         </div>
       </section>
 
       {/* Featured Verified Properties */}
-      <section id="listings" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <section id="listings" className="mx-auto w-full max-w-page px-4 py-16 sm:px-6">
         <div className="mb-8 flex items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">
+            <h2 className="text-h2">
               Featured Verified Properties
             </h2>
             <p className="mt-1 text-muted-foreground">
@@ -131,24 +126,25 @@ export default function LandingPage() {
             <Spinner />
           </div>
         ) : properties.length ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          // auto-fit, not auto-fill: auto-fill would keep an empty fourth column for three cards.
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-6 *:w-full *:max-w-md">
             {properties.map((property) => (
               <PropertyCard key={property.id} property={property} />
             ))}
           </div>
         ) : (
           <div className="flex h-48 flex-col items-center justify-center gap-2 rounded-lg border text-center text-muted-foreground">
-            <Building2 className="size-8" />
+            <BrandLogo className="h-10! w-auto!" />
             <p>No verified properties available yet. Check back soon.</p>
           </div>
         )}
       </section>
 
       {/* How It Works */}
-      <section id="how-it-works" className="border-y bg-muted/30">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <section id="how-it-works" className="border-y bg-background-subtle">
+        <div className="mx-auto max-w-page px-4 py-16 sm:px-6">
           <div className="mb-10 text-center">
-            <h2 className="text-2xl font-semibold tracking-tight">How It Works</h2>
+            <h2 className="text-h2">How It Works</h2>
             <p className="mt-1 text-muted-foreground">
               A transparent process built to protect tenants and landlords.
             </p>
@@ -156,13 +152,13 @@ export default function LandingPage() {
           <div className="grid gap-8 sm:grid-cols-3">
             {HOW_IT_WORKS.map((step, index) => (
               <div key={step.title} className="flex flex-col items-center text-center">
-                <div className="relative mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <div className="relative mb-4 flex size-14 items-center justify-center rounded-xl bg-accent-subtle text-foreground">
                   <step.icon className="size-7" />
-                  <span className="absolute -right-1 -top-1 flex size-6 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                  <span className="absolute -right-1 -top-1 flex size-6 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground ring-2 ring-background-subtle">
                     {index + 1}
                   </span>
                 </div>
-                <h3 className="font-semibold">{step.title}</h3>
+                <h3 className="text-h3">{step.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
                   {step.description}
                 </p>
@@ -173,44 +169,45 @@ export default function LandingPage() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <section id="faq" className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
         <div className="mb-8 text-center">
-          <h2 className="text-2xl font-semibold tracking-tight">
+          <h2 className="text-h2">
             Frequently Asked Questions
           </h2>
           <p className="mt-1 text-muted-foreground">
             Everything you need to know about renting with confidence.
           </p>
         </div>
-        <Accordion>
+        <Accordion className="gap-3">
           {FAQS.map((faq, index) => (
-            <AccordionItem key={faq.question} value={`faq-${index}`}>
-              <AccordionTrigger>{faq.question}</AccordionTrigger>
-              <AccordionContent>{faq.answer}</AccordionContent>
+            <AccordionItem key={faq.question} value={`faq-${index}`} className="surface-card">
+              <AccordionTrigger className="min-h-12 items-center px-4 text-base font-semibold hover:text-accent-text hover:no-underline">{faq.question}</AccordionTrigger>
+              <AccordionContent className="px-4 pb-4 text-base text-muted-foreground">{faq.answer}</AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>
       </section>
 
       {/* CTA */}
-      <section className="border-t bg-primary/5">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <section className="border-t bg-background-subtle">
+        <div className="mx-auto max-w-page px-4 py-16 sm:px-6">
           <div className="mb-10 text-center">
-            <h2 className="text-2xl font-semibold tracking-tight">
+            <h2 className="text-h2">
               Ready to Rent or List?
             </h2>
           </div>
           <div className="grid gap-6 sm:grid-cols-2">
-            <div className="flex flex-col items-start gap-3 rounded-xl border bg-background p-6">
-              <div className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <div className="flex flex-col items-start gap-3 surface-card p-6">
+              <div className="flex size-11 items-center justify-center rounded-lg bg-accent-subtle text-foreground">
                 <Users2 className="size-6" />
               </div>
-              <h3 className="text-lg font-semibold">Tenants</h3>
+              <h3 className="text-h3">Tenants</h3>
               <p className="text-sm text-muted-foreground">
                 Find your verified home and join a fair rental queue.
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Button
+                  size="lg"
                   nativeButton={false}
                   render={<Link to="/listings" />}
                 >
@@ -219,6 +216,7 @@ export default function LandingPage() {
                 </Button>
                 {!isAuthenticated ? (
                   <Button
+                    size="lg"
                     variant="ghost"
                     nativeButton={false}
                     render={<Link to="/auth/signup?role=tenant" />}
@@ -229,15 +227,16 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="flex flex-col items-start gap-3 rounded-xl border bg-background p-6">
-              <div className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <div className="flex flex-col items-start gap-3 surface-card p-6">
+              <div className="flex size-11 items-center justify-center rounded-lg bg-accent-subtle text-foreground">
                 <ShieldCheck className="size-6" />
               </div>
-              <h3 className="text-lg font-semibold">Landlords</h3>
+              <h3 className="text-h3">Landlords</h3>
               <p className="text-sm text-muted-foreground">
                 List your verified property and reach trusted tenants.
               </p>
               <Button
+                size="lg"
                 className="mt-2"
                 variant="outline"
                 nativeButton={false}

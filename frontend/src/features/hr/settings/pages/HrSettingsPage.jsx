@@ -42,13 +42,13 @@ export default function HrSettingsPage() {
       <ContentPanel title="Other configuration">
         <ul className="list-inside list-disc text-sm">
           <li>
-            <Link className="underline" to="/hr/leave">Leave types and entitlements</Link>
+            <Link className="inline-block py-1 underline" to="/hr/leave">Leave types and entitlements</Link>
           </li>
           <li>
-            <Link className="underline" to="/hr/attendance">Working schedules and holidays</Link>
+            <Link className="inline-block py-1 underline" to="/hr/attendance">Working schedules and holidays</Link>
           </li>
           <li>
-            <Link className="underline" to="/hr/salary">Salary components, tax and pension rules</Link>
+            <Link className="inline-block py-1 underline" to="/hr/salary">Salary components, tax and pension rules</Link>
           </li>
         </ul>
       </ContentPanel>

@@ -29,14 +29,14 @@ export default function UserDetailPage() {
 
   return (
     <PageContainer variant="narrow">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">User Details</h1>
+          <h1 className="text-h1">User Details</h1>
           <p className="text-muted-foreground">
             Full information and assigned permissions for this user.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" onClick={() => navigate("/users")}>
             <ArrowLeftIcon />
             Back to users

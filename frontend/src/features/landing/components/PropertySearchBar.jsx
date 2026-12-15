@@ -1,9 +1,10 @@
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
-import { SearchIcon } from "lucide-react";
+import { MapPinIcon, SearchIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
   Select,
   SelectContent,
@@ -62,46 +63,53 @@ export function PropertySearchBar({ initialValues = {}, className }) {
     <form
       onSubmit={handleSubmit}
       className={
-        "flex flex-col gap-3 rounded-xl border bg-background p-3 shadow-sm sm:flex-row sm:items-center " +
+        "flex flex-col gap-3 rounded-xl border bg-card p-3 shadow-sm sm:flex-row sm:items-end " +
         (className || "")
       }
     >
-      <div className="relative flex-1">
+      <div className="flex flex-1 flex-col gap-2">
+        <Label htmlFor="search-location">Location</Label>
         <MapInput value={location} onChange={setLocation} />
       </div>
 
-      <Select value={priceRange} onValueChange={setPriceRange}>
-        <SelectTrigger className="w-full sm:w-44">
-          <SelectValue placeholder="Price Range">
-            {PRICE_RANGES.find((r) => r.value === priceRange)?.label}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          {PRICE_RANGES.map((range) => (
-            <SelectItem key={range.value} value={range.value}>
-              {range.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <div className="flex flex-col gap-2 sm:w-44">
+        <Label htmlFor="search-price">Price</Label>
+        <Select value={priceRange} onValueChange={setPriceRange}>
+          <SelectTrigger id="search-price" className="w-full">
+            <SelectValue placeholder="Price Range">
+              {PRICE_RANGES.find((r) => r.value === priceRange)?.label}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {PRICE_RANGES.map((range) => (
+              <SelectItem key={range.value} value={range.value}>
+                {range.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
-      <Select value={propertyType} onValueChange={setPropertyType}>
-        <SelectTrigger className="w-full sm:w-44">
-          <SelectValue placeholder="Property Type">
-            {propertyType === "any" ? "Property Type" : propertyType}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="any">All types</SelectItem>
-          {PROPERTY_TYPES.map((type) => (
-            <SelectItem key={type} value={type}>
-              {type}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <div className="flex flex-col gap-2 sm:w-44">
+        <Label htmlFor="search-type">Property type</Label>
+        <Select value={propertyType} onValueChange={setPropertyType}>
+          <SelectTrigger id="search-type" className="w-full">
+            <SelectValue placeholder="Property Type">
+              {propertyType === "any" ? "Any type" : propertyType}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="any">All types</SelectItem>
+            {PROPERTY_TYPES.map((type) => (
+              <SelectItem key={type} value={type}>
+                {type}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
-      <Button type="submit" className="w-full sm:w-auto">
+      <Button type="submit" size="lg" className="w-full sm:w-auto">
         <SearchIcon />
         Find My Home
       </Button>
@@ -111,11 +119,16 @@ export function PropertySearchBar({ initialValues = {}, className }) {
 
 function MapInput({ value, onChange }) {
   return (
-    <Input
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      placeholder="Location (city or area)"
-      className="w-full"
-    />
+    <InputGroup>
+      <InputGroupAddon>
+        <MapPinIcon />
+      </InputGroupAddon>
+      <InputGroupInput
+        id="search-location"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="City or area"
+      />
+    </InputGroup>
   );
 }

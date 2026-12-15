@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { VerifiedBadge } from "@/components/common/VerifiedBadge";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { toast } from "sonner";
@@ -19,7 +21,6 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { setEditId } from "@/app/slices/commonSlice";
 import { DataTable } from "@/components/common/DataTable";
 import { ErrorAlert } from "@/components/error-alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -40,13 +41,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { PageContainer } from "@/components/common/PageContainer";
-
-function statusVariant(status) {
-  if (status === "active") return "default";
-  if (status === "rented") return "secondary";
-  if (status === "inactive") return "destructive";
-  return "outline";
-}
 
 export default function PropertiesPage() {
   const navigate = useNavigate();
@@ -155,11 +149,9 @@ export default function PropertiesPage() {
         },
         cell: ({ row }) => (
           <div className="flex flex-wrap gap-1">
-            <Badge variant={statusVariant(row.original.status)}>
-              {row.original.status}
-            </Badge>
+            <StatusBadge status={row.original.status} />
             {row.original.is_verified ? (
-              <Badge variant="outline">Verified</Badge>
+              <VerifiedBadge />
             ) : null}
           </div>
         ),
@@ -240,7 +232,7 @@ export default function PropertiesPage() {
   return (
     <PageContainer variant="full">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Properties</h1>
+        <h1 className="text-h1">Properties</h1>
         <p className="text-muted-foreground">
           {isLandlordView
             ? "Your property listings, verification status, and availability."

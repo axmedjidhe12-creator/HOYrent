@@ -1,9 +1,6 @@
 import { useBranding } from "@/hooks/useBranding";
 import { cn } from "@/lib/utils";
 
-// Colours measured from the HooyRent logo.
-const ORANGE = "#FA711B";
-
 // House-and-key mark of the HooyRent logo (viewBox 103 x 166).
 const MARK_PATH = [
   // roof with its eaves
@@ -24,11 +21,11 @@ function HooyRentMark({ className }) {
   return (
     <svg
       viewBox="0 0 103 166"
-      className={cn("h-7 w-auto shrink-0 text-[#151D37] dark:text-foreground", className)}
+      className={cn("h-7 w-auto shrink-0 text-brand-navy", className)}
       aria-hidden="true"
     >
       <path fill="currentColor" d={MARK_PATH} />
-      <path fill={ORANGE} d={DOOR_PATH} />
+      <path className="fill-brand-orange" d={DOOR_PATH} />
     </svg>
   );
 }
@@ -65,8 +62,21 @@ export function BrandName({ className }) {
 
   return (
     <span className={cn("font-bold tracking-tight", className)}>
-      <span className="text-[#151D37] dark:text-foreground">{parts[1]}</span>
-      <span style={{ color: ORANGE }}>{parts[2]}</span>
+      <span className="text-brand-navy">{parts[1]}</span>
+      <span className="text-brand-orange">{parts[2]}</span>
+    </span>
+  );
+}
+
+/**
+ * The full logo: mark and name. Its colours come from the brand tokens, so it is
+ * navy and orange in light mode and reversed to white and orange in dark mode.
+ */
+export function BrandLockup({ className, markClassName, nameClassName }) {
+  return (
+    <span className={cn("flex items-center gap-2", className)}>
+      <BrandLogo className={markClassName} />
+      <BrandName className={nameClassName} />
     </span>
   );
 }

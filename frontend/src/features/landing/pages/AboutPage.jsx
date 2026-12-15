@@ -46,11 +46,11 @@ export default function AboutPage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         {VALUES.map((value) => (
-          <div key={value.title} className="rounded-xl border p-4">
-            <div className="mb-3 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div key={value.title} className="surface-card p-4">
+            <div className="mb-3 flex size-10 items-center justify-center rounded-lg bg-accent-subtle text-accent-text">
               <value.icon className="size-5" />
             </div>
-            <h2 className="text-base">{value.title}</h2>
+            <h2 className="text-h3!">{value.title}</h2>
             <p className="mt-1 text-sm">{value.description}</p>
           </div>
         ))}

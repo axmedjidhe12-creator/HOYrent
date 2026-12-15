@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Spinner } from "@/components/ui/spinner";
-import { Filter, HrPage, HrTable } from "@/features/hr/components/HrUi";
+import { Filter, FilterField, HrPage, HrTable } from "@/features/hr/components/HrUi";
 import { departmentOptions, employeeOptions, label, options } from "@/features/hr/lib/format";
 import { useCan } from "@/features/hr/lib/useHr";
 import { useGetLookupsQuery } from "@/features/hr/api/lookupsApi";
@@ -83,27 +83,28 @@ export default function ReportsPage() {
     >
       {listError ? <p className="text-sm text-destructive">{listError}</p> : null}
       <div className="flex flex-wrap items-end gap-2">
-        <NativeSelect
-          aria-label="Report"
-          value={active}
-          onChange={(e) => {
-            setType(e.target.value);
-            setFilters(EMPTY);
-          }}
-        >
-          {(reports || []).map((r) => (
-            <NativeSelectOption key={r.key} value={r.key}>
-              {r.title}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+        <FilterField label="Report">
+          <NativeSelect
+            value={active}
+            onChange={(e) => {
+              setType(e.target.value);
+              setFilters(EMPTY);
+            }}
+          >
+            {(reports || []).map((r) => (
+              <NativeSelectOption key={r.key} value={r.key}>
+                {r.title}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </FilterField>
         {uses("dates") ? (
           <>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="report-from">From</Label>
               <Input id="report-from" type="date" value={filters.date_from} onChange={(e) => set("date_from")(e.target.value)} />
             </div>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="report-to">To</Label>
               <Input id="report-to" type="date" value={filters.date_to} onChange={(e) => set("date_to")(e.target.value)} />
             </div>

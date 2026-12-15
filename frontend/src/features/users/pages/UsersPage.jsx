@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { RoleBadge } from "@/components/common/RoleBadge";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { toast } from "sonner";
@@ -111,7 +113,7 @@ export default function UsersPage() {
       enableHiding: true,
       cell: ({ row }) =>
         row.original.role ? (
-          <Badge variant="secondary">{row.original.role}</Badge>
+          <RoleBadge role={row.original.role} />
         ) : (
           <span className="text-muted-foreground">—</span>
         ),
@@ -132,9 +134,7 @@ export default function UsersPage() {
       header: "Status",
       enableHiding: true,
       cell: ({ row }) => (
-        <Badge variant={row.original.active ? "default" : "destructive"}>
-          {row.original.active ? "Active" : "Inactive"}
-        </Badge>
+        <StatusBadge status={row.original.active ? "active" : "inactive"} />
       ),
       },
     ];
@@ -210,7 +210,7 @@ export default function UsersPage() {
   return (
     <PageContainer variant="full">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
+        <h1 className="text-h1">Users</h1>
         <p className="text-muted-foreground">
           Manage your team members, their roles, and permissions.
         </p>

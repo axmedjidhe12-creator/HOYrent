@@ -32,7 +32,7 @@ export function PlanCards({
           <div
             key={plan.id}
             className={[
-              "relative flex flex-col gap-5 rounded-xl border p-6 transition-shadow",
+              "relative flex flex-col gap-5 surface-card p-6 transition-shadow",
               featured ? "border-primary shadow-md lg:-translate-y-1" : "",
               highlightedPlanId === plan.id ? "ring-2 ring-primary/40" : "",
             ].join(" ")}
@@ -46,7 +46,7 @@ export function PlanCards({
 
             <div className="flex flex-col gap-1">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-lg font-semibold tracking-tight">
+                <h3 className="text-h3">
                   {plan.name}
                 </h3>
                 {isCurrent ? <Badge variant="secondary">Current</Badge> : null}
@@ -58,7 +58,7 @@ export function PlanCards({
             </div>
 
             <div>
-              <p className="text-3xl font-semibold tracking-tight tabular-nums">
+              <p className="text-stat tabular-nums">
                 {isCustom
                   ? "Custom"
                   : formatPlanPrice(plan.price_cents, plan.currency)}
@@ -76,17 +76,17 @@ export function PlanCards({
 
             <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
-                <CheckIcon className="size-4 shrink-0 text-primary" />
+                <CheckIcon className="size-4 shrink-0 text-accent-text" />
                 Monthly subscription billing
               </li>
               <li className="flex items-center gap-2">
-                <CheckIcon className="size-4 shrink-0 text-primary" />
+                <CheckIcon className="size-4 shrink-0 text-accent-text" />
                 {isCustom
                   ? "Contact admin for custom pricing"
                   : "Opens checkout · plan sent on payment submit"}
               </li>
               <li className="flex items-center gap-2">
-                <CheckIcon className="size-4 shrink-0 text-primary" />
+                <CheckIcon className="size-4 shrink-0 text-accent-text" />
                 Billed in {plan.currency || "ETB"}
               </li>
             </ul>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { confirmAction } from "@/lib/confirm";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PlusIcon } from "lucide-react";
 import { StatusBadge } from "@/components/common/StatusBadge";
@@ -23,7 +24,7 @@ function Candidates({ vacancy, lookups, onBack }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{vacancy.title}: candidates</h3>
+        <h3 className="text-h3">{vacancy.title}: candidates</h3>
         <div className="flex gap-2">
           <Button variant="outline" onClick={onBack}>
             Back to vacancies
@@ -154,7 +155,7 @@ function Vacancies({ lookups }) {
                   Edit
                 </Button>
                 {!r.applications ? (
-                  <Button variant="destructive" size="sm" onClick={() => window.confirm(`Delete ${r.title}?`) && api.deleteVacancy(r.id)}>
+                  <Button variant="destructive" size="sm" onClick={async () => (await confirmAction({ title: `Delete ${r.title}?`, action: "Delete" })) && api.deleteVacancy(r.id)}>
                     Delete
                   </Button>
                 ) : null}
@@ -181,7 +182,7 @@ function Onboarding() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap justify-between gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <Filter label="tasks" value={status} onChange={setStatus} options={options(["pending", "done", "skipped"])} />
         <Button onClick={() => navigate("/hr/recruitment/onboarding/add")}>
           <PlusIcon /> Add task

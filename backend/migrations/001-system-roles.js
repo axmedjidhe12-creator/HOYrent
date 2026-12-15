@@ -31,7 +31,7 @@ const systemRoles = async () => {
 
     await Client.upsert({
         id: 1,
-        full_name: 'Hoyrent Platform',
+        full_name: 'HooyRent Platform',
         email: 'admin@hoyrent.com',
         phone: '+251-900000000',
         address: 'Addis Ababa, Ethiopia',
@@ -43,11 +43,11 @@ const systemRoles = async () => {
 
     await Company.upsert({
         id: 1,
-        name: 'Hoyrent',
+        name: 'HooyRent',
         email: 'admin@hoyrent.com',
         phone: '+251-900000000',
         website: 'hoyrent.com',
-        primary_color: '#6366f1',
+        primary_color: '#F97316',
         default_tax_rate: 15,
         added_by: 1,
         updated_by: 1,
@@ -66,8 +66,8 @@ const systemRoles = async () => {
          WHERE id = 1`
     );
 
-    await Role.upsert({ id: 1, role: 'Super Admin', plural: 'Super Admins', system: 1, added_by: 1, color: '#6366f1', updated_by: 1, record_client_id: null });
-    await Role.upsert({ id: 2, role: 'HR Manager', plural: 'HR Managers', system: 1, added_by: 1, color: '#4f46e5', updated_by: 1, parent: 1, record_client_id: null });
+    await Role.upsert({ id: 1, role: 'Super Admin', plural: 'Super Admins', system: 1, added_by: 1, color: '#161C2E', updated_by: 1, record_client_id: null });
+    await Role.upsert({ id: 2, role: 'HR Manager', plural: 'HR Managers', system: 1, added_by: 1, color: '#4A5A85', updated_by: 1, parent: 1, record_client_id: null });
     await Role.upsert({ id: 3, role: 'Landlord', plural: 'Landlords', system: 1, added_by: 1, color: '#0f766e', updated_by: 1, parent: 1, record_client_id: null });
     await Role.upsert({ id: 4, role: 'Tenant', plural: 'Tenants', system: 1, added_by: 1, color: '#0369a1', updated_by: 1, parent: 1, record_client_id: null });
     await Role.upsert({ id: 5, role: 'Inspector', plural: 'Inspectors', system: 1, added_by: 1, color: '#b45309', updated_by: 1, parent: 1, record_client_id: null });

@@ -4,7 +4,7 @@ import { PlusIcon } from "lucide-react";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Filter, HrPage, HrTable } from "@/features/hr/components/HrUi";
+import { Filter, FilterField, HrPage, HrTable } from "@/features/hr/components/HrUi";
 import { Pager } from "@/features/hr/components/Pager";
 import { day, departmentOptions, label, options, personName } from "@/features/hr/lib/format";
 import { useCan } from "@/features/hr/lib/useHr";
@@ -51,7 +51,9 @@ export default function EmployeesPage() {
       }
     >
       <div className="flex flex-wrap gap-2">
-        <Input className="w-full sm:w-56" placeholder="Search name, code, phone…" value={filters.search} onChange={(e) => set("search")(e.target.value)} />
+        <FilterField label="Search" className="w-full sm:w-56">
+          <Input placeholder="Search name, code, phone…" value={filters.search} onChange={(e) => set("search")(e.target.value)} />
+        </FilterField>
         <Filter label="departments" value={filters.department_id} onChange={set("department_id")} options={departmentOptions(lookups?.departments)} />
         <Filter label="statuses" value={filters.status} onChange={set("status")} options={options(lookups?.enums?.employmentStatuses)} />
         <Filter label="types" value={filters.employee_type} onChange={set("employee_type")} options={options(lookups?.enums?.employmentTypes)} />

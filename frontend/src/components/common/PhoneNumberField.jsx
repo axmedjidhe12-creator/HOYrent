@@ -51,7 +51,7 @@ export function PhoneNumberField({
         }}
         disabled={disabled}
       >
-        <SelectTrigger className="w-[140px] shrink-0">
+        <SelectTrigger className="w-[140px] shrink-0" aria-label="Country code">
           <SelectValue>
             <span className="flex items-center gap-2">
               <span aria-hidden>{getCountryFlag(dialCountry?.code)}</span>

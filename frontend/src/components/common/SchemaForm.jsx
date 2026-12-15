@@ -93,7 +93,7 @@ function FieldControl({ name, field, formData, setFormData }) {
       );
       return (
         <Select
-          value={value === "" || value == null ? undefined : String(value)}
+          value={value === "" || value == null ? null : String(value)}
           onValueChange={(newValue) => setValue(newValue)}
           disabled={field.disabled}
         >

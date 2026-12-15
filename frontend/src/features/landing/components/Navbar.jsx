@@ -1,14 +1,23 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import {
   selectCurrentToken,
   selectCurrentUser,
 } from "@/features/auth/store/authSlice";
 import { ModeToggle } from "@/components/mode-toggle";
-import { BrandLogo, BrandName } from "@/components/common/BrandLogo";
+import { BrandLockup } from "@/components/common/BrandLogo";
 import { Button } from "@/components/ui/button";
-import { MenuIcon, XIcon } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { MenuIcon } from "lucide-react";
 
 const NAV_LINKS = [
   { label: "Home", href: "/#home" },
@@ -17,54 +26,63 @@ const NAV_LINKS = [
   { label: "FAQ", href: "/#faq" },
 ];
 
+/** Section links follow the hash; page links also cover the pages below them. */
+function isActiveLink(link, { pathname, hash }) {
+  if (link.route) return pathname === link.href || pathname.startsWith(`${link.href}/`);
+  return pathname === "/" && `/${hash || "#home"}` === link.href;
+}
+
+function NavItem({ link, active, ...props }) {
+  const current = active ? (link.route ? "page" : "location") : undefined;
+  return link.route ? (
+    <Link to={link.href} aria-current={current} {...props}>
+      {link.label}
+    </Link>
+  ) : (
+    <a href={link.href} aria-current={current} {...props}>
+      {link.label}
+    </a>
+  );
+}
+
 export default function Navbar() {
+  const location = useLocation();
   const token = useSelector(selectCurrentToken);
   const user = useSelector(selectCurrentUser);
   const isAuthenticated = Boolean(token && user);
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <header className="sticky top-0 z-40 h-16 border-b bg-background/90 backdrop-blur">
+      <div className="mx-auto flex h-full max-w-page items-center justify-between px-4 sm:px-6">
         <Link
           to="/"
           className="flex items-center gap-2 font-semibold text-foreground"
         >
-          <BrandLogo />
-          <BrandName />
+          <BrandLockup />
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex">
-          {NAV_LINKS.map((link) =>
-            link.route ? (
-              <Link
-                key={link.label}
-                to={link.href}
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ) : (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </a>
-            )
-          )}
+        <nav className="hidden h-full items-center gap-6 md:flex" aria-label="Main">
+          {NAV_LINKS.map((link) => (
+            <NavItem
+              key={link.label}
+              link={link}
+              active={isActiveLink(link, location)}
+              className="flex h-full items-center border-y-2 border-transparent text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:border-b-primary aria-[current]:text-foreground"
+            />
+          ))}
         </nav>
 
         <div className="flex items-center gap-2">
           <ModeToggle />
           {isAuthenticated ? (
-            <Button nativeButton={false} render={<Link to="/dashboard" />}>
+            <Button size="lg" variant="secondary" nativeButton={false} render={<Link to="/dashboard" />}>
               Dashboard
             </Button>
           ) : (
             <>
               <Button
+                size="lg"
                 variant="ghost"
                 nativeButton={false}
                 render={<Link to="/auth/login" />}
@@ -73,7 +91,9 @@ export default function Navbar() {
                 Log in
               </Button>
               <Button
+                size="lg"
                 nativeButton={false}
+                variant="secondary"
                 render={<Link to="/auth/signup?role=landlord" />}
                 className="hidden sm:inline-flex"
               >
@@ -81,64 +101,57 @@ export default function Navbar() {
               </Button>
             </>
           )}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            onClick={() => setOpen((prev) => !prev)}
-            aria-label="Toggle menu"
-          >
-            {open ? <XIcon /> : <MenuIcon />}
-          </Button>
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger
+              render={
+                <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" />
+              }
+            >
+              <MenuIcon />
+            </SheetTrigger>
+            <SheetContent side="right">
+              <SheetHeader className="border-b">
+                <SheetTitle>
+                  <BrandLockup />
+                </SheetTitle>
+                <SheetDescription className="sr-only">Site menu</SheetDescription>
+              </SheetHeader>
+              <nav className="flex flex-col gap-1 px-2" aria-label="Mobile">
+                {NAV_LINKS.map((link) => (
+                  <NavItem
+                    key={link.label}
+                    link={link}
+                    active={isActiveLink(link, location)}
+                    onClick={() => setOpen(false)}
+                    className="flex min-h-11 items-center rounded-r-md border-l-2 border-transparent px-3 text-base font-medium text-muted-foreground transition-colors hover:bg-muted-surface hover:text-foreground aria-[current]:border-primary aria-[current]:bg-muted-surface aria-[current]:text-foreground"
+                  />
+                ))}
+              </nav>
+              {!isAuthenticated ? (
+                <SheetFooter>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    nativeButton={false}
+                    render={<Link to="/auth/login" />}
+                    onClick={() => setOpen(false)}
+                  >
+                    Log in
+                  </Button>
+                  <Button
+                    size="lg"
+                    nativeButton={false}
+                    render={<Link to="/auth/signup" />}
+                    onClick={() => setOpen(false)}
+                  >
+                    Sign up
+                  </Button>
+                </SheetFooter>
+              ) : null}
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
-
-      {open ? (
-        <div className="border-t bg-background md:hidden">
-          <nav className="mx-auto flex max-w-6xl flex-col px-4 py-3 sm:px-6">
-            {NAV_LINKS.map((link) =>
-              link.route ? (
-                <Link
-                  key={link.label}
-                  to={link.href}
-                  onClick={() => setOpen(false)}
-                  className="py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
-                >
-                  {link.label}
-                </Link>
-              ) : (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
-                >
-                  {link.label}
-                </a>
-              )
-            )}
-            {!isAuthenticated ? (
-              <div className="mt-2 flex flex-col gap-2">
-                <Button
-                  variant="outline"
-                  nativeButton={false}
-                  render={<Link to="/auth/login" />}
-                  onClick={() => setOpen(false)}
-                >
-                  Log in
-                </Button>
-                <Button
-                  nativeButton={false}
-                  render={<Link to="/auth/signup" />}
-                  onClick={() => setOpen(false)}
-                >
-                  Sign up
-                </Button>
-              </div>
-            ) : null}
-          </nav>
-        </div>
-      ) : null}
     </header>
   );
 }

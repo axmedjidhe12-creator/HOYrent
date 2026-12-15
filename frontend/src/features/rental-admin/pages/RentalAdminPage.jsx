@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import { useDispatch } from "react-redux";
 import {
   Building2Icon,
@@ -15,7 +16,6 @@ import {
 import { usePermissions } from "@/hooks/usePermissions";
 import { setEditId } from "@/app/slices/commonSlice";
 import { ErrorAlert } from "@/components/error-alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { PageContainer } from "@/components/common/PageContainer";
@@ -23,12 +23,12 @@ import { ContentPanel } from "@/components/common/ContentPanel";
 
 function StatCard({ title, value, icon: Icon, hint }) {
   return (
-    <div className="flex flex-col gap-2 rounded-lg border p-4">
+    <div className="flex flex-col gap-2 surface-card p-4">
       <div className="flex items-center justify-between">
         <span className="text-sm text-muted-foreground">{title}</span>
         {Icon ? <Icon className="size-4 text-muted-foreground" /> : null}
       </div>
-      <div className="text-2xl font-semibold tracking-tight">{value ?? "—"}</div>
+      <div className="text-stat tabular-nums">{value ?? "—"}</div>
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
@@ -81,7 +81,7 @@ export default function RentalAdminPage() {
   return (
     <PageContainer variant="full">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-h1">
           Rental Administration
         </h1>
         <p className="text-muted-foreground">
@@ -143,7 +143,7 @@ export default function RentalAdminPage() {
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Badge variant="secondary">pending</Badge>
+                        <StatusBadge status="pending" />
                         <Button
                           size="sm"
                           variant="outline"
@@ -186,7 +186,7 @@ export default function RentalAdminPage() {
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Badge variant="secondary">pending</Badge>
+                      <StatusBadge status="pending" />
                       <Button
                         size="sm"
                         variant="outline"

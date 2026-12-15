@@ -23,7 +23,7 @@ export default function ProfilePage() {
   return (
     <PageContainer variant="narrow">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">My Profile</h1>
+        <h1 className="text-h1">My Profile</h1>
         <p className="text-muted-foreground">
           View your account details and update your password.
         </p>

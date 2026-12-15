@@ -1,4 +1,5 @@
 import { useGetRolesQuery } from "@/features/roles/api/rolesApiSlice";
+import { plural } from "@/lib/plural";
 import {
   Avatar,
   AvatarFallback,
@@ -60,12 +61,12 @@ export default function DetailRole({ roleId }) {
           style={{ backgroundColor: role.color }}
         />
         <div className="flex flex-col gap-1">
-          <h3 className="text-lg font-semibold">{role.role}</h3>
+          <h3 className="text-h3">{role.role}</h3>
           <div className="flex items-center gap-2">
-            <Badge variant={role.system ? "secondary" : "default"}>
+            <Badge variant={role.system ? "secondary" : "outline"}>
               {role.system ? "System" : "Custom"}
             </Badge>
-            <Badge variant="outline">{role.users?.length ?? 0} users</Badge>
+            <Badge variant="outline">{plural(role.users?.length, "user")}</Badge>
           </div>
         </div>
       </div>
@@ -114,8 +115,8 @@ export default function DetailRole({ roleId }) {
           {role.permissions?.length ? (
             <div className="flex flex-col gap-3">
               {role.permissions.map((category) => (
-                <div key={category.category} className="overflow-hidden rounded-lg border">
-                  <div className="border-b bg-muted/50 px-3 py-2">
+                <div key={category.category} className="surface-card overflow-hidden">
+                  <div className="border-b bg-background-subtle px-3 py-2">
                     <p className="text-sm font-medium">{category.category}</p>
                   </div>
                   <div className="flex flex-wrap gap-1.5 p-3">

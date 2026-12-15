@@ -1,4 +1,5 @@
 import { useGetClientQuery } from "@/features/clients/api/clientsApiSlice";
+import { plural } from "@/lib/plural";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import { ErrorAlert } from "@/components/error-alert";
@@ -47,20 +48,20 @@ export default function DetailClient({ clientId }) {
           <UserIcon className="size-8 text-muted-foreground" />
         </div>
         <div className="flex flex-col gap-1">
-          <h3 className="text-lg font-semibold">{client.full_name}</h3>
+          <h3 className="text-h3">{client.full_name}</h3>
           <div className="flex items-center gap-2">
-            <Badge variant="outline">{client.companiesCount ?? 0} Companies</Badge>
-            <Badge variant="secondary">{client.licenses ?? 0} Licenses</Badge>
+            <Badge variant="outline">{plural(client.companiesCount, "Company", "Companies")}</Badge>
+            <Badge variant="secondary">{plural(client.licenses, "License")}</Badge>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         <div className="flex flex-col gap-4">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          <h4 className="text-h3">
             Contact Details
           </h4>
-          <div className="overflow-hidden rounded-lg border p-4">
+          <div className="surface-card overflow-hidden p-4">
             <DetailRow label="Email" value={client.email} icon={MailIcon} />
             <DetailRow label="Phone" value={client.phone} icon={PhoneIcon} />
             <DetailRow label="Address" value={client.address} icon={MapPinIcon} />
@@ -68,10 +69,10 @@ export default function DetailClient({ clientId }) {
         </div>
 
         <div className="flex flex-col gap-4">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          <h4 className="text-h3">
             Account Info
           </h4>
-          <div className="overflow-hidden rounded-lg border p-4">
+          <div className="surface-card overflow-hidden p-4">
             <DetailRow label="Client ID" value={client.id} icon={KeyIcon} />
             <DetailRow label="Licenses" value={client.licenses} />
             <DetailRow label="Registered Companies" value={client.companiesCount} />
@@ -79,10 +80,10 @@ export default function DetailClient({ clientId }) {
         </div>
 
         <div className="flex flex-col gap-4 md:col-span-2">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          <h4 className="text-h3">
             About Client
           </h4>
-          <div className="overflow-hidden rounded-lg border p-4">
+          <div className="surface-card overflow-hidden p-4">
             <div className="flex items-start gap-2">
               <InfoIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
               <p className="text-sm leading-relaxed">

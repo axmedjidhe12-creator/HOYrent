@@ -1,14 +1,15 @@
 import { DataTable } from "@/components/common/DataTable";
 import { PageContainer } from "@/components/common/PageContainer";
 import { ErrorAlert } from "@/components/error-alert";
+import { cn } from "@/lib/utils";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 export function HrPage({ title, description, actions, children }) {
   return (
     <PageContainer variant="full">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="text-h1">{title}</h1>
           {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
         <div className="flex flex-wrap gap-2">{actions}</div>
@@ -40,24 +41,36 @@ export function HrTable({ columns, rows, loading, error, empty = "No records fou
   return <DataTable columns={defs} data={rows || []} loading={loading} emptyMessage={empty} printTitle={title} {...props} />;
 }
 
+/** A visible label above a filter control. */
+export function FilterField({ label, className, children }) {
+  return (
+    <label className={cn("flex flex-col gap-1.5 text-sm leading-none", className)}>
+      <span className="font-medium first-letter:uppercase">{label}</span>
+      {children}
+    </label>
+  );
+}
+
 export function Filter({ label, value, onChange, options, all = "All" }) {
   return (
-    <NativeSelect aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
-      <NativeSelectOption value="">{`${all} ${label}`}</NativeSelectOption>
-      {options.map((o) => (
-        <NativeSelectOption key={o.value} value={o.value}>
-          {o.label}
-        </NativeSelectOption>
-      ))}
-    </NativeSelect>
+    <FilterField label={label}>
+      <NativeSelect value={value} onChange={(e) => onChange(e.target.value)}>
+        <NativeSelectOption value="">{`${all} ${label}`}</NativeSelectOption>
+        {options.map((o) => (
+          <NativeSelectOption key={o.value} value={o.value}>
+            {o.label}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </FilterField>
   );
 }
 
 export function Stat({ title, value, hint }) {
   return (
-    <div className="rounded-lg border p-4">
+    <div className="surface-card @container p-4">
       <p className="text-xs font-medium text-muted-foreground">{title}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">{value ?? "—"}</p>
+      <p className="mt-1 text-h2 tabular-nums @min-[11.5rem]:text-stat">{value ?? "—"}</p>
       {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );

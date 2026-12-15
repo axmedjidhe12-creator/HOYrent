@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { plural } from "@/lib/plural";
+import { StatusBadge } from "@/components/common/StatusBadge";
+import { confirmAction } from "@/lib/confirm";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -23,7 +26,6 @@ import { selectCurrentUser } from "@/features/auth/store/authSlice";
 import { setEditId, selectEditId } from "@/app/slices/commonSlice";
 import { DataTable } from "@/components/common/DataTable";
 import { ErrorAlert } from "@/components/error-alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
@@ -71,15 +73,6 @@ function formatUserLabel(user) {
   );
 }
 
-function statusVariant(status) {
-  if (status === "accepted") return "default";
-  if (status === "rejected" || status === "expired" || status === "cancelled") {
-    return "destructive";
-  }
-  if (status === "under_review") return "secondary";
-  return "outline";
-}
-
 function buildTenantColumns({ dispatch, navigate, isLeaving, onLeave }) {
   return [
     {
@@ -115,9 +108,7 @@ function buildTenantColumns({ dispatch, navigate, isLeaving, onLeave }) {
       header: "Status",
       meta: { printValue: (row) => row.status },
       cell: ({ row }) => (
-        <Badge variant={statusVariant(row.original.status)}>
-          {row.original.status}
-        </Badge>
+        <StatusBadge status={row.original.status} />
       ),
     },
     {
@@ -171,7 +162,13 @@ function buildTenantColumns({ dispatch, navigate, isLeaving, onLeave }) {
                   <DropdownMenuItem
                     variant="destructive"
                     disabled={isLeaving}
-                    onClick={() => onLeave(request)}
+                    onClick={async () =>
+                      (await confirmAction({
+                        title: "Leave this queue?",
+                        description: "You will lose your place in it.",
+                        action: "Leave queue",
+                      })) && onLeave(request)
+                    }
                   >
                     Leave queue
                   </DropdownMenuItem>
@@ -212,9 +209,7 @@ function buildUserQueueColumns() {
       accessorKey: "status",
       header: "Status",
       cell: ({ row }) => (
-        <Badge variant={statusVariant(row.original.status)}>
-          {row.original.status}
-        </Badge>
+        <StatusBadge status={row.original.status} />
       ),
     },
     {
@@ -257,7 +252,7 @@ function buildAdminColumns() {
       header: "Status",
       meta: { printValue: (row) => row.status },
       cell: ({ row }) => (
-        <Badge variant="outline">{row.original.status}</Badge>
+        <StatusBadge status={row.original.status} />
       ),
     },
     {
@@ -439,10 +434,10 @@ export default function QueuePage() {
     return (
       <PageContainer variant="full">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">My Queue</h1>
+          <h1 className="text-h1">My Queue</h1>
           <p className="text-muted-foreground">
             Only your active queue entries are shown here. You can join up to{" "}
-            {queueLimit} properties at a time.
+            {plural(queueLimit, "property", "properties")} at a time.
           </p>
         </div>
 
@@ -469,7 +464,7 @@ export default function QueuePage() {
               <div className="flex flex-col gap-2 sm:max-w-md">
                 <Label htmlFor="queue-property-select">Your queued property</Label>
                 <Select
-                  value={selectedQueuePropertyId || undefined}
+                  value={selectedQueuePropertyId || null}
                   onValueChange={setSelectedQueuePropertyId}
                 >
                   <SelectTrigger id="queue-property-select" className="w-full">
@@ -494,7 +489,12 @@ export default function QueuePage() {
               </div>
 
               {selectedQueueEntry ? (
-                <div className="flex flex-wrap items-center gap-4 rounded-lg border p-4">
+                <div className="flex flex-col overflow-hidden rounded-lg border sm:flex-row">
+                  <div className="flex flex-col justify-center bg-secondary px-6 py-4 text-secondary-foreground sm:min-w-44">
+                    <span className="text-sm">Your position</span>
+                    <span className="text-stat tabular-nums">#{selectedQueueEntry.queue_position}</span>
+                  </div>
+                  <div className="flex flex-1 flex-wrap items-center gap-4 p-4">
                   <div className="flex flex-col gap-1">
                     <span className="font-medium">
                       {selectedQueueEntry.RequestProperty?.title || "—"}
@@ -503,12 +503,7 @@ export default function QueuePage() {
                       {selectedQueueEntry.RequestProperty?.city || "—"}
                     </span>
                   </div>
-                  <Badge variant={statusVariant(selectedQueueEntry.status)}>
-                    {selectedQueueEntry.status}
-                  </Badge>
-                  <span className="text-sm">
-                    Position <strong>#{selectedQueueEntry.queue_position}</strong>
-                  </span>
+                  <StatusBadge status={selectedQueueEntry.status} />
                   <span className="text-sm text-muted-foreground">
                     Expires{" "}
                     {selectedQueueEntry.expires_at
@@ -541,6 +536,7 @@ export default function QueuePage() {
                       {isLeaving ? <Spinner /> : "Leave queue"}
                     </Button>
                   </div>
+                  </div>
                 </div>
               ) : null}
             </div>
@@ -554,6 +550,7 @@ export default function QueuePage() {
           searchPlaceholder="Search your queue..."
           emptyMessage="You are not in any property queues yet."
           printTitle="My Rental Queue"
+          collapseOnMobile
           toolbar={
             <Button variant="outline" onClick={() => navigate("/browse")}>
               Browse homes
@@ -575,7 +572,7 @@ export default function QueuePage() {
     return (
       <PageContainer variant="full">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Rental Queue</h1>
+          <h1 className="text-h1">Rental Queue</h1>
           <p className="text-muted-foreground">
             View any user&apos;s queue entries or inspect a property&apos;s full queue.
           </p>
@@ -586,7 +583,7 @@ export default function QueuePage() {
             <div className="flex flex-col gap-2 sm:max-w-md">
               <Label htmlFor="queue-user-select">Select user</Label>
               <Select
-                value={selectedUserId || undefined}
+                value={selectedUserId || null}
                 onValueChange={setSelectedUserId}
                 disabled={usersLoading}
               >
@@ -639,7 +636,7 @@ export default function QueuePage() {
             <div className="flex flex-col gap-2 sm:max-w-md">
               <Label htmlFor="queue-admin-property-select">Select property</Label>
               <Select
-                value={adminPropertyId ? String(adminPropertyId) : undefined}
+                value={adminPropertyId ? String(adminPropertyId) : null}
                 onValueChange={(value) => {
                   setSelectedAdminPropertyId(value);
                   dispatch(setEditId({ feature: "property", id: Number(value) }));
@@ -722,7 +719,7 @@ export default function QueuePage() {
     return (
       <PageContainer variant="full">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Rental Queue</h1>
+          <h1 className="text-h1">Rental Queue</h1>
           <p className="text-muted-foreground">
             Select a property to view everyone in its queue.
           </p>
@@ -732,7 +729,7 @@ export default function QueuePage() {
           <div className="flex flex-col gap-2 sm:max-w-md">
             <Label htmlFor="queue-property-admin-select">Property</Label>
             <Select
-              value={undefined}
+              value={null}
               onValueChange={(value) => {
                 setSelectedAdminPropertyId(value);
                 dispatch(setEditId({ feature: "property", id: Number(value) }));
@@ -767,9 +764,9 @@ export default function QueuePage() {
 
   return (
     <PageContainer variant="full">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Rental Queue</h1>
+          <h1 className="text-h1">Rental Queue</h1>
           <p className="text-muted-foreground">
             {selectedProperty?.title
               ? `Queue for ${selectedProperty.title}`

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { confirmAction } from "@/lib/confirm";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PlusIcon } from "lucide-react";
 import { StatusBadge } from "@/components/common/StatusBadge";
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FormDialog } from "@/features/hr/components/HrForm";
-import { Filter, HrPage, HrTable } from "@/features/hr/components/HrUi";
+import { Filter, FilterField, HrPage, HrTable } from "@/features/hr/components/HrUi";
 import { Pager } from "@/features/hr/components/Pager";
 import { day, departmentOptions, employeeOptions, label, options, personName, todayStr } from "@/features/hr/lib/format";
 import { DAYS, parseDays } from "@/features/hr/attendance/components/attendanceFields";
@@ -26,9 +27,13 @@ function Records({ lookups, manage }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Input type="date" aria-label="From" className="w-40" value={filters.date_from} onChange={(e) => set("date_from")(e.target.value)} />
-        <Input type="date" aria-label="To" className="w-40" value={filters.date_to} onChange={(e) => set("date_to")(e.target.value)} />
+      <div className="flex flex-wrap items-end gap-2">
+        <FilterField label="From">
+          <Input type="date" className="w-40" value={filters.date_from} onChange={(e) => set("date_from")(e.target.value)} />
+        </FilterField>
+        <FilterField label="To">
+          <Input type="date" className="w-40" value={filters.date_to} onChange={(e) => set("date_to")(e.target.value)} />
+        </FilterField>
         <Filter label="departments" value={filters.department_id} onChange={set("department_id")} options={departmentOptions(lookups?.departments)} />
         <Filter label="employees" value={filters.employee_id} onChange={set("employee_id")} options={employees} />
         <Filter label="statuses" value={filters.status} onChange={set("status")} options={options(lookups?.enums?.attendanceStatuses)} />
@@ -62,7 +67,7 @@ function Records({ lookups, manage }) {
                   <Button variant="outline" size="sm" onClick={() => navigate(`/hr/attendance/${r.id}/edit`, { state: { record: r } })}>
                     Correct
                   </Button>
-                  <Button variant="destructive" size="sm" onClick={() => window.confirm("Delete this attendance record?") && api.deleteRecord(r.id)}>
+                  <Button variant="destructive" size="sm" onClick={async () => (await confirmAction({ title: "Delete this attendance record?", action: "Delete" })) && api.deleteRecord(r.id)}>
                     Delete
                   </Button>
                 </div>
@@ -90,7 +95,9 @@ function Summary({ lookups }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        <Input type="month" aria-label="Month" className="w-44" value={month} onChange={(e) => setMonth(e.target.value)} />
+        <FilterField label="Month">
+          <Input type="month" className="w-44" value={month} onChange={(e) => setMonth(e.target.value)} />
+        </FilterField>
         <Filter label="departments" value={department} onChange={setDepartment} options={departmentOptions(lookups?.departments)} />
       </div>
       <HrTable
@@ -173,7 +180,7 @@ function Calendars({ canEdit }) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold">Work schedules</h3>
+          <h3 className="text-h3">Work schedules</h3>
           {canEdit ? <Button onClick={() => navigate("/hr/attendance/schedules/add")}>Add schedule</Button> : null}
         </div>
         <HrTable
@@ -203,7 +210,7 @@ function Calendars({ canEdit }) {
       </div>
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold">Holidays</h3>
+          <h3 className="text-h3">Holidays</h3>
           {canEdit ? <Button onClick={() => navigate("/hr/attendance/holidays/add")}>Add holiday</Button> : null}
         </div>
         <HrTable
@@ -216,7 +223,7 @@ function Calendars({ canEdit }) {
               header: "",
               render: (r) =>
                 canEdit ? (
-                  <Button variant="destructive" size="sm" onClick={() => api.deleteHoliday(r.id)}>
+                  <Button variant="destructive" size="sm" onClick={async () => (await confirmAction({ title: `Delete ${r.name}?`, action: "Delete" })) && api.deleteHoliday(r.id)}>
                     Remove
                   </Button>
                 ) : null,

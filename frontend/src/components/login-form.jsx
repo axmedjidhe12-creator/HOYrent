@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useLoginMutation } from "@/features/auth/api/authApiSlice";
 import { setCredentials } from "@/features/auth/store/authSlice";
 import { setBranding } from "@/features/settings/store/brandingSlice";
 import { ErrorAlert } from "@/components/error-alert";
+import { AuthField } from "@/features/auth/components/AuthField";
+import { AuthLink } from "@/features/auth/components/AuthLayout";
+import { getFieldErrors } from "@/lib/formErrors";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Field, FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { useNavigation } from "@/config/navigation";
-import { useAppName } from "@/hooks/useBranding";
 
 export function LoginForm({ className, ...props }) {
-  const appName = useAppName();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { initialPath } = useNavigation();
@@ -26,15 +26,20 @@ export function LoginForm({ className, ...props }) {
     device: navigator.userAgent,
   });
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const handleChange = (event) => {
     const { id, value } = event.target;
     setForm((prev) => ({ ...prev, [id]: value }));
+    setFieldErrors((prev) => ({ ...prev, [id]: undefined }));
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
+    const errors = getFieldErrors(event.currentTarget);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) return;
 
     try {
       const result = await login(form).unwrap();
@@ -80,59 +85,45 @@ export function LoginForm({ className, ...props }) {
     <form
       className={cn("flex flex-col gap-6", className)}
       onSubmit={handleSubmit}
+      noValidate
       {...props}
     >
       <FieldGroup>
-        <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-2xl font-bold">Login to your account</h1>
-          <p className="text-sm text-balance text-muted-foreground">
-            Enter your credentials below to access {appName}
-          </p>
-        </div>
-        <Field>
-          <FieldLabel htmlFor="userOrEmail">Username or Email</FieldLabel>
-          <Input
-            id="userOrEmail"
-            type="text"
-            placeholder="m@example.com"
-            value={form.userOrEmail}
-            onChange={handleChange}
-            autoComplete="username"
-            required
-          />
-        </Field>
-        <Field>
-          <div className="flex items-center">
-            <FieldLabel htmlFor="password">Password</FieldLabel>
-            <a
-              href="#"
-              className="ml-auto text-sm underline-offset-4 hover:underline"
-            >
+        <AuthField
+          id="userOrEmail"
+          label="Username or Email"
+          placeholder="name@example.com"
+          value={form.userOrEmail}
+          onChange={handleChange}
+          error={fieldErrors.userOrEmail}
+          autoComplete="username"
+          required
+        />
+        <AuthField
+          id="password"
+          type="password"
+          label="Password"
+          aside={
+            <AuthLink to="/auth/forgot-password" className="text-sm">
               Forgot your password?
-            </a>
-          </div>
-          <Input
-            id="password"
-            type="password"
-            value={form.password}
-            onChange={handleChange}
-            autoComplete="current-password"
-            required
-          />
-        </Field>
+            </AuthLink>
+          }
+          value={form.password}
+          onChange={handleChange}
+          error={fieldErrors.password}
+          autoComplete="current-password"
+          required
+        />
+        {error ? <ErrorAlert title="Login failed" description={error} /> : null}
         <Field>
-          <Button type="submit" disabled={isLoading}>
-            {isLoading ? <Spinner /> : "Login"}
+          <Button type="submit" size="lg" disabled={isLoading}>
+            {isLoading ? <Spinner /> : null}
+            Login
           </Button>
         </Field>
         <p className="text-center text-sm text-muted-foreground">
           Don&apos;t have an account?{" "}
-          <Link
-            to="/auth/signup"
-            className="underline underline-offset-4 hover:text-foreground"
-          >
-            Sign up
-          </Link>
+          <AuthLink to="/auth/signup">Sign up</AuthLink>
         </p>
       </FieldGroup>
     </form>

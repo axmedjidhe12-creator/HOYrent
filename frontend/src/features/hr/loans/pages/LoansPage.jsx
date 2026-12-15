@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { plural } from "@/lib/plural";
+import { confirmAction } from "@/lib/confirm";
 import { useNavigate } from "react-router-dom";
 import { PlusIcon } from "lucide-react";
 import { StatusBadge } from "@/components/common/StatusBadge";
@@ -57,7 +59,7 @@ export default function LoansPage() {
                 {r.status === "approved" ? action("disburse", r, "Disburse", "default") : null}
                 {r.status === "disbursed" ? action("repay", r, "Repayment") : null}
                 {["pending", "approved"].includes(r.status) ? (
-                  <Button variant="destructive" size="sm" onClick={() => window.confirm("Cancel this application?") && api.cancelLoan(r.id)}>
+                  <Button variant="destructive" size="sm" onClick={async () => (await confirmAction({ title: "Cancel this application?", action: "Cancel application" })) && api.cancelLoan(r.id)}>
                     Cancel
                   </Button>
                 ) : null}
@@ -77,9 +79,9 @@ export default function LoansPage() {
       />
       <Pager meta={data?.meta} onPage={(page) => setFilters((f) => ({ ...f, page }))} />
       {historyId ? (
-        <div className="flex flex-col gap-2 rounded-lg border p-3">
+        <div className="flex flex-col gap-2 surface-card p-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold">
+            <h3 className="text-h3">
               Repayment history · {personName(history.data?.Employee)} · {history.data?.reason}
             </h3>
             <Button variant="ghost" size="sm" onClick={() => setHistoryId(null)}>
@@ -106,7 +108,7 @@ export default function LoansPage() {
         open={dialog?.type === "decide"}
         onClose={() => setDialog(null)}
         title="Review application"
-        description={loan ? `${personName(loan.Employee)} · ${money(loan.amount, loan.currency)} over ${loan.repayment_months} month(s): ${loan.reason}` : ""}
+        description={loan ? `${personName(loan.Employee)} · ${money(loan.amount, loan.currency)} over ${plural(loan.repayment_months, "month")}: ${loan.reason}` : ""}
         fields={[
           { name: "decision", label: "Decision", type: "select", required: true, options: options(["approve", "reject"]) },
           { name: "notes", label: "Notes", type: "textarea" },

@@ -1,5 +1,7 @@
+import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
+import { ChartEmpty } from "@/components/common/ChartParts";
 import { ContentPanel } from "@/components/common/ContentPanel";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,16 +13,11 @@ import {
 } from "@/components/ui/chart";
 import { label } from "@/features/hr/lib/format";
 
-/** Fixed, colour-blind-checked series order; each mode has its own steps. */
-const SERIES_COLORS = [
-  { light: "#2A78D6", dark: "#3987E5" },
-  { light: "#EB6834", dark: "#D95926" },
-  { light: "#1BAF7A", dark: "#199E70" },
-  { light: "#4A3AA7", dark: "#9085E9" },
-];
+/** Fixed series order; see --chart-* in tokens.css. */
+const SERIES_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
 
 const seriesConfig = (series) =>
-  Object.fromEntries(series.map((s, i) => [s.key, { label: s.label, theme: SERIES_COLORS[i % SERIES_COLORS.length] }]));
+  Object.fromEntries(series.map((s, i) => [s.key, { label: s.label, color: SERIES_COLORS[i % SERIES_COLORS.length] }]));
 
 const monthLabel = (value) =>
   new Date(`${value}-01T00:00:00`).toLocaleDateString("en-US", { month: "short", year: "2-digit" });
@@ -33,7 +30,7 @@ function ChartPanel({ title, description, rows, columns, empty, children }) {
   return (
     <ContentPanel title={title} description={description}>
       {empty ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">No data yet.</p>
+        <ChartEmpty />
       ) : (
         <>
           {table ? (
@@ -41,8 +38,8 @@ function ChartPanel({ title, description, rows, columns, empty, children }) {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b text-left text-muted-foreground">
-                    {columns.map((c) => (
-                      <th key={c.key} className="py-1.5 pr-3 font-medium">
+                    {columns.map((c, index) => (
+                      <th key={c.key} className={cn("py-1.5 pr-3 text-[13px] font-semibold", index && "text-right")}>
                         {c.label}
                       </th>
                     ))}
@@ -51,8 +48,8 @@ function ChartPanel({ title, description, rows, columns, empty, children }) {
                 <tbody>
                   {rows.map((row) => (
                     <tr key={row[columns[0].key]} className="border-b last:border-0">
-                      {columns.map((c) => (
-                        <td key={c.key} className="py-1.5 pr-3 tabular-nums">
+                      {columns.map((c, index) => (
+                        <td key={c.key} className={cn("py-1.5 pr-3 tabular-nums", index && "text-right")}>
                           {c.format ? c.format(row[c.key]) : Number(row[c.key] || 0).toLocaleString("en-US")}
                         </td>
                       ))}
@@ -90,7 +87,7 @@ export function CategoryChart({ title, description, data = [], valueLabel = "Emp
       ]}
     >
       <ChartContainer
-        config={{ value: { label: valueLabel, theme: SERIES_COLORS[0] } }}
+        config={{ value: { label: valueLabel, color: SERIES_COLORS[0] } }}
         className="aspect-auto w-full"
         style={{ height: Math.max(140, rows.length * 34 + 24) }}
       >
@@ -124,7 +121,7 @@ export function MonthlyChart({ title, description, data = [], series, stacked = 
           <XAxis dataKey="month" tickFormatter={monthLabel} tickLine={false} axisLine={false} />
           <YAxis width={44} tickFormatter={compact} tickLine={false} axisLine={false} allowDecimals={false} />
           <ChartTooltip content={<ChartTooltipContent labelFormatter={(_, payload) => monthLabel(payload?.[0]?.payload?.month)} />} />
-          {series.length > 1 ? <ChartLegend content={<ChartLegendContent />} /> : null}
+          {series.length > 1 ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
           {series.map((s, index) => (
             <Bar
               key={s.key}
@@ -132,7 +129,7 @@ export function MonthlyChart({ title, description, data = [], series, stacked = 
               dataKey={s.key}
               fill={`var(--color-${s.key})`}
               stackId={stacked ? "total" : undefined}
-              stroke={stacked ? "var(--background)" : undefined}
+              stroke={stacked ? "var(--card)" : undefined}
               strokeWidth={stacked ? 1.5 : 0}
               radius={!stacked || index === series.length - 1 ? [4, 4, 0, 0] : 0}
               maxBarSize={32}

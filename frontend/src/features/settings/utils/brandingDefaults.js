@@ -1,8 +1,10 @@
+import { DARK_TOKENS, LIGHT_TOKENS } from "@/styles/tokens";
+
 export const FONT_FAMILIES = {
-  geist: '"Geist Variable", sans-serif',
-  inter: '"Inter", system-ui, sans-serif',
-  system: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-  serif: 'ui-serif, Georgia, Cambria, "Times New Roman", serif',
+  inter: '"Inter Variable", "Noto Sans Ethiopic Variable", system-ui, sans-serif',
+  geist: '"Geist Variable", "Noto Sans Ethiopic Variable", sans-serif',
+  system: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Ethiopic Variable", sans-serif',
+  serif: 'ui-serif, Georgia, Cambria, "Times New Roman", "Noto Sans Ethiopic Variable", serif',
 };
 
 export const FONT_SIZE_OPTIONS = {
@@ -18,8 +20,8 @@ export const RADIUS_OPTIONS = [
   { label: "None", value: 0 },
   { label: "Small", value: 0.375 },
   { label: "Medium", value: 0.5 },
-  { label: "Default", value: 0.625 },
-  { label: "Large", value: 0.75 },
+  { label: "Large", value: 0.625 },
+  { label: "Default", value: 0.75 },
   { label: "Extra large", value: 1 },
 ];
 
@@ -42,50 +44,39 @@ export const COLOR_FIELDS = [
   { key: "cardForeground", label: "Card text" },
 ];
 
+/** Branding field → the design token it overrides. */
+export const COLOR_TOKENS = {
+  primary: "--primary",
+  primaryForeground: "--primary-foreground",
+  secondary: "--secondary",
+  secondaryForeground: "--secondary-foreground",
+  accent: "--accent",
+  accentForeground: "--accent-foreground",
+  background: "--background",
+  foreground: "--foreground",
+  muted: "--muted",
+  mutedForeground: "--muted-foreground",
+  destructive: "--destructive",
+  border: "--border",
+  input: "--input",
+  ring: "--ring",
+  card: "--card",
+  cardForeground: "--card-foreground",
+};
+
+const defaultColors = (tokens) =>
+  Object.fromEntries(COLOR_FIELDS.map(({ key }) => [key, tokens[COLOR_TOKENS[key]]]));
+
 export const DEFAULT_BRANDING = {
   appName: "HooyRent",
   tagline: "SaaS template and dashboard",
   logoUrl: "",
-  fontFamily: "geist",
-  fontSize: "sm",
+  fontFamily: "inter",
+  fontSize: "base",
   controlSize: "default",
-  radius: 0.625,
+  radius: 0.75,
   colors: {
-    light: {
-      primary: "#151D37",
-      primaryForeground: "oklch(0.985 0 0)",
-      secondary: "oklch(0.97 0 0)",
-      secondaryForeground: "oklch(0.205 0 0)",
-      accent: "oklch(0.97 0 0)",
-      accentForeground: "oklch(0.205 0 0)",
-      background: "oklch(1 0 0)",
-      foreground: "oklch(0.145 0 0)",
-      muted: "oklch(0.97 0 0)",
-      mutedForeground: "oklch(0.556 0 0)",
-      destructive: "oklch(0.577 0.245 27.325)",
-      border: "oklch(0.922 0 0)",
-      input: "oklch(0.922 0 0)",
-      ring: "oklch(0.708 0 0)",
-      card: "oklch(1 0 0)",
-      cardForeground: "oklch(0.145 0 0)",
-    },
-    dark: {
-      primary: "#FA711B",
-      primaryForeground: "#151D37",
-      secondary: "oklch(0.269 0 0)",
-      secondaryForeground: "oklch(0.985 0 0)",
-      accent: "oklch(0.269 0 0)",
-      accentForeground: "oklch(0.985 0 0)",
-      background: "oklch(0.145 0 0)",
-      foreground: "oklch(0.985 0 0)",
-      muted: "oklch(0.269 0 0)",
-      mutedForeground: "oklch(0.708 0 0)",
-      destructive: "oklch(0.704 0.191 22.216)",
-      border: "oklch(1 0 0 / 10%)",
-      input: "oklch(1 0 0 / 15%)",
-      ring: "oklch(0.556 0 0)",
-      card: "oklch(0.205 0 0)",
-      cardForeground: "oklch(0.985 0 0)",
-    },
+    light: defaultColors(LIGHT_TOKENS),
+    dark: defaultColors(DARK_TOKENS),
   },
 };

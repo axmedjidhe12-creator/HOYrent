@@ -25,9 +25,9 @@ export default function EditRolePage() {
 
   return (
     <PageContainer variant="narrow">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Edit Role</h1>
+          <h1 className="text-h1">Edit Role</h1>
           <p className="text-muted-foreground">
             Update the role details, hierarchy, and privileges.
           </p>

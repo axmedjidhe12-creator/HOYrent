@@ -100,7 +100,7 @@ export default function DashboardPage() {
   return (
     <PageContainer variant="full">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+        <h1 className="text-h1">Dashboard</h1>
         <p className="text-muted-foreground">
           Welcome back, {user?.first_name} {user?.last_name}. {subtitle}.
         </p>
@@ -134,7 +134,7 @@ export default function DashboardPage() {
             isLoading={overviewLoading && !finance}
           />
 
-          {scope === "admin" && finance?.billing?.revenue_series?.length ? (
+          {scope === "admin" && finance?.billing ? (
             <div className="px-4 lg:px-6">
               <RevenueChart
                 series={finance.billing.revenue_series}

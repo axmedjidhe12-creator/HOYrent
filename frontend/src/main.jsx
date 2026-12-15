@@ -5,13 +5,10 @@ import AppProviders from "./app/AppProviders";
 import { DEFAULT_BRANDING } from "@/features/settings/utils/brandingDefaults";
 import { applyBranding } from "@/features/settings/utils/branding";
 
-const storedTheme = localStorage.getItem("theme");
-const initialTheme =
-  storedTheme === "dark" ||
-  (storedTheme === "system" &&
-    window.matchMedia("(prefers-color-scheme: dark)").matches)
-    ? "dark"
-    : "light";
+// The script in index.html has already put the theme class on <html>.
+const initialTheme = document.documentElement.classList.contains("dark")
+  ? "dark"
+  : "light";
 
 applyBranding(
   {

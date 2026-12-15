@@ -1,12 +1,53 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import fs from "fs";
 import path from "path";
+
+/**
+ * Gives index.html the public address of the site (VITE_SITE_URL) for its share image:
+ * most sites only show a share image with a full address.
+ */
+function siteUrl() {
+  let url = "";
+
+  return {
+    name: "site-url",
+    configResolved({ mode, envDir }) {
+      url = (loadEnv(mode, envDir).VITE_SITE_URL || "").replace(/\/$/, "");
+    },
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html) => html.replaceAll("__SITE_URL__", url),
+    },
+  };
+}
+
+/** Gives index.html the page backgrounds from tokens.css, for its pre-paint theme script. */
+function themeBackgrounds() {
+  const background = (css, selector) =>
+    css.slice(css.search(selector)).match(/--background:\s*([^;]+);/)[1];
+
+  return {
+    name: "theme-backgrounds",
+    transformIndexHtml: {
+      order: "pre",
+      handler(html) {
+        const css = fs.readFileSync(new URL("./src/styles/tokens.css", import.meta.url), "utf8");
+        return html
+          .replaceAll("__LIGHT_BACKGROUND__", background(css, /^:root\b/m))
+          .replaceAll("__DARK_BACKGROUND__", background(css, /^\.dark\b/m));
+      },
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    themeBackgrounds(),
+    siteUrl(),
   ],
   resolve: {
     alias: {

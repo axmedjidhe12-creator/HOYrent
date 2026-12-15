@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ListingImage } from "@/components/common/ListingImage";
 import { ImagePlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -139,7 +140,7 @@ export function PropertyImagesField({
           type="button"
           disabled={disabled}
           onClick={() => inputRef.current?.click()}
-          className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-muted/30 px-4 py-8 text-center transition-colors hover:bg-muted/50 disabled:pointer-events-none disabled:opacity-50"
+          className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-background-subtle px-4 py-8 text-center transition-colors hover:bg-muted-surface disabled:pointer-events-none disabled:opacity-50"
         >
           <ImagePlusIcon className="size-8 text-muted-foreground" />
           <div>
@@ -163,17 +164,13 @@ export function PropertyImagesField({
                   className="absolute inset-0"
                   onClick={() => setLightbox({ src, label: image.filename })}
                 >
-                  <img
-                    src={src}
-                    alt={image.filename || `Property image ${index + 1}`}
-                    className="size-full object-cover"
-                  />
+                  <ListingImage src={src} title={image.filename || `Property image ${index + 1}`} />
                 </button>
                 <Button
                   type="button"
                   variant="destructive"
                   size="icon-sm"
-                  className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100"
+                  className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
                   disabled={disabled}
                   onClick={() => removeExisting(index)}
                 >
@@ -194,20 +191,16 @@ export function PropertyImagesField({
                 className="absolute inset-0"
                 onClick={() => setLightbox({ src: item.preview, label: item.name })}
               >
-                <img
-                  src={item.preview}
-                  alt={item.name}
-                  className="size-full object-cover"
-                />
+                <ListingImage src={item.preview} title={item.name} />
               </button>
-              <span className="absolute bottom-2 left-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white">
+              <span className="absolute bottom-2 left-2 rounded bg-scrim/60 px-1.5 py-0.5 text-[10px] text-scrim-foreground">
                 New
               </span>
               <Button
                 type="button"
                 variant="destructive"
                 size="icon-sm"
-                className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100"
+                className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
                 disabled={disabled}
                 onClick={() => removeFile(index)}
               >
@@ -222,7 +215,7 @@ export function PropertyImagesField({
               type="button"
               disabled={disabled}
               onClick={() => inputRef.current?.click()}
-              className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-lg border border-dashed bg-muted/20 text-muted-foreground transition-colors hover:bg-muted/40 disabled:pointer-events-none"
+              className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-lg border border-dashed bg-background-subtle text-muted-foreground transition-colors hover:bg-muted-surface disabled:pointer-events-none"
             >
               <ImagePlusIcon className="size-5" />
               <span className="text-xs">Add more</span>
@@ -233,7 +226,7 @@ export function PropertyImagesField({
 
       {lightbox ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/80 p-4"
           onClick={() => setLightbox(null)}
         >
           <Button
@@ -271,8 +264,8 @@ export function PropertyImageGallery({ images = [], title = "Property" }) {
 
   if (!items.length) {
     return (
-      <div className="flex aspect-[16/10] items-center justify-center rounded-lg border bg-muted text-sm text-muted-foreground">
-        No images uploaded
+      <div className="aspect-[16/10] overflow-hidden rounded-lg border">
+        <ListingImage title={title} />
       </div>
     );
   }
@@ -287,12 +280,8 @@ export function PropertyImageGallery({ images = [], title = "Property" }) {
         className="relative aspect-[16/10] overflow-hidden rounded-lg border bg-muted"
         onClick={() => setLightbox(true)}
       >
-        <img
-          src={currentSrc}
-          alt={`${title} photo ${active + 1}`}
-          className="size-full object-cover"
-        />
-        <span className="absolute right-3 bottom-3 rounded bg-black/60 px-2 py-1 text-xs text-white">
+        <ListingImage src={currentSrc} title={title} alt={`${title} photo ${active + 1}`} />
+        <span className="absolute right-3 bottom-3 rounded bg-scrim/60 px-2 py-1 text-xs text-scrim-foreground">
           {active + 1} / {items.length}
         </span>
       </button>
@@ -311,11 +300,7 @@ export function PropertyImageGallery({ images = [], title = "Property" }) {
                   index === active && "ring-2 ring-ring"
                 )}
               >
-                <img
-                  src={src}
-                  alt={`${title} thumbnail ${index + 1}`}
-                  className="size-full object-cover"
-                />
+                <ListingImage src={src} title={title} alt={`${title} thumbnail ${index + 1}`} />
               </button>
             );
           })}
@@ -324,7 +309,7 @@ export function PropertyImageGallery({ images = [], title = "Property" }) {
 
       {lightbox ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/80 p-4"
           onClick={() => setLightbox(false)}
         >
           <Button
@@ -352,19 +337,6 @@ export function PropertyThumbnail({ images, alt = "Property", className }) {
   const items = normalizePropertyImages(images);
   const src = getPropertyImageSrc(items[0]);
 
-  if (!src) {
-    return (
-      <div
-        className={cn(
-          "flex size-10 shrink-0 items-center justify-center rounded border bg-muted",
-          className
-        )}
-      >
-        <ImagePlusIcon className="size-4 text-muted-foreground" />
-      </div>
-    );
-  }
-
   return (
     <div
       className={cn(
@@ -372,7 +344,7 @@ export function PropertyThumbnail({ images, alt = "Property", className }) {
         className
       )}
     >
-      <img src={src} alt={alt} className="size-full object-cover" />
+      <ListingImage src={src} title={alt} />
     </div>
   );
 }

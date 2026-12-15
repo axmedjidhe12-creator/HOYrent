@@ -33,7 +33,7 @@ const mainPermissions = async () => {
     await upsertPermission({ id: 16, permission: 'Manage Companies', category_id: 1, grouped_under: '' });
     await upsertPermission({ id: 17, permission: 'Manage Clients', category_id: 2, grouped_under: '' });
 
-    // Hoyrent rental permissions
+    // HooyRent rental permissions
     await upsertPermission({ id: 18, permission: 'View Landlords', category_id: 3, grouped_under: 'Manage Landlords' });
     await upsertPermission({ id: 19, permission: 'Add Landlords', category_id: 3, grouped_under: 'Manage Landlords' });
     await upsertPermission({ id: 20, permission: 'Edit Landlords', category_id: 3, grouped_under: 'Manage Landlords' });

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { confirmAction } from "@/lib/confirm";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PlusIcon } from "lucide-react";
 import { StatusBadge } from "@/components/common/StatusBadge";
@@ -25,7 +26,7 @@ function Requests({ lookups, approve }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-end gap-2">
         <Filter label="statuses" value={filters.status} onChange={set("status")} options={options(lookups?.enums?.leaveStatuses)} />
         <Filter label="leave types" value={filters.leave_type_id} onChange={set("leave_type_id")} options={types} />
         <Filter label="departments" value={filters.department_id} onChange={set("department_id")} options={departmentOptions(lookups?.departments)} />
@@ -61,7 +62,7 @@ function Requests({ lookups, approve }) {
                   </Button>
                 ) : null}
                 {approve && r.status === "approved" ? (
-                  <Button variant="outline" size="sm" onClick={() => window.confirm("Cancel this approved leave? The balance will be restored.") && api.cancelRequest(r.id)}>
+                  <Button variant="outline" size="sm" onClick={async () => (await confirmAction({ title: "Cancel this approved leave?", action: "Cancel leave", description: "The balance will be restored." })) && api.cancelRequest(r.id)}>
                     Cancel
                   </Button>
                 ) : null}
@@ -102,9 +103,9 @@ function Balances({ lookups, configure }) {
   const api = useLeaveActions();
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-end gap-2">
         <Filter label="departments" value={department} onChange={(v) => { setDepartment(v); setPage(1); }} options={departmentOptions(lookups?.departments)} />
-        {data?.year ? <span className="self-center text-sm text-muted-foreground">Leave year {data.year}</span> : null}
+        {data?.year ? <span className="pb-2.5 text-sm text-muted-foreground">Leave year {data.year}</span> : null}
       </div>
       <HrTable
         columns={[
@@ -142,9 +143,9 @@ function Balances({ lookups, configure }) {
       />
       <Pager meta={data?.meta} onPage={setPage} />
       {history ? (
-        <div className="flex flex-col gap-2 rounded-lg border p-3">
+        <div className="flex flex-col gap-2 surface-card p-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold">
+            <h3 className="text-h3">
               {history.employee_name} · {history.leave_type}
             </h3>
             <Button variant="ghost" size="sm" onClick={() => setHistory(null)}>

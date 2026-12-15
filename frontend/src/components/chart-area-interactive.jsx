@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { plural } from "@/lib/plural";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -12,7 +13,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { ChartEmpty, FilterPills } from "@/components/common/ChartParts";
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 import {
   Select,
   SelectContent,
@@ -20,10 +28,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@/components/ui/toggle-group"
 
 export const description = "An interactive area chart"
 
@@ -33,19 +37,21 @@ const chartConfig = {
   },
   landlords: {
     label: "Landlords",
-    color: "var(--primary)",
+    color: "var(--chart-1)",
   },
   properties: {
     label: "Properties",
-    color: "var(--primary)",
+    color: "var(--chart-2)",
   },
 }
 
-function getRangeLabel(timeRange) {
-  if (timeRange === "30d") return "Last 30 days"
-  if (timeRange === "7d") return "Last 7 days"
-  return "Last 3 months"
-}
+const RANGES = [
+  { value: "90d", label: "Last 3 months" },
+  { value: "30d", label: "Last 30 days" },
+  { value: "7d", label: "Last 7 days" },
+];
+
+const getRangeLabel = (timeRange) => RANGES.find((range) => range.value === timeRange).label;
 
 export function ChartAreaInteractive({ data = [], isLoading = false }) {
   const isMobile = useIsMobile()
@@ -83,23 +89,18 @@ export function ChartAreaInteractive({ data = [], isLoading = false }) {
           <span className="hidden @[540px]/card:block">
             {isLoading
               ? "Loading activity…"
-              : `${totalActivity.toLocaleString()} events · ${getRangeLabel(timeRange)}`}
+              : `${plural(totalActivity, "event")} · ${getRangeLabel(timeRange)}`}
           </span>
           <span className="@[540px]/card:hidden">{getRangeLabel(timeRange)}</span>
         </CardDescription>
         <CardAction>
-          <ToggleGroup
-            multiple={false}
-            value={timeRange ? [timeRange] : []}
-            onValueChange={(value) => {
-              setTimeRange(value[0] ?? "90d")
-            }}
-            variant="outline"
-            className="hidden *:data-[slot=toggle-group-item]:px-4! @[767px]/card:flex">
-            <ToggleGroupItem value="90d">Last 3 months</ToggleGroupItem>
-            <ToggleGroupItem value="30d">Last 30 days</ToggleGroupItem>
-            <ToggleGroupItem value="7d">Last 7 days</ToggleGroupItem>
-          </ToggleGroup>
+          <FilterPills
+            aria-label="Period"
+            value={timeRange}
+            onChange={setTimeRange}
+            options={RANGES}
+            className="hidden @[767px]/card:flex"
+          />
           <Select
             value={timeRange}
             onValueChange={(value) => {
@@ -128,58 +129,67 @@ export function ChartAreaInteractive({ data = [], isLoading = false }) {
         </CardAction>
       </CardHeader>
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
-        <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
-          <AreaChart data={filteredData}>
-            <defs>
-              <linearGradient id="fillLandlords" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-landlords)" stopOpacity={1.0} />
-                <stop offset="95%" stopColor="var(--color-landlords)" stopOpacity={0.1} />
-              </linearGradient>
-              <linearGradient id="fillProperties" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-properties)" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="var(--color-properties)" stopOpacity={0.1} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="date"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              minTickGap={32}
-              tickFormatter={(value) => {
-                const date = new Date(value)
-                return date.toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                });
-              }} />
-            <ChartTooltip
-              cursor={false}
-              content={
-                <ChartTooltipContent
-                  labelFormatter={(value) => {
-                    return new Date(value).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                    });
-                  }}
-                  indicator="dot" />
-              } />
-            <Area
-              dataKey="properties"
-              type="natural"
-              fill="url(#fillProperties)"
-              stroke="var(--color-properties)"
-              stackId="a" />
-            <Area
-              dataKey="landlords"
-              type="natural"
-              fill="url(#fillLandlords)"
-              stroke="var(--color-landlords)"
-              stackId="a" />
-          </AreaChart>
-        </ChartContainer>
+        {!isLoading && !totalActivity ? (
+          <ChartEmpty
+            className="h-[250px]"
+            title="No activity in this period"
+            description="New landlords and properties appear here."
+          />
+        ) : (
+          <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
+            <AreaChart data={filteredData}>
+              <defs>
+                <linearGradient id="fillLandlords" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="var(--color-landlords)" stopOpacity={0.45} />
+                  <stop offset="95%" stopColor="var(--color-landlords)" stopOpacity={0.05} />
+                </linearGradient>
+                <linearGradient id="fillProperties" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="var(--color-properties)" stopOpacity={0.45} />
+                  <stop offset="95%" stopColor="var(--color-properties)" stopOpacity={0.05} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid vertical={false} />
+              <XAxis
+                dataKey="date"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                minTickGap={32}
+                tickFormatter={(value) => {
+                  const date = new Date(value)
+                  return date.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                  });
+                }} />
+              <ChartTooltip
+                cursor={false}
+                content={
+                  <ChartTooltipContent
+                    labelFormatter={(value) => {
+                      return new Date(value).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                      });
+                    }}
+                    indicator="dot" />
+                } />
+              <ChartLegend itemSorter={null} content={<ChartLegendContent />} />
+              <Area
+                dataKey="properties"
+                type="monotone"
+                fill="url(#fillProperties)"
+                stroke="var(--color-properties)"
+                stackId="a" />
+              <Area
+                dataKey="landlords"
+                type="monotone"
+                fill="url(#fillLandlords)"
+                stroke="var(--color-landlords)"
+                stackId="a" />
+            </AreaChart>
+          </ChartContainer>
+        )}
       </CardContent>
     </Card>
   );

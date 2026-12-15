@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { EyeIcon, MoreVerticalIcon } from "lucide-react";
@@ -12,7 +13,6 @@ import { PropertyThumbnail } from "@/features/properties/components/PropertyImag
 import { setEditId } from "@/app/slices/commonSlice";
 import { DataTable } from "@/components/common/DataTable";
 import { ErrorAlert } from "@/components/error-alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -95,15 +95,16 @@ export default function BrowsePropertiesPage() {
           const property = row.original;
           const inMyQueue = queuedPropertyIds.has(Number(property.id));
           if (inMyQueue) {
-            return <Badge variant="secondary">In your queue</Badge>;
+            return <StatusBadge tone="info" label="In your queue" />;
           }
           if (property.status === "rented") {
-            return <Badge variant="outline">Rented</Badge>;
+            return <StatusBadge status="rented" />;
           }
           return (
-            <Badge variant={property.is_available ? "default" : "secondary"}>
-              {property.is_available ? "Available" : "Unavailable"}
-            </Badge>
+            <StatusBadge
+              tone={property.is_available ? "success" : "neutral"}
+              label={property.is_available ? "Available" : "Unavailable"}
+            />
           );
         },
       },
@@ -156,7 +157,7 @@ export default function BrowsePropertiesPage() {
   return (
     <PageContainer variant="full">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Browse Homes</h1>
+        <h1 className="text-h1">Browse Homes</h1>
         <p className="text-muted-foreground">
           Verified properties open for queue applications until rented.
         </p>

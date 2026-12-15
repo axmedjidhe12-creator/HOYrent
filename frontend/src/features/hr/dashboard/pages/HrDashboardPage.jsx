@@ -40,7 +40,7 @@ export default function HrDashboardPage() {
         </Button>
       ))}
     >
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         <Stat title="Total employees" value={data.employees.total} />
         <Stat title="Active" value={data.employees.active} />
         <Stat title="Inactive" value={data.employees.inactive} />

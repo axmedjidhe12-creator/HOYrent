@@ -130,9 +130,9 @@ export default function CheckoutPage() {
 
   return (
     <PageContainer variant="narrow">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Checkout</h1>
+          <h1 className="text-h1">Checkout</h1>
           <p className="text-muted-foreground">
             Review the plan, then submit payment to subscribe. Nothing is sent
             until you confirm payment below.
@@ -154,7 +154,7 @@ export default function CheckoutPage() {
                   {plan.description || "Monthly subscription"}
                 </p>
               </div>
-              <p className="text-lg font-semibold tabular-nums">
+              <p className="text-price tabular-nums">
                 {formatPlanPrice(plan.price_cents, plan.currency)}
               </p>
             </div>

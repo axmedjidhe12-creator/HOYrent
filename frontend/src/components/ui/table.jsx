@@ -4,15 +4,31 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/** A table that scrolls sideways and holds no control needs its own tab stop, or the keyboard cannot reach it. */
+function watchScroll(container) {
+  if (!container) return
+  const observer = new ResizeObserver(() => {
+    const scrolls = container.scrollWidth > container.clientWidth
+    if (scrolls && !container.querySelector("a, button, input, select, textarea")) container.tabIndex = 0
+    else container.removeAttribute("tabindex")
+  })
+  observer.observe(container)
+  observer.observe(container.firstElementChild)
+  return () => observer.disconnect()
+}
+
+/** density="compact" gives 40px rows instead of 48px. */
 function Table({
   className,
+  density = "default",
   ...props
 }) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div ref={watchScroll} data-slot="table-container" className="relative w-full overflow-x-auto">
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        data-density={density}
+        className={cn("group/table w-full caption-bottom text-sm tabular-nums", className)}
         {...props} />
     </div>
   );
@@ -25,7 +41,7 @@ function TableHeader({
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
+      className={cn("bg-background-subtle [&_tr]:border-b", className)}
       {...props} />
   );
 }
@@ -49,7 +65,7 @@ function TableFooter({
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("border-t bg-muted/50 font-medium [&>tr]:last:border-b-0", className)}
+      className={cn("border-t bg-background-subtle font-medium [&>tr]:last:border-b-0", className)}
       {...props} />
   );
 }
@@ -77,7 +93,7 @@ function TableHead({
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-11 px-3 text-left align-middle text-[13px] font-semibold whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props} />
@@ -92,7 +108,7 @@ function TableCell({
     <td
       data-slot="table-cell"
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "h-12 px-3 py-1.5 align-middle group-data-[density=compact]/table:h-10 group-data-[density=compact]/table:py-1 whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props} />

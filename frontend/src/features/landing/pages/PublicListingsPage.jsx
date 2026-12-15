@@ -1,6 +1,7 @@
 import { useMemo } from "react";
+import { plural } from "@/lib/plural";
 import { useSearchParams } from "react-router-dom";
-import { Building2 } from "lucide-react";
+import { BrandLogo } from "@/components/common/BrandLogo";
 
 import { Spinner } from "@/components/ui/spinner";
 import { ErrorAlert } from "@/components/error-alert";
@@ -47,9 +48,9 @@ export default function PublicListingsPage() {
 
   return (
     <LandingLayout>
-      <section className="border-b bg-linear-to-b from-primary/5 to-background">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <h1 className="text-3xl font-bold tracking-tight">Verified Listings</h1>
+      <section className="border-b bg-linear-to-b from-background-subtle to-background">
+        <div className="mx-auto max-w-page px-4 py-10 sm:px-6">
+          <h1 className="text-h1">Verified Listings</h1>
           <p className="mt-1 text-muted-foreground">
             Browse inspected, fraud-free rental homes.
           </p>
@@ -57,7 +58,7 @@ export default function PublicListingsPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <section className="mx-auto w-full max-w-page px-4 py-10 sm:px-6">
         {isError || data?.error ? (
           <ErrorAlert
             title="Failed to load listings"
@@ -70,8 +71,7 @@ export default function PublicListingsPage() {
         ) : properties.length ? (
           <>
             <p className="mb-6 text-sm text-muted-foreground">
-              {properties.length} verified{" "}
-              {properties.length === 1 ? "property" : "properties"}
+              {plural(properties.length, "verified property", "verified properties")}
               {hasFilters ? " matching your search" : ""}.
             </p>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -82,7 +82,7 @@ export default function PublicListingsPage() {
           </>
         ) : (
           <div className="flex h-64 flex-col items-center justify-center gap-3 rounded-lg border text-center text-muted-foreground">
-            <Building2 className="size-10" />
+            <BrandLogo className="h-12! w-auto!" />
             <div>
               <p className="font-medium text-foreground">No properties found</p>
               <p className="text-sm">

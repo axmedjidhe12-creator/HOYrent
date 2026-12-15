@@ -4,6 +4,8 @@ import RequireGuest from "@/features/auth/components/RequireGuest";
 import PermissionGuard from "@/features/auth/components/PermissionGuard";
 import LoginPage from "@/features/auth/pages/LoginPage";
 import SignupPage from "@/features/auth/pages/SignupPage";
+import ForgotPasswordPage from "@/features/auth/pages/ForgotPasswordPage";
+import ResetPasswordPage from "@/features/auth/pages/ResetPasswordPage";
 import LandingPage from "@/features/landing/pages/LandingPage";
 import PublicListingsPage from "@/features/landing/pages/PublicListingsPage";
 import PublicPropertyDetailPage from "@/features/landing/pages/PublicPropertyDetailPage";
@@ -49,6 +51,7 @@ import AdminSubscriptionsPage from "@/features/subscriptions/pages/AdminSubscrip
 import AddPlanPage from "@/features/subscriptions/pages/AddPlanPage";
 import EditPlanPage from "@/features/subscriptions/pages/EditPlanPage";
 import ManageSubscriptionPage from "@/features/subscriptions/pages/ManageSubscriptionPage";
+import StyleGuidePage from "@/features/style-guide/pages/StyleGuidePage";
 import ErrorPage from "@/features/common/pages/ErrorPage";
 import AppLayout from "@/components/layout/AppLayout";
 import { hrRoutes } from "@/features/hr/routes";
@@ -63,10 +66,13 @@ export default function AppRouter() {
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/terms" element={<TermsPage />} />
+      <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/style-guide" element={<StyleGuidePage />} />
 
       <Route element={<RequireGuest />}>
         <Route path="/auth/login" element={<LoginPage />} />
         <Route path="/auth/signup" element={<SignupPage />} />
+        <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
       </Route>
 
       <Route element={<RequireAuth />}>

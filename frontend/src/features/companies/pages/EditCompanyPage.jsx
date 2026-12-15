@@ -25,9 +25,9 @@ export default function EditCompanyPage() {
 
   return (
     <PageContainer variant="narrow">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Edit Company</h1>
+          <h1 className="text-h1">Edit Company</h1>
           <p className="text-muted-foreground">
             Update the company's details, location, and preferences.
           </p>

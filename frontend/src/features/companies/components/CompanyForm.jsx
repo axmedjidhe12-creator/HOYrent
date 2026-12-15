@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { getCountryByCode, DEFAULT_COUNTRY_CODE } from "@/data/countries";
+import { LIGHT_TOKENS } from "@/styles/tokens";
 
 function extractCompanyLogoUrl(company) {
   const raw = company?.company_logo;
@@ -38,7 +39,7 @@ export function CompanyForm({ mode = "add", initialCompany = null, submitting, o
   const overrides = React.useMemo(() => {
     if (!initialCompany) {
       return {
-        _primary_color: "#3b82f6",
+        _primary_color: LIGHT_TOKENS["--primary"],
         _country: getCountryByCode(DEFAULT_COUNTRY_CODE)?.name ?? "Ethiopia",
       };
     }
@@ -52,7 +53,7 @@ export function CompanyForm({ mode = "add", initialCompany = null, submitting, o
       _stateprovince: initialCompany.stateprovince ?? "",
       _country: initialCompany.country ?? "",
       _zippostal_code: initialCompany.zippostal_code ?? "",
-      _primary_color: initialCompany.primary_color ?? "#3b82f6",
+      _primary_color: initialCompany.primary_color ?? LIGHT_TOKENS["--primary"],
       _default_tax_rate: initialCompany.default_tax_rate ?? "",
       record_client_id: initialCompany.record_client_id ?? "",
     };

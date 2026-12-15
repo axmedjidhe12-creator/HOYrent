@@ -13,7 +13,7 @@ export function PageContainer({
 }) {
   const variants = {
     full: "w-full",
-    narrow: "mx-auto w-full max-w-7xl",
+    narrow: "mx-auto w-full max-w-page",
   };
 
   return (

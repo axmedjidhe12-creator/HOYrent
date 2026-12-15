@@ -29,16 +29,16 @@ export default function LandlordDetailPage() {
 
   return (
     <PageContainer variant="narrow">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-h1">
             Landlord Details
           </h1>
           <p className="text-muted-foreground">
             Identity verification and profile information.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" onClick={() => navigate("/landlords")}>
             <ArrowLeftIcon />
             Back to landlords

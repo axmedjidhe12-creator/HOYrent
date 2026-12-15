@@ -27,7 +27,7 @@ export default function PermissionsPage() {
 
   return (
     <PageContainer variant="full">
-      <h1 className="text-2xl font-semibold tracking-tight">Permissions</h1>
+      <h1 className="text-h1">Permissions</h1>
       <div className="grid gap-4 md:grid-cols-2">
         {categories.map((category) => (
           <ContentPanel key={category.id} title={category.name}>
