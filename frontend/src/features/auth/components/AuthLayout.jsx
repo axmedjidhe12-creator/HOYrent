@@ -13,7 +13,7 @@ export function AuthLayout({ title, description, className, children }) {
       </div>
       <main
         className={cn(
-          "flex w-full max-w-md flex-col gap-6 rounded-xl border bg-card p-6 text-card-foreground shadow-sm sm:p-8 dark:shadow-none",
+          "flex w-full max-w-md enter-rise flex-col gap-6 rounded-xl border bg-card p-6 text-card-foreground shadow-sm sm:p-8 dark:shadow-none",
           className
         )}
       >

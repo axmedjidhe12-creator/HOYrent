@@ -82,7 +82,7 @@ export function SectionCards({ metrics, cards: cardsProp, isLoading = false, tit
   return (
     <div className="flex flex-col gap-3">
       {title ? <h2 className="px-4 text-h3 lg:px-6">{title}</h2> : null}
-      <div className="grid grid-cols-1 gap-4 px-4 lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
+      <div className="grid enter-stagger grid-cols-1 gap-4 px-4 lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
         {cards.map((card) => (
           <Card
             key={card.description}

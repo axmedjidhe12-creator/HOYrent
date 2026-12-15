@@ -15,7 +15,7 @@ export function HeroVisual({ properties, isLoading }) {
   const place = [property?.title, property?.city].filter(Boolean).join(", ");
 
   return (
-    <figure className="hidden rounded-xl border bg-image-fallback p-3 sm:block">
+    <figure className="hidden enter-rise rounded-xl border bg-image-fallback p-3 sm:block">
       <div className="relative aspect-video overflow-hidden rounded-lg lg:aspect-4/3">
         {isLoading ? null : (
           <ListingImage src={property && coverOf(property)} title={place || "House and key"} />

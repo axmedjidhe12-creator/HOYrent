@@ -141,6 +141,63 @@ html[data-brand-control-size="lg"] {
   @apply rounded-lg border bg-card text-card-foreground shadow-sm dark:shadow-none;
 }
 
+/* Motion: short, once, and only for people who have not asked for less of it.
+   The end state is the normal one, so nothing stays hidden without animation. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+/* A page that has just opened. */
+@utility enter-fade {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: fade-in 200ms ease-out backwards;
+  }
+}
+
+@utility enter-rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise-in 350ms ease-out backwards;
+  }
+}
+
+/* On a grid: its items rise one after another. */
+@utility enter-stagger {
+  @media (prefers-reduced-motion: no-preference) {
+    & > * {
+      animation: rise-in 350ms ease-out backwards;
+    }
+    & > :nth-child(2) {
+      animation-delay: 50ms;
+    }
+    & > :nth-child(3) {
+      animation-delay: 100ms;
+    }
+    & > :nth-child(n + 4) {
+      animation-delay: 150ms;
+    }
+  }
+}
+
+/* A section further down the page, tied to the scroll position. */
+@utility reveal-on-scroll {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: rise-in linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 10rem;
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-border;

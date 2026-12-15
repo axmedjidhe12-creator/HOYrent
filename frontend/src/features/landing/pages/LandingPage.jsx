@@ -87,7 +87,7 @@ export default function LandingPage() {
         className="border-b bg-linear-to-b from-background-subtle to-background"
       >
         <div className="mx-auto grid max-w-page items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
-          <div className="flex flex-col gap-6">
+          <div className="flex enter-stagger flex-col gap-6">
             <h1 className="text-hero-mobile text-foreground lg:text-hero">
               Your Trusted Path to a{" "}
               <span className="text-accent-text-large">Verified Rental Home.</span>
@@ -127,7 +127,7 @@ export default function LandingPage() {
           </div>
         ) : properties.length ? (
           // auto-fit, not auto-fill: auto-fill would keep an empty fourth column for three cards.
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-6 *:w-full *:max-w-md">
+          <div className="grid enter-stagger grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-6 *:w-full *:max-w-md">
             {properties.map((property) => (
               <PropertyCard key={property.id} property={property} />
             ))}
@@ -149,7 +149,7 @@ export default function LandingPage() {
               A transparent process built to protect tenants and landlords.
             </p>
           </div>
-          <div className="grid gap-8 sm:grid-cols-3">
+          <div className="grid reveal-on-scroll gap-8 sm:grid-cols-3">
             {HOW_IT_WORKS.map((step, index) => (
               <div key={step.title} className="flex flex-col items-center text-center">
                 <div className="relative mb-4 flex size-14 items-center justify-center rounded-xl bg-accent-subtle text-foreground">
@@ -178,7 +178,7 @@ export default function LandingPage() {
             Everything you need to know about renting with confidence.
           </p>
         </div>
-        <Accordion className="gap-3">
+        <Accordion className="reveal-on-scroll gap-3">
           {FAQS.map((faq, index) => (
             <AccordionItem key={faq.question} value={`faq-${index}`} className="surface-card">
               <AccordionTrigger className="min-h-12 items-center px-4 text-base font-semibold hover:text-accent-text hover:no-underline">{faq.question}</AccordionTrigger>
@@ -196,7 +196,7 @@ export default function LandingPage() {
               Ready to Rent or List?
             </h2>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid reveal-on-scroll gap-6 sm:grid-cols-2">
             <div className="flex flex-col items-start gap-3 surface-card p-6">
               <div className="flex size-11 items-center justify-center rounded-lg bg-accent-subtle text-foreground">
                 <Users2 className="size-6" />
