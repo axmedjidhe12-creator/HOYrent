@@ -1,4 +1,5 @@
 const bcrypt = require("bcrypt");
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const User = require("../../models/User");
 const Permission = require("../../models/Permission");
@@ -7,7 +8,7 @@ const Device = require("../../models/Device");
 const UserUpload = require("../../models/UserUpload");
 const Sequelize = require("sequelize");
 const express = require("express");
-const { sendEmailLink } = require("../../middlewares/emailController");
+const { sendEmailLink, isEmailConfigured } = require("../../middlewares/emailController");
 const route = express.Router();
 require("dotenv").config();
 const fs = require("fs");
@@ -339,91 +340,114 @@ route.post("/verify_new_device", async (req, res) => {
   }
 });
 
-route.post("/reset_password", async (req, res) => {
+// Reset links have a key of their own, so one can never pass as an access token.
+const resetSecret = () => `${process.env.ACCESS_TOKEN_SECRET}:reset-password`;
+
+/** Only this fingerprint is stored: reading the database does not give a working link. */
+const hashResetToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
+
+const resetLimit = (options) =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    handler: (req, res) => {
+      const minutes = Math.max(1, Math.ceil((req.rateLimit.resetTime - Date.now()) / 60000));
+      res.status(429).json({
+        error: true,
+        message: `Too many requests. Try again in ${minutes} minute${minutes > 1 ? "s" : ""}.`,
+      });
+    },
+    ...options,
+  });
+
+const resetEmailLimiter = resetLimit({
+  max: 3,
+  keyGenerator: (req) => `reset-${String(req.body?.email ?? "").trim().toLowerCase()}`,
+});
+const resetAddressLimiter = resetLimit({ max: 20 });
+
+route.post("/reset_password", resetAddressLimiter, resetEmailLimiter, async (req, res) => {
   try {
-    const { email } = req.body;
+    const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
+    if (!email) return res.status(400).json({ error: true, message: "Enter your email address." });
+    if (!isEmailConfigured()) {
+      return res.status(503).json({
+        error: true,
+        message: "Password reset emails are not set up yet. Please contact support.",
+      });
+    }
+
     const user = await User.findOne({ where: { email } });
-    if (user) {
-      const token = jwt.sign({ id: user.id }, process.env.ACCESS_TOKEN_SECRET, {
-        expiresIn: process.env.EMAIL_TOKEN_EXPIRES_IN,
+    if (user?.active && !user.blocked) {
+      const token = jwt.sign({ id: user.id, jti: crypto.randomUUID() }, resetSecret(), {
+        expiresIn: process.env.EMAIL_TOKEN_EXPIRES_IN || "1h",
         algorithm: "HS256",
       });
-      if (token) {
-        user.reset_password_token = token;
-        user.save();
-        const result = await sendEmailLink({
-          send_to: user?.email,
-          token: token,
-          type: "reset-password",
-          username: user?.first_name + " " + user?.last_name,
+      const { iat, exp } = jwt.decode(token);
+      user.reset_password_token = hashResetToken(token);
+      await user.save();
+
+      const sent = await sendEmailLink({
+        send_to: user.email,
+        token,
+        type: "reset-password",
+        username: [user.first_name, user.last_name].filter(Boolean).join(" "),
+        minutes: Math.round((exp - iat) / 60),
+      });
+      if (!sent) {
+        user.reset_password_token = "";
+        await user.save();
+        return res.status(502).json({
+          error: true,
+          message: "We could not send the email. Please try again later.",
         });
-        if (result == true) {
-          return res.json({
-            message: "We have send you a reset link to your email address",
-          });
-        } else {
-          return res.json({
-            message: "Error in the email server, check back again soon",
-          });
-        }
-      } else {
-        res.json({ error: true, message: "Something went wrong" });
       }
-    } else {
-      res.json({ error: true, message: "Email doesn't exist" });
     }
-  } catch (e) {}
+
+    // The same answer whether or not the account exists.
+    return res.json({
+      message: "If an account uses this email address, we have sent it a reset link. Check your spam folder too.",
+    });
+  } catch (e) {
+    console.error("Password reset request failed:", e.message);
+    return res.status(500).json({ error: true, message: "Something went wrong. Please try again." });
+  }
 });
 
-const verifyResetToken = (token) => {
-  const jData = jwt.verify(
-    token,
-    process.env.ACCESS_TOKEN_SECRET,
-    { algorithms: ["HS256"] },
-    (err, decoded) => {
-      if (err) return { status: false };
-      return { status: true, decoded: decoded };
-    }
-  );
-  return jData;
-};
+/** The user a reset link belongs to, or null when it is wrong, used or expired. */
+async function findUserByResetToken(token) {
+  if (typeof token !== "string" || !token) return null;
+  try {
+    const { id } = jwt.verify(token, resetSecret(), { algorithms: ["HS256"] });
+    return await User.findOne({ where: { id, reset_password_token: hashResetToken(token), active: true } });
+  } catch (e) {
+    if (e instanceof jwt.JsonWebTokenError) return null;
+    throw e;
+  }
+}
 
 route.post("/set_new_password", async (req, res) => {
   try {
-    const { newPassword, resetToken } = req.body;
-    const user = await User.findOne({
-      where: { reset_password_token: resetToken },
-    });
-    if (user) {
-      const { status, decoded } = verifyResetToken(resetToken);
-      if (!newPassword) {
-        if (status == true) {
-          return res.json({ error: false, message: "Valid Token" });
-        } else {
-          return res.json({ error: true, message: "Token Expired" });
-        }
-      } else {
-        if (status == true && newPassword) {
-          const password = bcrypt.hashSync(newPassword ?? "", 10);
-          user.password = password;
-          user.reset_password_token = "";
-          user.password_change_required = false;
-          user.confirmed = 1;
-          await user.save();
-          if (decoded?.device) {
-            await user.createDevice({
-              device: decoded?.device,
-            });
-          }
-          return res.json({ message: "Successfully Updated" });
-        } else {
-          return res.json({ error: true, message: "Token Expired" });
-        }
-      }
-    } else {
-      return res.json({ error: true, message: "Invalid Token" });
+    const { newPassword, resetToken } = req.body ?? {};
+    const user = await findUserByResetToken(resetToken);
+    if (!user) {
+      return res.json({ error: true, message: "This reset link is wrong, already used or expired. Ask for a new one." });
     }
-  } catch (e) {}
+    if (!newPassword) return res.json({ error: false, message: "Valid Token" });
+    if (typeof newPassword !== "string" || newPassword.length < 6) {
+      return res.json({ error: true, message: "Password must be at least 6 characters." });
+    }
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    user.reset_password_token = "";
+    // Whoever was logged in with the old password has to log in again.
+    user.refresh_token = "";
+    user.confirmed = true;
+    await user.save();
+    return res.json({ message: "Successfully Updated" });
+  } catch (e) {
+    console.error("Password reset failed:", e.message);
+    return res.status(500).json({ error: true, message: "Something went wrong. Please try again." });
+  }
 });
 
 const checkUsernameOrPasswordExist = async (req, res, next) => {
