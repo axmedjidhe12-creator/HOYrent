@@ -115,6 +115,17 @@ Use `text-h1`, `text-h2`, `text-h3`, `text-stat` and `text-price`. Each sets siz
 
 One `:focus-visible` rule in `index.css` draws the outline for the whole app. Do not remove it with `outline-none` unless another element shows the focus.
 
+### Motion
+
+Motion is short and plays once. These classes live in `index.css` and do nothing when the user asks for reduced motion:
+
+| Class | Use for |
+|---|---|
+| `enter-fade` | A page opening (already in `PageContainer`) |
+| `enter-rise` | One panel |
+| `enter-stagger` | A grid whose items appear one after another |
+| `reveal-on-scroll` | A landing page section below the fold |
+
 ## Accessibility and layout
 
 The target is WCAG 2.2 AA:

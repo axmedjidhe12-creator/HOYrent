@@ -27,7 +27,7 @@ export function PropertyCard({ property }) {
   const location = [property.address, property.city, property.country].filter(Boolean).join(", ");
 
   return (
-    <Card className="overflow-hidden pt-0 transition duration-150 ease-out hover:-translate-y-px hover:shadow-md dark:hover:border-border-strong dark:hover:shadow-none">
+    <Card className="overflow-hidden pt-0 transition duration-200 ease-out hover:-translate-y-1 hover:shadow-md [&_img]:transition-transform [&_img]:duration-300 hover:[&_img]:scale-105 dark:hover:border-border-strong dark:hover:shadow-none">
       <Link to={`/listings/${property.id}`} className="block">
         <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
           <ListingImage src={cover} title={property.title} loading="lazy" />

@@ -17,7 +17,7 @@ export function PageContainer({
   };
 
   return (
-    <div className={cn("flex flex-col gap-6", variants[variant], className)}>
+    <div className={cn("flex enter-fade flex-col gap-6", variants[variant], className)}>
       {children}
     </div>
   );
