@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { EyeIcon, MoreVerticalIcon } from "lucide-react";
+import { EyeIcon } from "lucide-react";
 
 import { useGetVerifiedPropertiesQuery } from "@/features/properties/api/propertiesApiSlice";
 import { useGetMyQueuesQuery } from "@/features/queue/api/queueApiSlice";
@@ -13,12 +13,12 @@ import { PropertyThumbnail } from "@/features/properties/components/PropertyImag
 import { setEditId } from "@/app/slices/commonSlice";
 import { DataTable } from "@/components/common/DataTable";
 import { ErrorAlert } from "@/components/error-alert";
+import { RowMenuTrigger } from "@/components/common/RowMenuTrigger";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PageContainer } from "@/components/common/PageContainer";
 
@@ -117,14 +117,7 @@ export default function BrowsePropertiesPage() {
           return (
             <div className="flex justify-end">
               <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button variant="ghost" size="icon-sm">
-                      <MoreVerticalIcon />
-                      <span className="sr-only">Open menu</span>
-                    </Button>
-                  }
-                />
+                <RowMenuTrigger />
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem
                     onClick={() => {

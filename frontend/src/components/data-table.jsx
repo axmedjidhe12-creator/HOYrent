@@ -1,6 +1,7 @@
 import * as React from "react"
 import { plural } from "@/lib/plural";
 import { StatusBadge } from "@/components/common/StatusBadge";
+import { RowMenuTrigger } from "@/components/common/RowMenuTrigger";
 import {
   closestCenter,
   DndContext,
@@ -77,7 +78,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs"
-import { GripVerticalIcon, EllipsisVerticalIcon, Columns3Icon, ChevronDownIcon, PlusIcon, ChevronsLeftIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsRightIcon } from "lucide-react"
+import { GripVerticalIcon, Columns3Icon, ChevronDownIcon, PlusIcon, ChevronsLeftIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsRightIcon } from "lucide-react"
 
 export const schema = z.object({
   id: z.number(),
@@ -211,16 +212,7 @@ function createColumns({ onReview }) {
       id: "actions",
       cell: ({ row }) => (
         <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                className="flex size-8 text-muted-foreground data-open:bg-muted"
-                size="icon" />
-            }>
-            <EllipsisVerticalIcon />
-            <span className="sr-only">Open menu</span>
-          </DropdownMenuTrigger>
+          <RowMenuTrigger />
           <DropdownMenuContent align="end" className="w-32">
             <DropdownMenuItem
               onClick={() => onReview?.(row.original)}>

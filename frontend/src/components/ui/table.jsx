@@ -78,7 +78,7 @@ function TableRow({
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        "border-b transition-colors hover:bg-muted has-aria-expanded:bg-muted data-[state=selected]:bg-muted",
         className
       )}
       {...props} />
@@ -93,7 +93,7 @@ function TableHead({
     <th
       data-slot="table-head"
       className={cn(
-        "h-11 px-3 text-left align-middle text-[13px] font-semibold whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-11 px-3 text-left align-middle text-[13px] font-semibold whitespace-nowrap text-foreground-secondary [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props} />

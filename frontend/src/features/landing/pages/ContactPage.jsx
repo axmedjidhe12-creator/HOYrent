@@ -6,8 +6,8 @@ const CONTACTS = [
   {
     icon: MailIcon,
     label: "Email",
-    value: "support@hoyrent.com",
-    href: "mailto:support@hoyrent.com",
+    value: "support@hooyrent.com",
+    href: "mailto:support@hooyrent.com",
   },
   {
     icon: PhoneIcon,

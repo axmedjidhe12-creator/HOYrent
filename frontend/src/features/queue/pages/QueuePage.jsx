@@ -5,11 +5,11 @@ import { confirmAction } from "@/lib/confirm";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { RowMenuTrigger } from "@/components/common/RowMenuTrigger";
 import {
   ArrowLeftIcon,
   EyeIcon,
   ListOrderedIcon,
-  MoreVerticalIcon,
 } from "lucide-react";
 
 import {
@@ -42,7 +42,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
   MAX_TENANT_QUEUE_ENTRIES,
@@ -133,14 +132,7 @@ function buildTenantColumns({ dispatch, navigate, isLeaving, onLeave }) {
         return (
           <div className="flex justify-end">
             <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button variant="ghost" size="icon-sm">
-                    <MoreVerticalIcon />
-                    <span className="sr-only">Open menu</span>
-                  </Button>
-                }
-              />
+              <RowMenuTrigger />
               <DropdownMenuContent align="end">
                 {request.RequestProperty?.id ? (
                   <DropdownMenuItem
@@ -537,7 +529,8 @@ export default function QueuePage() {
                       disabled={isLeaving}
                       onClick={() => handleLeave(selectedQueueEntry)}
                     >
-                      {isLeaving ? <Spinner /> : "Leave queue"}
+                      {isLeaving ? <Spinner /> : null}
+                      Leave queue
                     </Button>
                   </div>
                   </div>
@@ -693,7 +686,8 @@ export default function QueuePage() {
                     disabled={isExpiring}
                     onClick={handleExpire}
                   >
-                    {isExpiring ? <Spinner /> : "Process expirations"}
+                    {isExpiring ? <Spinner /> : null}
+                    Process expirations
                   </Button>
                 ) : null
               }
@@ -822,7 +816,8 @@ export default function QueuePage() {
         toolbar={
           canManage ? (
             <Button variant="outline" disabled={isExpiring} onClick={handleExpire}>
-              {isExpiring ? <Spinner /> : "Process expirations"}
+              {isExpiring ? <Spinner /> : null}
+              Process expirations
             </Button>
           ) : null
         }

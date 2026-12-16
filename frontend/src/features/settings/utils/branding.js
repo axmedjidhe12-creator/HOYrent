@@ -12,6 +12,8 @@ const derivedTokens = (colors) => ({
   "--popover-foreground": colors.cardForeground ?? colors.foreground,
   "--primary-hover": colors.primary && `color-mix(in oklab, ${colors.primary} 88%, black)`,
   "--primary-active": colors.primary && `color-mix(in oklab, ${colors.primary} 80%, black)`,
+  "--secondary-hover": colors.secondary && `color-mix(in oklab, ${colors.secondary} 88%, ${colors.secondaryForeground ?? "white"})`,
+  "--secondary-active": colors.secondary && `color-mix(in oklab, ${colors.secondary} 88%, black)`,
   "--accent-text": colors.primary,
   "--accent-text-large": colors.primary,
   "--accent-subtle": colors.primary && `color-mix(in oklab, ${colors.primary} 12%, transparent)`,
@@ -20,6 +22,9 @@ const derivedTokens = (colors) => ({
   "--border-input": colors.input,
   "--danger": colors.destructive,
   "--danger-solid": colors.destructive,
+  "--danger-solid-hover": colors.destructive && `color-mix(in oklab, ${colors.destructive} 88%, black)`,
+  "--danger-solid-active": colors.destructive && `color-mix(in oklab, ${colors.destructive} 76%, black)`,
+  "--sidebar": colors.background,
   "--sidebar-accent": colors.muted,
   "--sidebar-accent-foreground": colors.foreground,
 });

@@ -172,7 +172,8 @@ export default function DetailLandlord({ landlordId }) {
                 disabled={isVerifying}
                 onClick={() => handleVerify("verified")}
               >
-                {isVerifying ? <Spinner /> : <CheckCircleIcon />}
+                {isVerifying ? <Spinner /> : null}
+                <CheckCircleIcon />
                 {landlord.verification_status === "rejected"
                   ? "Re-approve"
                   : "Approve"}

@@ -131,7 +131,8 @@ export default function GeneralSettingsPage() {
             Reset
           </Button>
           <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving ? <Spinner /> : <SaveIcon />}
+            {isSaving ? <Spinner /> : null}
+            <SaveIcon />
             Save
           </Button>
         </div>

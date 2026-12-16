@@ -337,7 +337,7 @@ export default function MyHrPage() {
   return (
     <HrPage title="My HR" description="Your own employee record, attendance, leave and payslips.">
       <Tabs value={tab} onValueChange={(next) => setParams({ tab: next }, { replace: true })}>
-        <TabsList className="max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto">
+        <TabsList className="flex-wrap">
           {TABS.map(([key, title]) => (
             <TabsTrigger key={key} value={key}>
               {title}

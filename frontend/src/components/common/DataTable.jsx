@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useBranding } from "@/hooks/useBranding";
+import { DOOR_PATH, MARK_PATH, splitBrandName } from "@/lib/logoMark";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -111,7 +113,17 @@ function escapeHtml(value) {
     .replace(/"/g, "&quot;");
 }
 
-function printDataTable({ title, columns, rows }) {
+/** The logo at the top of a printed page: always the version for white paper. */
+function printLogo({ appName, logoUrl }) {
+  const name = splitBrandName(appName);
+  const mark = logoUrl
+    ? `<img src="${escapeHtml(logoUrl)}" alt="">`
+    : `<svg viewBox="0 0 103 166" aria-hidden="true"><path fill="${LIGHT_TOKENS["--brand-navy"]}" d="${MARK_PATH}"/><path fill="${LIGHT_TOKENS["--brand-orange"]}" d="${DOOR_PATH}"/></svg>`;
+  const label = name ? `${name[0]}<span>${name[1]}</span>` : escapeHtml(appName);
+  return `<div class="logo">${mark}<strong>${label}</strong></div>`;
+}
+
+function printDataTable({ title, columns, rows, branding }) {
   const headerCells = columns
     .map((column) => `<th>${escapeHtml(getColumnHeaderLabel(column))}</th>`)
     .join("");
@@ -131,17 +143,21 @@ function printDataTable({ title, columns, rows }) {
     <style>
       body { font-family: Arial, sans-serif; margin: 24px; color: ${LIGHT_TOKENS["--foreground"]}; }
       h1 { font-size: 20px; margin: 0 0 8px; }
+      .logo { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 20px; color: ${LIGHT_TOKENS["--brand-navy"]}; }
+      .logo svg, .logo img { height: 36px; width: auto; }
+      .logo span { color: ${LIGHT_TOKENS["--brand-orange"]}; }
       p { margin: 0 0 16px; color: ${LIGHT_TOKENS["--foreground-secondary"]}; font-size: 12px; }
       table { width: 100%; border-collapse: collapse; font-size: 12px; }
       th, td { border: 1px solid ${LIGHT_TOKENS["--border"]}; padding: 8px 10px; text-align: left; vertical-align: top; }
       th { background: ${LIGHT_TOKENS["--muted-surface"]}; }
       tr:nth-child(even) td { background: ${LIGHT_TOKENS["--background-subtle"]}; }
       @media print {
-        body { margin: 0; }
+        body { margin: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       }
     </style>
   </head>
   <body>
+    ${printLogo(branding)}
     <h1>${escapeHtml(title)}</h1>
     <p>Printed on ${escapeHtml(new Date().toLocaleString())}</p>
     <table>
@@ -321,6 +337,7 @@ export function DataTable({
   density = "default",
   collapseOnMobile = false,
 }) {
+  const branding = useBranding();
   const rowsPerPageId = React.useId();
   const [sorting, setSorting] = React.useState([]);
   const [globalFilter, setGlobalFilter] = React.useState("");
@@ -358,6 +375,7 @@ export function DataTable({
       title: printTitle,
       columns: printableColumns,
       rows,
+      branding,
     });
   };
 

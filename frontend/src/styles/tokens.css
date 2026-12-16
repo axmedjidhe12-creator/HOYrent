@@ -43,6 +43,12 @@
   --primary-active: #E1590D;
   --secondary: #161C2E;
   --secondary-foreground: #FFFFFF;
+  --secondary-hover: #232C47;
+  --secondary-active: #0C1020;
+  /* Pressed state of outline and ghost buttons */
+  --muted-surface-active: #E4E8F1;
+  --disabled: #E4E7EC;
+  --disabled-foreground: #98A2B3;
 
   /* Filled checkboxes, radios and switches: navy in light, orange in dark */
   --control: var(--secondary);
@@ -63,12 +69,20 @@
   /* Fill of destructive buttons, the same in both modes */
   --danger-solid: #B42318;
   --danger-solid-foreground: #FFFFFF;
+  --danger-solid-hover: #912018;
+  --danger-solid-active: #7A271A;
   --info: #4A5A85;
   --info-subtle: #EEF1F8;
 
-  /* Dark layer behind dialogs and on photographs, with its label colour */
+  /* Dark layer on photographs, with its label colour */
   --scrim: #000000;
   --scrim-foreground: #FFFFFF;
+  /* Behind dialogs and sheets, used at 60% */
+  --overlay: #0C1020;
+
+  --elevation-sm: 0 1px 2px rgba(22, 28, 46, 0.06);
+  --elevation-md: 0 4px 12px rgba(22, 28, 46, 0.08);
+  --elevation-lg: 0 12px 32px rgba(22, 28, 46, 0.14);
 
   /* Chart series, in fixed order: neighbours stay apart for colour-blind readers.
      The oranges are pale on white, so a chart also needs a legend or a table. */
@@ -107,6 +121,11 @@
   --primary-active: #FDBA74;
   --secondary: #232C47;
   --secondary-foreground: #F4F6FA;
+  --secondary-hover: #2E3A5E;
+  --secondary-active: #1B2440;
+  --muted-surface-active: #232C47;
+  --disabled: #1E2748;
+  --disabled-foreground: #5F6A88;
 
   --control: var(--primary);
   --control-foreground: var(--primary-foreground);
@@ -123,6 +142,11 @@
   --danger-subtle: #3B1411;
   --info: #9DB0E0;
   --info-subtle: #1B2750;
+
+  /* Lighter surfaces and borders show height here; only dialogs and toasts cast a shadow. */
+  --elevation-sm: 0 0 transparent;
+  --elevation-md: 0 0 transparent;
+  --elevation-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
 
   --chart-1: #9DB0E0;
   --chart-2: #F97316;
@@ -144,7 +168,7 @@
   --accent-foreground: var(--foreground);
   --destructive: var(--danger);
   --input: var(--border-input);
-  --sidebar: var(--background);
+  --sidebar: var(--background-subtle);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
