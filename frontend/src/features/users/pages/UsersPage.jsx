@@ -84,6 +84,9 @@ export default function UsersPage() {
       accessorKey: "full_name",
       header: "Name",
       enableHiding: true,
+      meta: {
+        printValue: (user) => user.full_name || `${user.first_name} ${user.last_name}`,
+      },
       cell: ({ row }) => {
         const user = row.original;
         return (
@@ -113,6 +116,7 @@ export default function UsersPage() {
       accessorKey: "confirmed",
       header: "Confirmed",
       enableHiding: true,
+      meta: { printValue: (user) => (user.confirmed ? "Yes" : "No") },
       cell: ({ row }) =>
         row.original.confirmed ? (
           <Badge variant="outline">Yes</Badge>
@@ -124,6 +128,7 @@ export default function UsersPage() {
       accessorKey: "active",
       header: "Status",
       enableHiding: true,
+      meta: { printValue: (user) => (user.active ? "Active" : "Inactive") },
       cell: ({ row }) => (
         <StatusBadge status={row.original.active ? "active" : "inactive"} />
       ),
@@ -208,6 +213,7 @@ export default function UsersPage() {
         loading={isLoading}
         searchPlaceholder="Search users..."
         emptyMessage="No users found."
+        printTitle="Users"
         toolbar={
           access.add ? (
             <Button onClick={() => navigate("/users/add")}>
