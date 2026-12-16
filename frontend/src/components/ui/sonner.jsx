@@ -23,14 +23,19 @@ function Toaster({ ...props }) {
         loading: <Loader2Icon className="size-4 animate-spin" />,
       }}
       style={{
-        "--normal-bg": "var(--popover)",
-        "--normal-text": "var(--popover-foreground)",
+        "--normal-bg": "var(--card)",
+        "--normal-text": "var(--card-foreground)",
         "--normal-border": "var(--border)",
         "--border-radius": "var(--radius)",
       }}
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          toast: "cn-toast border-l-4! shadow-lg!",
+          description: "text-foreground-secondary!",
+          success: "border-l-success! [&_[data-icon]]:text-success",
+          warning: "border-l-warning! [&_[data-icon]]:text-warning",
+          error: "border-l-danger! [&_[data-icon]]:text-danger",
+          info: "border-l-info! [&_[data-icon]]:text-info",
         },
       }}
       {...props}

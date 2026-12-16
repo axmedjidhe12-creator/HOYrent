@@ -191,7 +191,8 @@ export default function DetailProperty({ propertyId }) {
                   disabled={isVerifying}
                   onClick={() => handleVerify("verified")}
                 >
-                  {isVerifying ? <Spinner /> : <CheckCircleIcon />}
+                  {isVerifying ? <Spinner /> : null}
+                <CheckCircleIcon />
                   {property.status === "pending_verification" ||
                   !property.rejection_reason
                     ? "Approve"

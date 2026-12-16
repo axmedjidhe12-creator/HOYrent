@@ -1,7 +1,16 @@
+const path = require("path");
 const nodemailer = require("nodemailer");
 require("dotenv").config();
 
 const APP_NAME = "HooyRent";
+
+// Sent inside the email, because mail programs often block pictures from the internet.
+const LOGO = {
+  filename: "hooyrent.png",
+  path: path.join(__dirname, "../assets/logo-lockup.png"),
+  cid: "hooyrent-logo",
+  contentDisposition: "inline",
+};
 
 const isEmailConfigured = () => Boolean(process.env.SMTP_HOST);
 
@@ -50,11 +59,17 @@ function renderHtml({ greeting, intro, action, link, outro }) {
   const url = escapeHtml(link);
   return `<!DOCTYPE html>
 <html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="color-scheme" content="light only">
+  <title>${APP_NAME}</title>
+</head>
 <body style="margin:0;padding:24px;background:#F4F6FA;font-family:Arial,Helvetica,sans-serif;color:#161C2E;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FFFFFF;border:1px solid #E3E7EF;border-radius:12px;">
       <tr><td style="padding:32px;font-size:16px;line-height:24px;">
-        <p style="margin:0 0 24px;font-size:22px;font-weight:bold;">Hooy<span style="color:#F97316;">Rent</span></p>
+        <p style="margin:0 0 24px;"><img src="cid:${LOGO.cid}" width="150" height="44" alt="${APP_NAME}" style="display:block;border:0;font-size:22px;font-weight:bold;color:#161C2E;"></p>
         <p style="margin:0 0 16px;">${escapeHtml(greeting)}</p>
         <p style="margin:0 0 24px;">${escapeHtml(intro)}</p>
         <p style="margin:0 0 24px;"><a href="${url}" style="display:inline-block;padding:12px 20px;background:#F97316;color:#161C2E;font-weight:bold;text-decoration:none;border-radius:8px;">${escapeHtml(action)}</a></p>
@@ -82,6 +97,7 @@ const sendEmailLink = async ({ send_to, token, type, username, minutes }) => {
       subject: content.subject,
       text: [greeting, content.intro, `${content.action}: ${content.link}`, content.outro].join("\n\n"),
       html: renderHtml({ greeting, ...content }),
+      attachments: [LOGO],
     });
     return true;
   } catch (error) {

@@ -2,12 +2,12 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { toast } from "sonner";
+import { RowMenuTrigger } from "@/components/common/RowMenuTrigger";
 import {
   Building2Icon,
   EyeIcon,
   GlobeIcon,
   MailIcon,
-  MoreVerticalIcon,
   PencilIcon,
   PlusIcon,
   Trash2Icon,
@@ -38,7 +38,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { PageContainer } from "@/components/common/PageContainer";
@@ -169,14 +168,7 @@ export default function CompaniesPage() {
           return (
             <div className="flex justify-end">
               <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button variant="ghost" size="icon-sm">
-                      <MoreVerticalIcon />
-                      <span className="sr-only">Open menu</span>
-                    </Button>
-                  }
-                />
+                <RowMenuTrigger />
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem
                     onClick={() => {
@@ -239,6 +231,7 @@ export default function CompaniesPage() {
       </div>
 
       <DataTable
+        density="compact"
         columns={columns}
         data={companies}
         loading={isLoading}
@@ -274,7 +267,8 @@ export default function CompaniesPage() {
               onClick={handleDelete}
               disabled={isDeleting}
             >
-              {isDeleting ? <Spinner /> : "Delete"}
+              {isDeleting ? <Spinner /> : null}
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -3,9 +3,9 @@ import { StatusBadge } from "@/components/common/StatusBadge";
 import { confirmAction } from "@/lib/confirm";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { RowMenuTrigger } from "@/components/common/RowMenuTrigger";
 import {
   CheckCircle2Icon,
-  MoreVerticalIcon,
   PencilIcon,
   PlusIcon,
 } from "lucide-react";
@@ -28,7 +28,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Spinner } from "@/components/ui/spinner";
@@ -153,17 +152,7 @@ export default function AdminSubscriptionsPage() {
           const sub = row.original;
           return (
             <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8 text-muted-foreground"
-                  />
-                }
-              >
-                <MoreVerticalIcon />
-              </DropdownMenuTrigger>
+              <RowMenuTrigger />
               <DropdownMenuContent align="end" className="w-40">
                 <DropdownMenuItem onClick={() => navigate(`/subscriptions/${sub.id}/manage`)}>
                   <PencilIcon />
@@ -251,17 +240,7 @@ export default function AdminSubscriptionsPage() {
           const plan = row.original;
           return (
             <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8 text-muted-foreground"
-                  />
-                }
-              >
-                <MoreVerticalIcon />
-              </DropdownMenuTrigger>
+              <RowMenuTrigger />
               <DropdownMenuContent align="end" className="w-40">
                 <DropdownMenuItem
                   onClick={() => navigate(`/subscriptions/plans/${plan.id}/edit`)}
@@ -356,17 +335,7 @@ export default function AdminSubscriptionsPage() {
           ].includes(invoice.status);
           return (
             <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8 text-muted-foreground"
-                  />
-                }
-              >
-                <MoreVerticalIcon />
-              </DropdownMenuTrigger>
+              <RowMenuTrigger />
               <DropdownMenuContent align="end" className="w-48">
                 {canConfirm ? (
                   <DropdownMenuItem onClick={() => handleConfirmPaid(invoice)}>
@@ -449,6 +418,7 @@ export default function AdminSubscriptionsPage() {
 
           <TabsContent value="subscriptions" className="mt-4">
             <DataTable
+              density="compact"
               data={Array.isArray(subscriptions) ? subscriptions : []}
               columns={subscriptionColumns}
               searchPlaceholder="Search subscriptions..."
@@ -458,6 +428,7 @@ export default function AdminSubscriptionsPage() {
 
           <TabsContent value="plans" className="mt-4">
             <DataTable
+              density="compact"
               data={Array.isArray(plans) ? plans : []}
               columns={planColumns}
               searchPlaceholder="Search plans..."
@@ -467,6 +438,7 @@ export default function AdminSubscriptionsPage() {
 
           <TabsContent value="billing" className="mt-4">
             <DataTable
+              density="compact"
               data={Array.isArray(invoices) ? invoices : []}
               columns={billingColumns}
               searchPlaceholder="Search invoices..."

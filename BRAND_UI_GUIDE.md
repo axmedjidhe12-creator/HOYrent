@@ -29,7 +29,7 @@ Colours pass through three layers:
 | Token | Class | Light | Dark | Use for |
 |---|---|---|---|---|
 | `--background` | `bg-background` | `#FFFFFF` | `#0C1020` | Page |
-| `--background-subtle` | `bg-background-subtle` | `#F4F6FA` | `#11172B` | Card headers, caption bands |
+| `--background-subtle` | `bg-background-subtle` | `#F4F6FA` | `#11172B` | Card headers, caption bands, sidebar |
 | `--card` | `bg-card` | `#FFFFFF` | `#141B33` | Cards |
 | `--muted-surface` | `bg-muted` | `#EEF1F8` | `#1B2440` | Hover, selected rows |
 | `--foreground` | `text-foreground` | `#161C2E` | `#F4F6FA` | Main text |
@@ -42,9 +42,13 @@ Colours pass through three layers:
 | `--accent-text-large` | `text-accent-text-large` | `#EA580C` | `#FB923C` | Orange text of 24px, or 19px bold, and up |
 | `--border` | `border` | `#E3E7EF` | `#2A3558` | Dividers and card edges (decorative) |
 | `--border-input` | `border-input` | `#818B9F` | `#616E94` | Edges of form controls |
+| `--disabled` | `bg-disabled` | `#E4E7EC` | `#1E2748` | Filled buttons that are off; label in `text-disabled-foreground` |
+| `--overlay` | `bg-overlay/60` | `#0C1020` | `#0C1020` | Behind dialogs and sheets |
 | `--ring` | automatic | `#EA580C` | `#FB923C` | Focus outline |
 
 Status colours come in pairs, `success`, `warning`, `danger` and `info`, each with a `-subtle` background. Use them through `StatusBadge`. Destructive buttons use `--danger-solid`.
+
+Shadows are tokens too: `shadow-sm` for cards, `shadow-md` for menus, `shadow-lg` for dialogs and toasts. In dark mode only `shadow-lg` is visible; lighter surfaces and borders show the rest.
 
 ### Changing or adding a token
 
@@ -70,6 +74,15 @@ JavaScript that cannot use a CSS variable, such as a colour picker's default, re
 | `destructive` (red) | Delete, Reject, Revoke |
 | `link` | Navigation inside text |
 
+While an action runs, put a `Spinner` before the label and keep the label. The button then hides the label behind the spinner, keeps its width and sets `aria-busy`:
+
+```jsx
+<Button disabled={saving}>
+  {saving ? <Spinner /> : null}
+  Save
+</Button>
+```
+
 A destructive action asks first:
 
 ```jsx
@@ -92,6 +105,10 @@ Import it from `@/lib/confirm`. Do not use `window.confirm`.
 | Page frame and title | `PageContainer` |
 | Titled panel | `ContentPanel`, or the `surface-card` class for a plain box |
 | Table | `DataTable`; add `collapseOnMobile` to show cards on phones |
+| Dense admin table | `DataTable` with `density="compact"` |
+| Three-dot menu of a table row | `RowMenuTrigger` inside `DropdownMenu`; it has the tooltip and the name |
+| Sections of one page | `Tabs`, with an orange line under the open tab |
+| Filter or range switch in a toolbar | `FilterPills` |
 | Form | `SchemaForm` |
 | KPI cards | `SectionCards` |
 | Empty chart, range pills | `ChartEmpty`, `FilterPills` from `ChartParts` |
@@ -99,6 +116,17 @@ Import it from `@/lib/confirm`. Do not use `window.confirm`.
 | Logo | `BrandLogo`, `BrandName`, `BrandLockup` |
 
 A new status value needs an entry in `STATUS_TONE` in `StatusBadge.jsx`. Without one it shows as neutral grey.
+
+### Dialogs, sidebar and toasts
+
+- `Dialog` and `AlertDialog` share their look through `lib/dialogStyles.js`. Below 640px they open as a sheet at the bottom of the screen. Put Cancel first and the main action last in the footer.
+- The sidebar is a sheet below 640px, an icon rail from 640 to 1023px, and full width from 1024px. The user can open the rail.
+- Call `toast.success`, `toast.error`, `toast.warning` or `toast.info`. Each adds its own icon and left edge colour.
+
+### Print and email
+
+- The Print button of `DataTable` puts the logo at the top of the page, or the client's own logo and name when they are set.
+- Emails use `backend/assets/logo-lockup.png`, sent inside the message. If the logo changes, change `frontend/src/lib/logoMark.js` and this picture together.
 
 ### Text
 

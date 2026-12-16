@@ -4,9 +4,9 @@ import { StatusBadge } from "@/components/common/StatusBadge";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { toast } from "sonner";
+import { RowMenuTrigger } from "@/components/common/RowMenuTrigger";
 import {
   EyeIcon,
-  MoreVerticalIcon,
   PencilIcon,
   PlusIcon,
   Trash2Icon,
@@ -38,7 +38,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { PageContainer } from "@/components/common/PageContainer";
@@ -149,14 +148,7 @@ export default function UsersPage() {
           return (
             <div className="flex justify-end">
               <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button variant="ghost" size="icon-sm">
-                      <MoreVerticalIcon />
-                      <span className="sr-only">Open menu</span>
-                    </Button>
-                  }
-                />
+                <RowMenuTrigger />
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onClick={() => {
                     dispatch(setEditId({ feature: "user", id: user.id }));
@@ -217,6 +209,7 @@ export default function UsersPage() {
       </div>
 
       <DataTable
+        density="compact"
         columns={columns}
         data={users}
         loading={isLoading}
@@ -253,7 +246,8 @@ export default function UsersPage() {
               onClick={handleDelete}
               disabled={isDeleting || userToDelete?.active}
             >
-              {isDeleting ? <Spinner /> : "Delete"}
+              {isDeleting ? <Spinner /> : null}
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

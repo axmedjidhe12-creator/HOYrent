@@ -4,10 +4,10 @@ import { confirmAction } from "@/lib/confirm";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
+import { RowMenuTrigger } from "@/components/common/RowMenuTrigger";
 import {
   CheckIcon,
   EyeIcon,
-  MoreVerticalIcon,
   XIcon,
 } from "lucide-react";
 
@@ -25,7 +25,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PageContainer } from "@/components/common/PageContainer";
 import { selectCurrentUser } from "@/features/auth/store/authSlice";
@@ -182,14 +181,7 @@ export default function RentalRequestsPage() {
           return (
             <div className="flex justify-end">
               <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button variant="ghost" size="icon-sm">
-                      <MoreVerticalIcon />
-                      <span className="sr-only">Open menu</span>
-                    </Button>
-                  }
-                />
+                <RowMenuTrigger />
                 <DropdownMenuContent align="end">
                   {request.RequestProperty?.id ? (
                     <DropdownMenuItem

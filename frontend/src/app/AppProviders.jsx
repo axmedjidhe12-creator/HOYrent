@@ -24,7 +24,7 @@ export default function AppProviders() {
                   <AppRouter />
                 </SessionRefresh>
                 <ConfirmDialog />
-                <Toaster richColors closeButton position="top-right" />
+                <Toaster closeButton position="top-right" />
               </TooltipProvider>
             </ErrorBoundary>
           </BrowserRouter>

@@ -127,6 +127,17 @@ html[data-brand-control-size="lg"] {
   --color-danger-subtle: var(--danger-subtle);
   --color-info: var(--info);
   --color-info-subtle: var(--info-subtle);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-active: var(--secondary-active);
+  --color-muted-surface-active: var(--muted-surface-active);
+  --color-disabled: var(--disabled);
+  --color-disabled-foreground: var(--disabled-foreground);
+  --color-danger-solid-hover: var(--danger-solid-hover);
+  --color-danger-solid-active: var(--danger-solid-active);
+  --color-overlay: var(--overlay);
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
   --color-scrim: var(--scrim);
   --color-scrim-foreground: var(--scrim-foreground);
   /* 6 / 8 / 12 / 16px at the default --radius of 12px. */

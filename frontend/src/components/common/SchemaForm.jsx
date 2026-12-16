@@ -316,7 +316,8 @@ export function SchemaForm({
 
       <div className="flex justify-end gap-2">
         <Button type="submit" disabled={loading}>
-          {loading ? <Spinner /> : submitLabel}
+          {loading ? <Spinner /> : null}
+          {submitLabel}
         </Button>
       </div>
     </form>

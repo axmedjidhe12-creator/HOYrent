@@ -1,23 +1,27 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva } from "class-variance-authority";
 
+import { Children } from "react"
+
+import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-colors select-none active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-colors select-none active:not-aria-[haspopup]:translate-y-px data-disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active",
+        default:
+          "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active data-disabled:bg-disabled data-disabled:text-disabled-foreground",
         outline:
-          "border-border-strong bg-transparent text-foreground hover:bg-muted-surface aria-expanded:bg-muted-surface",
+          "border-border-strong bg-transparent text-foreground hover:bg-muted-surface active:bg-muted-surface-active aria-expanded:bg-muted-surface data-disabled:border-border data-disabled:text-disabled-foreground",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/90 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-secondary text-secondary-foreground hover:bg-secondary-hover active:bg-secondary-active aria-expanded:bg-secondary aria-expanded:text-secondary-foreground data-disabled:bg-disabled data-disabled:text-disabled-foreground",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "hover:bg-muted hover:text-foreground active:bg-muted-surface-active aria-expanded:bg-muted aria-expanded:text-foreground data-disabled:text-disabled-foreground",
         destructive:
-          "bg-danger-solid text-danger-solid-foreground hover:bg-danger-solid/90 active:bg-danger-solid/80",
-        link: "text-accent-text underline-offset-4 hover:underline",
+          "bg-danger-solid text-danger-solid-foreground hover:bg-danger-solid-hover active:bg-danger-solid-active data-disabled:bg-disabled data-disabled:text-disabled-foreground",
+        link: "text-accent-text underline-offset-4 hover:underline data-disabled:text-disabled-foreground",
       },
       // Every size that stands on its own grows to a 44px target on touch screens.
       size: {
@@ -41,17 +45,27 @@ const buttonVariants = cva(
   }
 )
 
+/** While loading the spinner lies over the label, so the button keeps its width. */
+const BUSY =
+  "text-transparent! [&>[data-slot=spinner]]:absolute [&>[data-slot=spinner]]:text-foreground-secondary"
+
+/** Put a <Spinner /> next to the label while the action runs; the button marks itself as busy. */
 function Button({
   className,
   variant = "default",
   size = "default",
+  children,
   ...props
 }) {
+  const busy = Children.toArray(children).some((child) => child.type === Spinner)
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props} />
+      aria-busy={busy || undefined}
+      className={cn(buttonVariants({ variant, size, className }), busy && BUSY)}
+      {...props}>
+      {children}
+    </ButtonPrimitive>
   );
 }
 

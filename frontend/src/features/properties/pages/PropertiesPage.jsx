@@ -4,9 +4,9 @@ import { StatusBadge } from "@/components/common/StatusBadge";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { toast } from "sonner";
+import { RowMenuTrigger } from "@/components/common/RowMenuTrigger";
 import {
   EyeIcon,
-  MoreVerticalIcon,
   PencilIcon,
   PlusIcon,
   Trash2Icon,
@@ -37,7 +37,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { PageContainer } from "@/components/common/PageContainer";
@@ -168,14 +167,7 @@ export default function PropertiesPage() {
           return (
             <div className="flex justify-end">
               <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button variant="ghost" size="icon-sm">
-                      <MoreVerticalIcon />
-                      <span className="sr-only">Open menu</span>
-                    </Button>
-                  }
-                />
+                <RowMenuTrigger />
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem
                     onClick={() => {
@@ -283,7 +275,8 @@ export default function PropertiesPage() {
               onClick={handleDelete}
               disabled={isDeleting}
             >
-              {isDeleting ? <Spinner /> : "Delete"}
+              {isDeleting ? <Spinner /> : null}
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

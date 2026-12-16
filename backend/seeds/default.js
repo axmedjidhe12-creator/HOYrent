@@ -11,7 +11,7 @@ async function MigrateDefaults() {
                 first_name: 'Admin',
                 last_name: 'User',
                 username: 'admin',
-                email: 'admin@hoyrent.com',
+                email: 'admin@hooyrent.com',
                 phone: '+251-900000000',
                 gender: 'Male',
                 password: bcrypt.hashSync(process.env.DEFAULT_ADMIN_PASSWORD || 'admin123', 10),

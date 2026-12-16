@@ -41,7 +41,7 @@ export function NavUser({
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <SidebarMenuButton size="lg" className="aria-expanded:bg-muted" />
+              <SidebarMenuButton size="lg" className="group-data-[collapsible=icon]:p-0.5! aria-expanded:bg-muted" />
             }>
             <Avatar className="size-8 rounded-lg grayscale">
               <AvatarImage src={user?.avatar} alt={user?.name} />
@@ -49,11 +49,11 @@ export function NavUser({
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">{user?.name}</span>
-              <span className="truncate text-xs text-foreground/70">
+              <span className="truncate text-xs text-foreground-secondary">
                 {user?.email}
               </span>
             </div>
-            <EllipsisVerticalIcon className="ml-auto size-4" />
+            <EllipsisVerticalIcon className="ml-auto size-4!" />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             className="min-w-56"
