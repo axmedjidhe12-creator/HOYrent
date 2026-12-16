@@ -573,17 +573,21 @@ test('regression: registration, verification, properties, rental requests, queue
     await register('owner', 'landlord', '+251933000002');
 
     // Landlord registration and verification.
-    const profile = await ok('owner', 'POST', '/api/landlords', {
-        _business_name: 'Test Homes', _city: 'Addis Ababa', _ownership_claim: 'owner',
-        _id_document: JSON.stringify(['id.pdf']), _ownership_document: JSON.stringify(['deed.pdf']),
-    });
+    const deed = { _ownership_claim: 'owner', _ownership_document: JSON.stringify(['deed.pdf']) };
+    const identity = { _national_id: 'ID-1', _id_document: JSON.stringify(['id.pdf']) };
+    await denied('owner', 'POST', '/api/landlords', { ...deed, ...identity, _national_id: '  ' }, /ID number is required/);
+    await denied('owner', 'POST', '/api/landlords', { ...deed, _national_id: 'ID-1' }, /ID document is required/);
+    const profile = await ok('owner', 'POST', '/api/landlords', { _business_name: 'Test Homes', _city: 'Addis Ababa', ...deed, ...identity });
+    await denied('owner', 'PUT', '/api/landlords', { id: profile.id, _national_id: '' }, /ID number is required/);
+    await denied('owner', 'PUT', '/api/landlords', { id: profile.id, _id_document: '[]' }, /ID document is required/);
+    await ok('owner', 'PUT', '/api/landlords', { id: profile.id, _city: 'Adama' });
     await denied('owner', 'PUT', '/api/landlords/verify', { id: profile.id, _status: 'verified' });
     await ok('admin', 'PUT', '/api/landlords/verify', { id: profile.id, _status: 'verified' });
 
     // A landlord sees their own profile in the list and nobody else's; a tenant sees no list.
     await register('owner2', 'landlord', '+251933000003');
     const other = await ok('owner2', 'POST', '/api/landlords', {
-        _business_name: 'Other Homes', _ownership_claim: 'owner', _ownership_document: JSON.stringify(['deed2.pdf']),
+        _business_name: 'Other Homes', ...deed, ...identity, _national_id: 'ID-2',
     });
     assert.deepEqual((await ok('owner', 'GET', '/api/landlords')).map((l) => l.id), [profile.id]);
     assert.deepEqual((await ok('owner2', 'GET', '/api/landlords')).map((l) => l.id), [other.id]);

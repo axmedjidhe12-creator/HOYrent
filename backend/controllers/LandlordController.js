@@ -71,6 +71,18 @@ const normalizeOwnershipClaim = (value) => {
     return null;
 };
 
+/** `idDocs` are the stored or submitted ones; `idFile` is a new upload. */
+const validateIdentity = (nationalId, idDocs, idFile) => {
+    if (!String(nationalId ?? '').trim()) {
+        return 'National ID number is required';
+    }
+    const docs = parseImages(idDocs);
+    if (!idFile && !(Array.isArray(docs) && docs.length)) {
+        return 'National ID document is required';
+    }
+    return null;
+};
+
 const validateClaimDocuments = (claim, ownershipDocs, authorizationDocs) => {
     if (!claim) {
         return 'Select whether you own the property or are authorized to manage it';
@@ -201,6 +213,12 @@ route.post('/', verifyRoles(Roles?.landlord_createRoles), async (req, res) => {
         const ownershipFile = getUploadedFile(req, 'ownership_file');
         const authorizationFile = getUploadedFile(req, 'authorization_file');
 
+        // Checked before anything is uploaded
+        const identityError = validateIdentity(_national_id, idDocument, idFile);
+        if (identityError) {
+            return res.json({ error: true, message: identityError });
+        }
+
         if (idFile) {
             idDocument = await appendUploadedDoc(idDocument, idFile);
         }
@@ -229,7 +247,7 @@ route.post('/', verifyRoles(Roles?.landlord_createRoles), async (req, res) => {
 
         const landlord = await LandlordProfile.create({
             user_id: req.user.id,
-            national_id: _national_id || null,
+            national_id: String(_national_id).trim(),
             business_name: _business_name || null,
             address: _address || null,
             city: _city || null,
@@ -298,7 +316,7 @@ route.put('/', verifyRoles(Roles?.landlord_saveRoles), async (req, res) => {
             return res.json({ error: true, message: 'You are not authorized!' });
         }
 
-        if (_national_id != null) landlord.national_id = _national_id;
+        if (_national_id != null) landlord.national_id = String(_national_id).trim();
         if (_business_name != null) landlord.business_name = _business_name;
         if (_address != null) landlord.address = _address;
         if (_city != null) landlord.city = _city;
@@ -312,6 +330,15 @@ route.put('/', verifyRoles(Roles?.landlord_saveRoles), async (req, res) => {
         const ownershipFile = getUploadedFile(req, 'ownership_file');
         const authorizationFile = getUploadedFile(req, 'authorization_file');
         let docsChanged = false;
+
+        const identityError = validateIdentity(
+            landlord.national_id,
+            _id_document ?? landlord.id_document,
+            idFile
+        );
+        if (identityError) {
+            return res.json({ error: true, message: identityError });
+        }
 
         if (idFile) {
             landlord.id_document = stringifyDocs(

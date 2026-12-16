@@ -219,7 +219,8 @@ export function LandlordForm({ mode = "add", initialLandlord = null, submitting,
 
             <DocumentField
               label="National ID document"
-              helperText="Optional scan or photo of your national ID."
+              helperText="Scan or photo of your national ID."
+              required
               file={idFile}
               existing={initialLandlord?.id_document}
               onChange={setIdFile}
@@ -282,6 +283,11 @@ export function LandlordForm({ mode = "add", initialLandlord = null, submitting,
   ];
 
   const handleSubmit = () => {
+    if (!idFile && !normalizeDocs(initialLandlord?.id_document).length) {
+      setDocError("Please upload your national ID document.");
+      return;
+    }
+
     const hasOwnership =
       ownershipFile || normalizeDocs(initialLandlord?.ownership_document).length;
     const hasAuthorization =
