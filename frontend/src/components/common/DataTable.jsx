@@ -223,7 +223,7 @@ function isGridHiddenColumn(column) {
   return column.columnDef.meta?.gridHidden === true;
 }
 
-function DataTableGridView({ table }) {
+function DataTableGridView({ table, renderCard }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
       {table.getRowModel().rows.map((row) => {
@@ -243,6 +243,15 @@ function DataTableGridView({ table }) {
         const detailCells = visibleCells.filter(
           (cell) => cell.id !== primaryCell?.id
         );
+
+        if (renderCard) {
+          const actions = actionCell
+            ? flexRender(actionCell.column.columnDef.cell, actionCell.getContext())
+            : null;
+          return (
+            <React.Fragment key={row.id}>{renderCard(row.original, actions)}</React.Fragment>
+          );
+        }
 
         return (
           <Card
@@ -318,6 +327,7 @@ function DataTableGridView({ table }) {
  * @param {boolean} enableViewToggle Whether to show the table/grid view toggle.
  * @param {boolean} enablePrint Whether to show the print button.
  * @param {"default"|"compact"} density 48px or 40px rows.
+ * @param {(row: object, actions: React.ReactNode) => React.ReactNode} renderCard Own card for the grid view.
  * @param {string} printTitle Title used in the print view.
  */
 export function DataTable({
@@ -336,6 +346,7 @@ export function DataTable({
   defaultView = "table",
   density = "default",
   collapseOnMobile = false,
+  renderCard,
 }) {
   const branding = useBranding();
   const rowsPerPageId = React.useId();
@@ -468,7 +479,7 @@ export function DataTable({
         </div>
       ) : viewMode === "grid" ? (
         table.getRowModel().rows.length ? (
-          <DataTableGridView table={table} />
+          <DataTableGridView table={table} renderCard={renderCard} />
         ) : (
           <div className="flex h-32 items-center justify-center rounded-lg border text-muted-foreground">
             {emptyMessage}

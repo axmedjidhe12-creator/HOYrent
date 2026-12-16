@@ -8,6 +8,7 @@ import { setBranding } from "@/features/settings/store/brandingSlice";
 import { ErrorAlert } from "@/components/error-alert";
 import { AuthField } from "@/features/auth/components/AuthField";
 import { AuthLink } from "@/features/auth/components/AuthLayout";
+import { TestAccounts } from "@/features/auth/components/TestAccounts";
 import { getFieldErrors } from "@/lib/formErrors";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,12 @@ export function LoginForm({ className, ...props }) {
     const { id, value } = event.target;
     setForm((prev) => ({ ...prev, [id]: value }));
     setFieldErrors((prev) => ({ ...prev, [id]: undefined }));
+  };
+
+  const fillIn = (account) => {
+    setForm((prev) => ({ ...prev, ...account }));
+    setFieldErrors({});
+    setError("");
   };
 
   const handleSubmit = async (event) => {
@@ -125,6 +132,7 @@ export function LoginForm({ className, ...props }) {
           Don&apos;t have an account?{" "}
           <AuthLink to="/auth/signup">Sign up</AuthLink>
         </p>
+        <TestAccounts onSelect={fillIn} />
       </FieldGroup>
     </form>
   );

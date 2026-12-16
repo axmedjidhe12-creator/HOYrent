@@ -168,6 +168,20 @@ html[data-brand-control-size="lg"] {
 }
 
 /* A page that has just opened. */
+/* A thin scroll bar that fits in the sidebar's icon rail. */
+@utility slim-scrollbar {
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+  }
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--border-input);
+  }
+}
+
 @utility enter-fade {
   @media (prefers-reduced-motion: no-preference) {
     animation: fade-in 200ms ease-out backwards;

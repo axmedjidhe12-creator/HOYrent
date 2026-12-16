@@ -71,7 +71,6 @@ export function AppSidebar({ ...props }) {
             <SidebarGroupContent>
               <SidebarMenu>
                 {section.items.map((item) => {
-                  const Icon = item.icon;
                   const isActive = location.pathname === item.path;
 
                   return (
@@ -79,9 +78,12 @@ export function AppSidebar({ ...props }) {
                       <SidebarMenuButton
                         isActive={isActive}
                         tooltip={item.title}
+                        className="h-10 p-1"
                         render={<Link to={item.path} />}
                       >
-                        {Icon ? <Icon /> : null}
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted-surface-active">
+                          <img src={item.icon} alt="" className="size-6" />
+                        </span>
                         <span>{item.title}</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
