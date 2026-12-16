@@ -20,7 +20,8 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { setEditId } from "@/app/slices/commonSlice";
 import { DataTable } from "@/components/common/DataTable";
 import { ErrorAlert } from "@/components/error-alert";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/features/users/components/UserAvatar";
+import { UserCard } from "@/features/users/components/UserCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,10 +42,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { PageContainer } from "@/components/common/PageContainer";
-
-function getInitials(first = "", last = "") {
-  return `${first?.[0] ?? ""}${last?.[0] ?? ""}`.toUpperCase() || "U";
-}
 
 export default function UsersPage() {
   const navigate = useNavigate();
@@ -91,12 +88,7 @@ export default function UsersPage() {
         const user = row.original;
         return (
           <div className="flex items-center gap-3">
-            <Avatar className="size-8">
-              <AvatarImage src={user.img_url} alt={user.first_name} />
-              <AvatarFallback className="text-xs">
-                {getInitials(user.first_name, user.last_name)}
-              </AvatarFallback>
-            </Avatar>
+            <UserAvatar user={user} className="size-8" />
             <span className="font-medium">
               {user.full_name || `${user.first_name} ${user.last_name}`}
             </span>
@@ -212,6 +204,7 @@ export default function UsersPage() {
         density="compact"
         columns={columns}
         data={users}
+        renderCard={(user, actions) => <UserCard user={user} actions={actions} />}
         loading={isLoading}
         searchPlaceholder="Search users..."
         emptyMessage="No users found."

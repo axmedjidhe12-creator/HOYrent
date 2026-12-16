@@ -580,6 +580,17 @@ test('regression: registration, verification, properties, rental requests, queue
     await denied('owner', 'PUT', '/api/landlords/verify', { id: profile.id, _status: 'verified' });
     await ok('admin', 'PUT', '/api/landlords/verify', { id: profile.id, _status: 'verified' });
 
+    // A landlord sees their own profile in the list and nobody else's; a tenant sees no list.
+    await register('owner2', 'landlord', '+251933000003');
+    const other = await ok('owner2', 'POST', '/api/landlords', {
+        _business_name: 'Other Homes', _ownership_claim: 'owner', _ownership_document: JSON.stringify(['deed2.pdf']),
+    });
+    assert.deepEqual((await ok('owner', 'GET', '/api/landlords')).map((l) => l.id), [profile.id]);
+    assert.deepEqual((await ok('owner2', 'GET', '/api/landlords')).map((l) => l.id), [other.id]);
+    await denied('renter', 'GET', '/api/landlords');
+    const everyone = (await ok('admin', 'GET', '/api/landlords')).map((l) => l.id);
+    assert.ok(everyone.includes(profile.id) && everyone.includes(other.id), 'an administrator sees every landlord');
+
     // Subscription management, then property management.
     await denied('owner', 'POST', '/api/properties', { _title: 'Flat' }, /subscription/i);
     await ok('admin', 'POST', '/api/subscriptions/plans', { code: 'test_plan', name: 'Test plan', price: 100, price_cents: 10000, currency: 'ETB', min_properties: 0, max_properties: 5 });

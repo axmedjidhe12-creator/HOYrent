@@ -41,7 +41,7 @@ export function NavUser({
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <SidebarMenuButton size="lg" className="group-data-[collapsible=icon]:p-0.5! aria-expanded:bg-muted" />
+              <SidebarMenuButton size="lg" className="group-data-[collapsible=icon]:p-1! aria-expanded:bg-muted" />
             }>
             <Avatar className="size-8 rounded-lg grayscale">
               <AvatarImage src={user?.avatar} alt={user?.name} />

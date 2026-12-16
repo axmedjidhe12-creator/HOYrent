@@ -1,5 +1,5 @@
 module.exports = {
-    landlord_findAllRoles: ["View Landlords", "Verify Landlords", "Manage Verifications"],
+    landlord_findAllRoles: ["View Landlords", "Edit Landlord Profile", "Verify Landlords", "Manage Verifications"],
     landlord_findOneRoles: ["View Landlords", "Edit Landlord Profile", "Verify Landlords", "Public Access"],
     landlord_createRoles: ["Edit Landlord Profile", "Add Landlords"],
     landlord_saveRoles: ["Edit Landlord Profile", "Edit Landlords"],

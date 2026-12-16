@@ -120,7 +120,7 @@ A new status value needs an entry in `STATUS_TONE` in `StatusBadge.jsx`. Without
 ### Dialogs, sidebar and toasts
 
 - `Dialog` and `AlertDialog` share their look through `lib/dialogStyles.js`. Below 640px they open as a sheet at the bottom of the screen. Put Cancel first and the main action last in the footer.
-- The sidebar is a sheet below 640px, an icon rail from 640 to 1023px, and full width from 1024px. The user can open the rail.
+- The sidebar is a sheet below 640px, an icon rail from 640 to 1023px, and full width from 1024px. The user can open the rail. Its menu pictures are the colour images in `src/assets/nav` (Microsoft Fluent Emoji, MIT licence); a new menu item needs one there, 96 x 96px WebP. Everywhere else, icons come from lucide.
 - Call `toast.success`, `toast.error`, `toast.warning` or `toast.info`. Each adds its own icon and left edge colour.
 
 ### Print and email
