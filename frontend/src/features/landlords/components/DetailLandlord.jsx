@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ErrorAlert } from "@/components/error-alert";
+import { DocumentLink } from "./DocumentLink";
 import { usePermissions } from "@/hooks/usePermissions";
 import {
   CheckCircleIcon,
@@ -53,21 +54,11 @@ function DocumentLinks({ label, docs }) {
       </div>
       <div className="flex flex-col items-start gap-1 sm:items-end">
         {items.length ? (
-          items.map((doc, index) => {
-            const href = doc?.filepath || doc?.url;
-            if (!href) return null;
-            return (
-              <a
-                key={`${href}-${index}`}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm text-accent-text underline-offset-4 hover:underline"
-              >
-                {doc.filename || `Document ${index + 1}`}
-              </a>
-            );
-          })
+          items.map((doc, index) => (
+            <DocumentLink key={index} doc={doc}>
+              {doc.filename || `Document ${index + 1}`}
+            </DocumentLink>
+          ))
         ) : (
           <span className="text-sm">—</span>
         )}

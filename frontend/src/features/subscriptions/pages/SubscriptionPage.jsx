@@ -161,6 +161,13 @@ export default function SubscriptionPage() {
         <PlanCards
           plans={plans.filter((p) => p.is_active !== false)}
           currentPlanCode={hasActivePlan ? currentPlan?.code : null}
+          selectedPlanId={
+            pending?.status === "pending"
+              ? pending.SubscriptionPlan?.id ?? pending.plan_id
+              : hasActivePlan
+                ? currentPlan?.id
+                : undefined
+          }
           canManage={canManage}
           onSubscribe={(plan) =>
             navigate(`/subscription/checkout?plan=${plan.id}`)

@@ -6,7 +6,8 @@ const { HrError } = require('./hrAccess');
 /**
  * Private HR file storage. Files live in backend/storage/hr — outside the
  * `files/` folder that Express serves statically — and are only streamed
- * through authorised HR routes.
+ * through authorised routes. Landlord documents use the same storage, in the
+ * `landlords` folder, behind the landlord routes.
  */
 const ROOT = process.env.HR_STORAGE_DIR || path.join(__dirname, '..', '..', 'storage', 'hr');
 

@@ -132,14 +132,17 @@ function PermissionSelector({
   );
 }
 
+// One shared empty list, so the lists below keep their identity while data loads or fails.
+const NO_ITEMS = [];
+
 /**
  * Reusable user form shared by AddUser and EditUser.
  * Role permissions are inherited (locked). Only extras are saved on the user.
  */
 export function UserForm({ mode = "add", initialUser = null, submitting, onSubmit }) {
-  const { data: userRoles = [], isLoading: rolesLoading } =
+  const { data: userRoles = NO_ITEMS, isLoading: rolesLoading } =
     useGetUserRolesQuery();
-  const { data: groupedPermissions = [], isLoading: permsLoading } =
+  const { data: groupedPermissions = NO_ITEMS, isLoading: permsLoading } =
     useGetGroupedPermissionsQuery();
   const { permissions: myPermissions, isSuperAdmin } = usePermissions();
 
@@ -207,7 +210,8 @@ export function UserForm({ mode = "add", initialUser = null, submitting, onSubmi
 
   React.useEffect(() => {
     if (!roleValue || !allowedPermissions.length) {
-      setPermissions({});
+      // Keep the same object when it is already empty, or the form renders again forever.
+      setPermissions((current) => (Object.keys(current).length ? {} : current));
       initializedRoleRef.current = null;
       return;
     }

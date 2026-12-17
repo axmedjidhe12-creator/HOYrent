@@ -29,7 +29,10 @@ export default function LandlordsPage() {
   const { data: landlords = [], isLoading, isError } = useGetLandlordsQuery();
   const { canAccess, isSuperAdmin } = usePermissions();
 
-  const isOwnProfileView = !isSuperAdmin;
+  // Landlords see their own profile; reviewers see every landlord.
+  const isOwnProfileView =
+    !isSuperAdmin &&
+    !canAccess(["View Landlords", "Verify Landlords", "Manage Verifications"]);
 
   const access = {
     add: canAccess(["Edit Landlord Profile", "Add Landlords"]),

@@ -1,7 +1,6 @@
 import { useCallback } from "react";
-import { useSelector } from "react-redux";
 import { toast } from "sonner";
-import { env } from "@/config/env";
+import { useDownload } from "@/hooks/useDownload";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useHrGetQuery, useHrSendMutation } from "../api/hrApiSlice";
 
@@ -42,32 +41,10 @@ export function useHrAction() {
   return [run, isLoading];
 }
 
-/** Download a protected file (PDF, CSV, document) with the access token. */
+/** Download a protected HR file (PDF, CSV, document). */
 export function useHrDownload() {
-  const token = useSelector((state) => state.auth.token);
-  return useCallback(
-    async (url, filename) => {
-      try {
-        const response = await fetch(`${env.apiUrl}/api/hr${url}`, {
-          headers: { authorization: `Bearer ${token}` },
-          credentials: "include",
-        });
-        if (!response.ok || response.headers.get("content-type")?.includes("application/json")) {
-          const body = await response.json().catch(() => ({}));
-          throw new Error(body.message || "Download failed");
-        }
-        const header = response.headers.get("content-disposition") || "";
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(await response.blob());
-        link.download = filename || decodeURIComponent(header.split('filename="')[1]?.split('"')[0] || "download");
-        link.click();
-        URL.revokeObjectURL(link.href);
-      } catch (err) {
-        toast.error(err.message);
-      }
-    },
-    [token]
-  );
+  const download = useDownload();
+  return useCallback((url, filename) => download(`/api/hr${url}`, filename), [download]);
 }
 
 /** `can("Manage Salary", …)` — Super Admin can do everything. */
