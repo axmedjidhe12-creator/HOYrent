@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { CheckIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +12,7 @@ export function PlanCards({
   currentPlanCode,
   canManage = false,
   highlightedPlanId,
+  selectedPlanId, // marked at first: the plan the landlord has or is waiting for
   onSubscribe, // navigate only — must not call billing APIs
 }) {
   const selfServePlans = plans.filter(
@@ -20,6 +22,9 @@ export function PlanCards({
     (plan) => plan.is_active !== false && plan.price_cents == null
   );
   const visible = [...selfServePlans, ...enterprisePlans];
+  // Picking a card only moves the yellow mark; Subscribe still opens checkout.
+  const [pickedId, setPickedId] = useState(null);
+  const markedId = pickedId ?? selectedPlanId;
 
   return (
     <div className="grid gap-4 lg:grid-cols-3">
@@ -27,6 +32,7 @@ export function PlanCards({
         const isCurrent = currentPlanCode === plan.code;
         const isCustom = plan.price_cents == null;
         const featured = !isCustom && index === 1;
+        const marked = markedId === plan.id;
 
         return (
           <div
@@ -35,8 +41,23 @@ export function PlanCards({
               "relative flex flex-col gap-5 surface-card p-6 transition-shadow",
               featured ? "border-primary shadow-md lg:-translate-y-1" : "",
               highlightedPlanId === plan.id ? "ring-2 ring-primary/40" : "",
+              marked ? "border-highlight ring-2 ring-highlight" : "",
             ].join(" ")}
           >
+            {/* The whole card picks the plan; the Subscribe button sits above it. */}
+            <button
+              type="button"
+              aria-pressed={marked}
+              aria-label={`Choose ${plan.name}`}
+              className="absolute inset-0 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => setPickedId(plan.id)}
+            />
+            {marked ? (
+              <span className="absolute -top-3 right-4 inline-flex items-center gap-1 rounded-full bg-highlight px-2.5 py-0.5 text-xs font-semibold text-highlight-foreground shadow-sm">
+                <CheckIcon className="size-3.5" strokeWidth={3} />
+                Selected
+              </span>
+            ) : null}
             {featured ? (
               <Badge className="absolute -top-2.5 left-4 gap-1">
                 <SparklesIcon className="size-3" />
@@ -92,7 +113,7 @@ export function PlanCards({
             </ul>
 
             {canManage ? (
-              <div className="mt-auto pt-2">
+              <div className="relative mt-auto pt-2">
                 {isCustom ? (
                   <Button variant="outline" className="w-full" disabled>
                     Contact admin

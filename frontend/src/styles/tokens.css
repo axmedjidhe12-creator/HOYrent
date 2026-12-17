@@ -74,6 +74,10 @@
   --info: #4A5A85;
   --info-subtle: #EEF1F8;
 
+  /* Yellow mark on the item a person has chosen, with navy on it */
+  --highlight: #FACC15;
+  --highlight-foreground: #161C2E;
+
   /* Dark layer on photographs, with its label colour */
   --scrim: #000000;
   --scrim-foreground: #FFFFFF;
@@ -142,6 +146,9 @@
   --danger-subtle: #3B1411;
   --info: #9DB0E0;
   --info-subtle: #1B2750;
+
+  --highlight: #FACC15;
+  --highlight-foreground: #161C2E;
 
   /* Lighter surfaces and borders show height here; only dialogs and toasts cast a shadow. */
   --elevation-sm: 0 0 transparent;
