@@ -137,6 +137,7 @@ route.get('/pending', verifyRoles(Roles?.admin_verificationRoles), async (req, r
         const [landlords, properties] = await Promise.all([
             LandlordProfile.findAll({
                 where: { ...clientFilter, verification_status: 'pending' },
+                attributes: { exclude: ['id_document', 'ownership_document', 'authorization_document'] },
                 include: [
                     {
                         model: User,

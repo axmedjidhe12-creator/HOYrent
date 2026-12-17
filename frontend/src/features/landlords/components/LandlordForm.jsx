@@ -4,6 +4,7 @@ import { SchemaForm, buildInitialFormData } from "@/components/common/SchemaForm
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { DocumentLink } from "./DocumentLink";
 import { cn } from "@/lib/utils";
 
 function normalizeDocs(value) {
@@ -18,11 +19,6 @@ function normalizeDocs(value) {
     }
   }
   return [];
-}
-
-function getDocUrl(doc) {
-  if (!doc) return null;
-  return doc.filepath || doc.url || null;
 }
 
 function inferOwnershipClaim(landlord) {
@@ -44,8 +40,7 @@ function DocumentField({
   disabled = false,
 }) {
   const inputRef = React.useRef(null);
-  const existingDocs = normalizeDocs(existing);
-  const existingUrl = getDocUrl(existingDocs[0]);
+  const current = normalizeDocs(existing).at(-1);
 
   return (
     <div className="flex flex-col gap-2 sm:col-span-2">
@@ -55,16 +50,11 @@ function DocumentField({
       </Label>
       <p className="text-xs text-muted-foreground">{helperText}</p>
 
-      {existingUrl && !file ? (
-        <a
-          href={existingUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-2 text-sm text-accent-text underline-offset-4 hover:underline"
-        >
+      {current && !file ? (
+        <DocumentLink doc={current} className="inline-flex items-center gap-2 self-start">
           <FileTextIcon className="size-4" />
-          {existingDocs[0]?.filename || "View current document"}
-        </a>
+          {current.filename || "View current document"}
+        </DocumentLink>
       ) : null}
 
       {file ? (
@@ -80,7 +70,7 @@ function DocumentField({
           onClick={() => inputRef.current?.click()}
         >
           <UploadIcon />
-          {existingUrl || file ? "Replace document" : "Upload document"}
+          {current || file ? "Replace document" : "Upload document"}
         </Button>
         {file ? (
           <Button
@@ -98,7 +88,7 @@ function DocumentField({
       <input
         ref={inputRef}
         type="file"
-        accept="image/*,.pdf,.doc,.docx"
+        accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
         className="hidden"
         disabled={disabled}
         onChange={(event) => {
@@ -219,7 +209,7 @@ export function LandlordForm({ mode = "add", initialLandlord = null, submitting,
 
             <DocumentField
               label="National ID document"
-              helperText="Scan or photo of your national ID."
+              helperText="Scan or photo of your national ID. PDF, image or Word file, up to 10 MB."
               required
               file={idFile}
               existing={initialLandlord?.id_document}

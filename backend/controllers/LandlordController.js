@@ -1,68 +1,91 @@
 const express = require('express');
+const fs = require('fs');
 const route = express.Router();
 const LandlordProfile = require('../models/LandlordProfile');
 const User = require('../models/User');
 const VerificationLog = require('../models/VerificationLog');
 const verifyRoles = require('../middlewares/verifyRoles');
 const Roles = require('../roles');
-const { canViewAllLandlords } = require('../utils/rentalScopeHelpers');
-const { FOLDERS, uploadFile, resolveMediaUrl, isR2Enabled } = require('../utils/r2Storage');
+const { canReviewLandlord, landlordListWhere } = require('../utils/rentalScopeHelpers');
+const { resolveMediaUrl } = require('../utils/r2Storage');
+const { getUpload, savePrivateFile, sendPrivateFile, removePrivateFile } = require('../utils/hr/hrFiles');
 const { notifyUser, notifyAdmins } = require('../utils/notificationHelpers');
 
-const parseImages = (value) => {
+const DOCUMENT_FIELDS = ['id_document', 'ownership_document', 'authorization_document'];
+
+const parseDocs = (value) => {
     if (!value) return [];
     try {
-        return typeof value === 'string' ? JSON.parse(value) : value;
+        const docs = typeof value === 'string' ? JSON.parse(value) : value;
+        return Array.isArray(docs) ? docs : [];
     } catch {
         return [];
     }
 };
 
-const withImageUrls = (req, images) =>
-    parseImages(images).map((item) => ({
-        ...item,
-        filepath: resolveMediaUrl(item?.filepath, req),
-    }));
+/**
+ * Document details for the browser. Files in private storage are named by the
+ * route that serves them; their storage key stays on the server. Documents
+ * uploaded to R2 before private storage existed keep their link.
+ */
+const describeDocs = (req, landlord, field) =>
+    parseDocs(landlord[field]).map((doc, index) => {
+        if (doc?.type !== 'private') {
+            return { ...doc, filepath: resolveMediaUrl(doc?.filepath, req) };
+        }
+        return {
+            filename: doc.filename,
+            mimetype: doc.mimetype,
+            size: doc.size,
+            type: doc.type,
+            download_path: `/api/landlords/${landlord.id}/documents/${field}/${index}`,
+        };
+    });
 
 const toDocPayload = (landlord, req) => ({
     ...landlord.toJSON(),
-    id_document: withImageUrls(req, landlord.id_document),
-    ownership_document: withImageUrls(req, landlord.ownership_document),
-    authorization_document: withImageUrls(req, landlord.authorization_document),
+    ...Object.fromEntries(DOCUMENT_FIELDS.map((field) => [field, describeDocs(req, landlord, field)])),
 });
 
-const getUploadedFile = (req, fieldName) => {
-    const entry = req.files?.[fieldName];
-    if (!entry) return null;
-    return Array.isArray(entry) ? entry[0] : entry;
+/** The upload folder is inside the public one: leave nothing there, whatever the outcome. */
+const discardTempFiles = (req, res, next) => {
+    res.on('close', () => {
+        for (const file of Object.values(req.files ?? {}).flat()) {
+            if (file?.tempFilePath) fs.rm(file.tempFilePath, { force: true }, () => {});
+        }
+    });
+    next();
 };
 
-const uploadDocFile = async (file) => {
-    if (!file) return null;
-    if (!isR2Enabled()) {
-        throw new Error(
-            'Cloudflare R2 is not configured. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET_NAME.'
-        );
-    }
-    const uploaded = await uploadFile(file, FOLDERS.LANDLORDS);
-    // Prefer the public R2 CDN URL so documents open from Cloudflare directly
-    const publicUrl = resolveMediaUrl(uploaded.filepath);
-    return {
-        filename: uploaded.filename,
-        filepath: publicUrl || uploaded.filepath,
-        mimetype: uploaded.mimetype,
-        size: uploaded.size,
-        type: 'r2',
-        key: uploaded.key,
-    };
+const getUploads = (req) => ({
+    // Back-compat: a single "file" is the national ID document
+    id_document: getUpload(req, 'id_file') || getUpload(req, 'file'),
+    ownership_document: getUpload(req, 'ownership_file'),
+    authorization_document: getUpload(req, 'authorization_file'),
+});
+
+/** Store the file privately and return the stored list with it added. */
+const appendUploadedDoc = async (existingValue, file, savedKeys) => {
+    const docs = parseDocs(existingValue);
+    if (!file) return docs;
+    const saved = await savePrivateFile(file, 'landlords');
+    savedKeys.push(saved.storage_key);
+    return [
+        ...docs,
+        {
+            filename: saved.original_name,
+            mimetype: saved.mimetype,
+            size: saved.size,
+            type: 'private',
+            key: saved.storage_key,
+        },
+    ];
 };
 
-const appendUploadedDoc = async (existingValue, file) => {
-    const docs = parseImages(existingValue);
-    const uploaded = await uploadDocFile(file);
-    if (uploaded) docs.push(uploaded);
-    return docs;
-};
+const privateKeys = (landlord) =>
+    DOCUMENT_FIELDS.flatMap((field) => parseDocs(landlord[field]))
+        .filter((doc) => doc?.type === 'private')
+        .map((doc) => doc.key);
 
 const stringifyDocs = (docs) => (docs?.length ? JSON.stringify(docs) : null);
 
@@ -71,26 +94,22 @@ const normalizeOwnershipClaim = (value) => {
     return null;
 };
 
-/** `idDocs` are the stored or submitted ones; `idFile` is a new upload. */
-const validateIdentity = (nationalId, idDocs, idFile) => {
+/** `docs` are the stored ones and `uploads` the new files, both by document field. */
+const validateProfile = (nationalId, claim, docs, uploads) => {
+    const missing = (field) => !uploads[field] && !parseDocs(docs[field]).length;
     if (!String(nationalId ?? '').trim()) {
         return 'National ID number is required';
     }
-    const docs = parseImages(idDocs);
-    if (!idFile && !(Array.isArray(docs) && docs.length)) {
+    if (missing('id_document')) {
         return 'National ID document is required';
     }
-    return null;
-};
-
-const validateClaimDocuments = (claim, ownershipDocs, authorizationDocs) => {
     if (!claim) {
         return 'Select whether you own the property or are authorized to manage it';
     }
-    if (claim === 'owner' && !parseImages(ownershipDocs).length) {
+    if (claim === 'owner' && missing('ownership_document')) {
         return 'Property ownership document is required when you own the property';
     }
-    if (claim === 'authorized' && !parseImages(authorizationDocs).length) {
+    if (claim === 'authorized' && missing('authorization_document')) {
         return 'Authorization document is required when you manage the property on behalf of the owner';
     }
     return null;
@@ -99,11 +118,7 @@ const validateClaimDocuments = (claim, ownershipDocs, authorizationDocs) => {
 route.get('/', verifyRoles(Roles?.landlord_findAllRoles), async (req, res) => {
     try {
         let query = LandlordProfile.scope(['nonArchivedActive']);
-        const where = {};
-
-        if (!canViewAllLandlords(req)) {
-            where.user_id = req.user.id;
-        }
+        const where = landlordListWhere(req);
 
         const landlords = await query.findAll({
             where,
@@ -174,7 +189,7 @@ route.get('/:id', verifyRoles(Roles?.landlord_findOneRoles), async (req, res) =>
         }
 
         const isOwner = landlord.user_id === req.user.id;
-        if (!req?.tenant?.isSuperAdmin && !isOwner) {
+        if (!isOwner && !canReviewLandlord(req, landlord)) {
             return res.json({ error: true, message: 'You are not authorized!' });
         }
 
@@ -184,7 +199,26 @@ route.get('/:id', verifyRoles(Roles?.landlord_findOneRoles), async (req, res) =>
     }
 });
 
-route.post('/', verifyRoles(Roles?.landlord_createRoles), async (req, res) => {
+/** Only the landlord and the people who verify landlords may open a document. */
+route.get('/:id/documents/:field/:index', verifyRoles(Roles?.landlord_findOneRoles), async (req, res) => {
+    try {
+        const { id, field, index } = req.params;
+        const landlord = await LandlordProfile.findOne({ where: { id } });
+        if (!landlord || (landlord.user_id !== req.user.id && !canReviewLandlord(req, landlord))) {
+            return res.status(403).json({ error: true, message: 'You are not authorized!' });
+        }
+        const doc = DOCUMENT_FIELDS.includes(field) ? parseDocs(landlord[field])[Number(index)] : null;
+        if (doc?.type !== 'private') {
+            return res.status(404).json({ error: true, message: 'Document not found' });
+        }
+        sendPrivateFile(res, doc.key, doc.filename, doc.mimetype);
+    } catch (e) {
+        res.status(e?.status || 500).json({ error: true, message: e?.message || 'Something went wrong' });
+    }
+});
+
+route.post('/', discardTempFiles, verifyRoles(Roles?.landlord_createRoles), async (req, res) => {
+    const savedKeys = [];
     try {
         const existing = await LandlordProfile.findOne({ where: { user_id: req.user.id } });
         if (existing) {
@@ -197,53 +231,20 @@ route.post('/', verifyRoles(Roles?.landlord_createRoles), async (req, res) => {
             _address,
             _city,
             _bio,
-            _id_document,
-            _ownership_document,
-            _authorization_document,
             _ownership_claim,
         } = req.body;
 
         const ownershipClaim = normalizeOwnershipClaim(_ownership_claim);
-        let idDocument = parseImages(_id_document);
-        let ownershipDocument = parseImages(_ownership_document);
-        let authorizationDocument = parseImages(_authorization_document);
-
-        // Back-compat: single "file" field still maps to national ID document
-        const idFile = getUploadedFile(req, 'id_file') || getUploadedFile(req, 'file');
-        const ownershipFile = getUploadedFile(req, 'ownership_file');
-        const authorizationFile = getUploadedFile(req, 'authorization_file');
-
-        // Checked before anything is uploaded
-        const identityError = validateIdentity(_national_id, idDocument, idFile);
-        if (identityError) {
-            return res.json({ error: true, message: identityError });
-        }
-
-        if (idFile) {
-            idDocument = await appendUploadedDoc(idDocument, idFile);
-        }
-        if (ownershipFile) {
-            ownershipDocument = await appendUploadedDoc(ownershipDocument, ownershipFile);
-        }
-        if (authorizationFile) {
-            authorizationDocument = await appendUploadedDoc(authorizationDocument, authorizationFile);
+        const uploads = getUploads(req);
+        const invalid = validateProfile(_national_id, ownershipClaim, {}, uploads);
+        if (invalid) {
+            return res.json({ error: true, message: invalid });
         }
 
         // Keep only the document that matches the claim
-        if (ownershipClaim === 'owner') {
-            authorizationDocument = [];
-        } else if (ownershipClaim === 'authorized') {
-            ownershipDocument = [];
-        }
-
-        const claimError = validateClaimDocuments(
-            ownershipClaim,
-            ownershipDocument,
-            authorizationDocument
-        );
-        if (claimError) {
-            return res.json({ error: true, message: claimError });
-        }
+        const claimField = ownershipClaim === 'owner' ? 'ownership_document' : 'authorization_document';
+        const idDocument = await appendUploadedDoc(null, uploads.id_document, savedKeys);
+        const claimDocument = await appendUploadedDoc(null, uploads[claimField], savedKeys);
 
         const landlord = await LandlordProfile.create({
             user_id: req.user.id,
@@ -254,14 +255,15 @@ route.post('/', verifyRoles(Roles?.landlord_createRoles), async (req, res) => {
             bio: _bio || null,
             ownership_claim: ownershipClaim,
             id_document: stringifyDocs(idDocument),
-            ownership_document: stringifyDocs(ownershipDocument),
-            authorization_document: stringifyDocs(authorizationDocument),
+            [claimField]: stringifyDocs(claimDocument),
             verification_status: 'pending',
             added_by: req.user.id,
             updated_by: req.user.id,
             record_client_id: req?.user?.client ?? req?.tenant?.clientId ?? 1,
             record_company_id: req?.user?.company ?? req?.tenant?.companyId ?? 1,
         });
+
+        savedKeys.length = 0; // the profile owns the files now
 
         await VerificationLog.create({
             entity_type: 'landlord',
@@ -283,11 +285,13 @@ route.post('/', verifyRoles(Roles?.landlord_createRoles), async (req, res) => {
 
         return res.json({ message: 'Successfully Created', id: landlord.id });
     } catch (e) {
+        savedKeys.forEach(removePrivateFile);
         res.json({ error: true, message: e?.message || 'Something went wrong' });
     }
 });
 
-route.put('/', verifyRoles(Roles?.landlord_saveRoles), async (req, res) => {
+route.put('/', discardTempFiles, verifyRoles(Roles?.landlord_saveRoles), async (req, res) => {
+    const savedKeys = [];
     try {
         const {
             id,
@@ -296,9 +300,6 @@ route.put('/', verifyRoles(Roles?.landlord_saveRoles), async (req, res) => {
             _address,
             _city,
             _bio,
-            _id_document,
-            _ownership_document,
-            _authorization_document,
             _ownership_claim,
         } = req.body;
 
@@ -326,67 +327,22 @@ route.put('/', verifyRoles(Roles?.landlord_saveRoles), async (req, res) => {
             normalizeOwnershipClaim(_ownership_claim) || landlord.ownership_claim;
         if (ownershipClaim) landlord.ownership_claim = ownershipClaim;
 
-        const idFile = getUploadedFile(req, 'id_file') || getUploadedFile(req, 'file');
-        const ownershipFile = getUploadedFile(req, 'ownership_file');
-        const authorizationFile = getUploadedFile(req, 'authorization_file');
-        let docsChanged = false;
-
-        const identityError = validateIdentity(
-            landlord.national_id,
-            _id_document ?? landlord.id_document,
-            idFile
-        );
-        if (identityError) {
-            return res.json({ error: true, message: identityError });
+        const uploads = getUploads(req);
+        const invalid = validateProfile(landlord.national_id, ownershipClaim, landlord, uploads);
+        if (invalid) {
+            return res.json({ error: true, message: invalid });
         }
 
-        if (idFile) {
-            landlord.id_document = stringifyDocs(
-                await appendUploadedDoc(_id_document ?? landlord.id_document, idFile)
+        const previousKeys = privateKeys(landlord);
+        const claimField = ownershipClaim === 'owner' ? 'ownership_document' : 'authorization_document';
+        const otherField = ownershipClaim === 'owner' ? 'authorization_document' : 'ownership_document';
+        for (const field of ['id_document', claimField]) {
+            landlord[field] = stringifyDocs(
+                await appendUploadedDoc(landlord[field], uploads[field], savedKeys)
             );
-            docsChanged = true;
-        } else if (_id_document != null) {
-            landlord.id_document = stringifyDocs(parseImages(_id_document));
         }
-
-        if (ownershipClaim === 'owner') {
-            if (ownershipFile) {
-                landlord.ownership_document = stringifyDocs(
-                    await appendUploadedDoc(
-                        _ownership_document ?? landlord.ownership_document,
-                        ownershipFile
-                    )
-                );
-                docsChanged = true;
-            } else if (_ownership_document != null) {
-                landlord.ownership_document = stringifyDocs(parseImages(_ownership_document));
-            }
-            landlord.authorization_document = null;
-        } else if (ownershipClaim === 'authorized') {
-            if (authorizationFile) {
-                landlord.authorization_document = stringifyDocs(
-                    await appendUploadedDoc(
-                        _authorization_document ?? landlord.authorization_document,
-                        authorizationFile
-                    )
-                );
-                docsChanged = true;
-            } else if (_authorization_document != null) {
-                landlord.authorization_document = stringifyDocs(
-                    parseImages(_authorization_document)
-                );
-            }
-            landlord.ownership_document = null;
-        }
-
-        const claimError = validateClaimDocuments(
-            ownershipClaim,
-            landlord.ownership_document,
-            landlord.authorization_document
-        );
-        if (claimError) {
-            return res.json({ error: true, message: claimError });
-        }
+        landlord[otherField] = null;
+        const docsChanged = savedKeys.length > 0;
 
         let requeued = false;
         if (docsChanged && landlord.verification_status === 'verified') {
@@ -398,6 +354,10 @@ route.put('/', verifyRoles(Roles?.landlord_saveRoles), async (req, res) => {
 
         landlord.updated_by = req.user.id;
         await landlord.save();
+        savedKeys.length = 0; // the profile owns the files now
+
+        const currentKeys = privateKeys(landlord);
+        previousKeys.filter((key) => !currentKeys.includes(key)).forEach(removePrivateFile);
 
         if (requeued) {
             await notifyAdmins({
@@ -422,6 +382,7 @@ route.put('/', verifyRoles(Roles?.landlord_saveRoles), async (req, res) => {
 
         return res.json({ message: 'Successfully Updated' });
     } catch (e) {
+        savedKeys.forEach(removePrivateFile);
         res.json({ error: true, message: e?.message || 'Something went wrong' });
     }
 });

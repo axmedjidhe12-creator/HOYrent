@@ -573,22 +573,61 @@ test('regression: registration, verification, properties, rental requests, queue
     await register('owner', 'landlord', '+251933000002');
 
     // Landlord registration and verification.
-    const deed = { _ownership_claim: 'owner', _ownership_document: JSON.stringify(['deed.pdf']) };
-    const identity = { _national_id: 'ID-1', _id_document: JSON.stringify(['id.pdf']) };
-    await denied('owner', 'POST', '/api/landlords', { ...deed, ...identity, _national_id: '  ' }, /ID number is required/);
-    await denied('owner', 'POST', '/api/landlords', { ...deed, _national_id: 'ID-1' }, /ID document is required/);
-    const profile = await ok('owner', 'POST', '/api/landlords', { _business_name: 'Test Homes', _city: 'Addis Ababa', ...deed, ...identity });
+    const landlordForm = (fields, files = {}) => {
+        const form = new FormData();
+        Object.entries(fields).forEach(([name, value]) => form.append(name, value));
+        Object.entries(files).forEach(([name, content]) => form.append(name, new Blob([content]), `${name}.pdf`));
+        return form;
+    };
+    const identity = { _national_id: 'ID-1', _ownership_claim: 'owner' };
+    const papers = { id_file: '%PDF-1.4 id', ownership_file: '%PDF-1.4 deed' };
+    const landlordFiles = () => (fs.existsSync(path.join(STORAGE, 'landlords')) ? fs.readdirSync(path.join(STORAGE, 'landlords')) : []);
+    await denied('owner', 'POST', '/api/landlords', landlordForm({ ...identity, _national_id: '  ' }, papers), /ID number is required/);
+    await denied('owner', 'POST', '/api/landlords', landlordForm(identity, { ownership_file: papers.ownership_file }), /ID document is required/);
+    await denied('owner', 'POST', '/api/landlords', landlordForm(identity, { id_file: papers.id_file }), /ownership document is required/);
+    // Details typed into the request are not a document, and could name somebody else's file.
+    const forged = JSON.stringify([{ type: 'private', key: 'documents/x.pdf' }]);
+    await denied('owner', 'POST', '/api/landlords', { ...identity, _id_document: forged, _ownership_document: forged }, /ID document is required/);
+    await denied('owner', 'POST', '/api/landlords', landlordForm(identity, { ...papers, ownership_file: 'MZ program' }), /Only PDF/);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    assert.deepEqual(landlordFiles(), [], 'a refused registration leaves no file');
+
+    const profile = await ok('owner', 'POST', '/api/landlords', landlordForm({ ...identity, _business_name: 'Test Homes', _city: 'Addis Ababa' }, papers));
     await denied('owner', 'PUT', '/api/landlords', { id: profile.id, _national_id: '' }, /ID number is required/);
-    await denied('owner', 'PUT', '/api/landlords', { id: profile.id, _id_document: '[]' }, /ID document is required/);
-    await ok('owner', 'PUT', '/api/landlords', { id: profile.id, _city: 'Adama' });
+    await ok('owner', 'PUT', '/api/landlords', { id: profile.id, _city: 'Adama', _id_document: forged });
+
+    // Documents: private, for the landlord and the people who verify them.
+    await createUser('inspector', 'Inspector');
+    await createUser('otherinspector', 'Inspector', 2);
+    const stored = await ok('owner', 'GET', `/api/landlords/${profile.id}`);
+    assert.equal(stored.id_document.length, 1);
+    assert.equal(stored.id_document[0].key, undefined, 'the storage key must not leave the server');
+    const idUrl = stored.id_document[0].download_path;
+    for (const who of ['owner', 'admin', 'inspector']) {
+        const file = await api(who, 'GET', idUrl);
+        assert.equal(file.status, 200, `${who} opens the document`);
+        assert.equal(file.data.toString(), papers.id_file);
+    }
+    await ok('inspector', 'GET', `/api/landlords/${profile.id}`);
+    assert.ok((await ok('inspector', 'GET', '/api/landlords')).some((l) => l.id === profile.id), 'an inspector sees the landlords of their client');
+    assert.ok(!(await ok('otherinspector', 'GET', '/api/landlords')).some((l) => l.id === profile.id), 'but not those of another client');
+    for (const who of [null, 'renter', 'hr', 'otherinspector']) await denied(who, 'GET', idUrl);
+    await denied('otherinspector', 'GET', `/api/landlords/${profile.id}`);
+    for (const bad of ['id_document/9', 'national_id/0']) await denied('owner', 'GET', `/api/landlords/${profile.id}/documents/${bad}`);
+    const pending = await ok('inspector', 'GET', '/api/admin/pending');
+    assert.ok(pending.landlords.some((l) => l.id === profile.id));
+    assert.ok(!JSON.stringify(pending).includes('storage') && pending.landlords.every((l) => !l.id_document));
+    // Changing the claim replaces the document and deletes the old file.
+    await ok('owner', 'PUT', '/api/landlords', landlordForm({ id: profile.id, _ownership_claim: 'authorized' }, { authorization_file: '%PDF-1.4 letter' }));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    assert.equal(landlordFiles().length, 2);
     await denied('owner', 'PUT', '/api/landlords/verify', { id: profile.id, _status: 'verified' });
     await ok('admin', 'PUT', '/api/landlords/verify', { id: profile.id, _status: 'verified' });
 
     // A landlord sees their own profile in the list and nobody else's; a tenant sees no list.
     await register('owner2', 'landlord', '+251933000003');
-    const other = await ok('owner2', 'POST', '/api/landlords', {
-        _business_name: 'Other Homes', ...deed, ...identity, _national_id: 'ID-2',
-    });
+    const other = await ok('owner2', 'POST', '/api/landlords', landlordForm({ ...identity, _national_id: 'ID-2', _business_name: 'Other Homes' }, papers));
+    await denied('owner2', 'GET', idUrl);
     assert.deepEqual((await ok('owner', 'GET', '/api/landlords')).map((l) => l.id), [profile.id]);
     assert.deepEqual((await ok('owner2', 'GET', '/api/landlords')).map((l) => l.id), [other.id]);
     await denied('renter', 'GET', '/api/landlords');
