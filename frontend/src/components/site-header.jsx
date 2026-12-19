@@ -1,3 +1,4 @@
+import { LanguageToggle } from "@/components/language-toggle";
 import { ModeToggle } from "@/components/mode-toggle";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { Separator } from "@/components/ui/separator";
@@ -13,6 +14,7 @@ export function SiteHeader({ title = "Dashboard" }) {
         <h1 className="text-base font-medium">{title}</h1>
         <div className="ml-auto flex items-center gap-2">
           <NotificationBell />
+          <LanguageToggle />
           <ModeToggle />
         </div>
       </div>

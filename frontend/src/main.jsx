@@ -4,6 +4,8 @@ import "./index.css";
 import AppProviders from "./app/AppProviders";
 import { DEFAULT_BRANDING } from "@/features/settings/utils/brandingDefaults";
 import { applyBranding } from "@/features/settings/utils/branding";
+import { initLanguage } from "@/i18n/language";
+import { translateToasts } from "@/i18n/translateToasts";
 
 // The script in index.html has already put the theme class on <html>.
 const initialTheme = document.documentElement.classList.contains("dark")
@@ -21,8 +23,12 @@ applyBranding(
   initialTheme
 );
 
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <AppProviders />
-  </StrictMode>
-);
+translateToasts();
+
+initLanguage().then(() => {
+  createRoot(document.getElementById("root")).render(
+    <StrictMode>
+      <AppProviders />
+    </StrictMode>
+  );
+});

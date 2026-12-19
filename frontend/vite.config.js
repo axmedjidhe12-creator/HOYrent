@@ -42,13 +42,33 @@ function themeBackgrounds() {
   };
 }
 
+/**
+ * The React plugin pre-bundles the JSX runtime it is given. Ours is part of the app:
+ * a pre-bundled copy would not know the chosen language.
+ */
+function keepJsxRuntimeInApp() {
+  return {
+    name: "keep-jsx-runtime-in-app",
+    enforce: "post",
+    configResolved(config) {
+      const all = [config, ...Object.values(config.environments ?? {})];
+      for (const { optimizeDeps } of all) {
+        if (!optimizeDeps?.include) continue;
+        optimizeDeps.include = optimizeDeps.include.filter((id) => !id.startsWith("@/i18n/"));
+      }
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
-    react(),
+    react({ jsxImportSource: "@/i18n" }),
     tailwindcss(),
     themeBackgrounds(),
     siteUrl(),
+    keepJsxRuntimeInApp(),
   ],
+  optimizeDeps: { include: ["react/jsx-runtime", "react/jsx-dev-runtime"] },
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),

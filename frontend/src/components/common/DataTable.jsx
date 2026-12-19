@@ -58,6 +58,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { translate } from "@/i18n/translate";
 import { LIGHT_TOKENS } from "@/styles/tokens";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 30, 40, 50];
@@ -125,12 +126,12 @@ function printLogo({ appName, logoUrl }) {
 
 function printDataTable({ title, columns, rows, branding }) {
   const headerCells = columns
-    .map((column) => `<th>${escapeHtml(getColumnHeaderLabel(column))}</th>`)
+    .map((column) => `<th>${escapeHtml(translate(getColumnHeaderLabel(column)))}</th>`)
     .join("");
   const bodyRows = rows
     .map((row) => {
       const cells = columns
-        .map((column) => `<td>${escapeHtml(getPrintCellValue(column, row))}</td>`)
+        .map((column) => `<td>${escapeHtml(translate(getPrintCellValue(column, row)))}</td>`)
         .join("");
       return `<tr>${cells}</tr>`;
     })
@@ -139,7 +140,7 @@ function printDataTable({ title, columns, rows, branding }) {
   const html = `<!DOCTYPE html>
 <html>
   <head>
-    <title>${escapeHtml(title)}</title>
+    <title>${escapeHtml(translate(title))}</title>
     <style>
       body { font-family: Arial, sans-serif; margin: 24px; color: ${LIGHT_TOKENS["--foreground"]}; }
       h1 { font-size: 20px; margin: 0 0 8px; }
@@ -158,8 +159,8 @@ function printDataTable({ title, columns, rows, branding }) {
   </head>
   <body>
     ${printLogo(branding)}
-    <h1>${escapeHtml(title)}</h1>
-    <p>Printed on ${escapeHtml(new Date().toLocaleString())}</p>
+    <h1>${escapeHtml(translate(title))}</h1>
+    <p>${escapeHtml(translate(`Printed on ${new Date().toLocaleString()}`))}</p>
     <table>
       <thead><tr>${headerCells}</tr></thead>
       <tbody>${bodyRows}</tbody>
@@ -204,6 +205,21 @@ function printDataTable({ title, columns, rows, branding }) {
   } else {
     iframe.onload = triggerPrint;
   }
+}
+
+/** Finds a row by its value, or by the text shown for it in the chosen language. */
+function matchesSearch(row, columnId, search) {
+  const value = String(row.getValue(columnId) ?? "");
+  const wanted = String(search).toLowerCase();
+  return [value, translate(value)].some((text) => text.toLowerCase().includes(wanted));
+}
+
+/** The same column with the text its cells return in the chosen language. */
+function translateColumn(column) {
+  if (column.columns) return { ...column, columns: column.columns.map(translateColumn) };
+  const render = column.cell ?? ((context) => context.renderValue()?.toString() ?? null);
+  if (typeof render !== "function") return column;
+  return { ...column, cell: (context) => translate(render(context)) };
 }
 
 function getColumnHeaderLabel(column) {
@@ -361,12 +377,16 @@ export function DataTable({
     pageSize,
   });
 
+  // A cell that returns plain text does not pass through the JSX runtime.
+  const shownColumns = React.useMemo(() => columns.map(translateColumn), [columns]);
+
   const table = useReactTable({
     data,
-    columns,
+    columns: shownColumns,
     state: { sorting, globalFilter, columnVisibility, pagination },
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
+    globalFilterFn: matchesSearch,
     onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),

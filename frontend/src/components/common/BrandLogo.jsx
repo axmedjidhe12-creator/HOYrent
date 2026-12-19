@@ -43,12 +43,12 @@ export function BrandName({ className }) {
   const { appName } = useBranding();
   const parts = splitBrandName(appName);
 
-  if (!parts) return <span className={className}>{appName}</span>;
+  if (!parts) return <span translate="no" className={className}>{appName}</span>;
 
   return (
     <span className={cn("font-bold tracking-tight", className)}>
-      <span className="text-brand-navy">{parts[0]}</span>
-      <span className="text-brand-orange">{parts[1]}</span>
+      <span translate="no" className="text-brand-navy">{parts[0]}</span>
+      <span translate="no" className="text-brand-orange">{parts[1]}</span>
     </span>
   );
 }
