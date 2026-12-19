@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
 import { BrandLockup } from "@/components/common/BrandLogo";
+import { LanguageToggle } from "@/components/language-toggle";
 import { ModeToggle } from "@/components/mode-toggle";
 import { cn } from "@/lib/utils";
 
@@ -8,7 +9,8 @@ import { cn } from "@/lib/utils";
 export function AuthLayout({ title, description, className, children }) {
   return (
     <div className="relative flex min-h-svh flex-col items-center justify-center bg-background-subtle px-4 py-16">
-      <div className="absolute top-4 right-4">
+      <div className="absolute top-4 right-4 flex gap-2">
+        <LanguageToggle />
         <ModeToggle />
       </div>
       <main

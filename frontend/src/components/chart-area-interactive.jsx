@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { formatDay } from "@/lib/formatDay";
 import { plural } from "@/lib/plural";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 
@@ -151,23 +152,12 @@ export function ChartAreaInteractive({ data = [], isLoading = false }) {
                 axisLine={false}
                 tickMargin={8}
                 minTickGap={32}
-                tickFormatter={(value) => {
-                  const date = new Date(value)
-                  return date.toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                  });
-                }} />
+                tickFormatter={formatDay} />
               <ChartTooltip
                 cursor={false}
                 content={
                   <ChartTooltipContent
-                    labelFormatter={(value) => {
-                      return new Date(value).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                      });
-                    }}
+                    labelFormatter={(value) => formatDay(value)}
                     indicator="dot" />
                 } />
               <ChartLegend itemSorter={null} content={<ChartLegendContent />} />

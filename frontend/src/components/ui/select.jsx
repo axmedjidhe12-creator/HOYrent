@@ -2,10 +2,17 @@
 
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 
+import { translateItems } from "@/i18n/translate"
 import { cn } from "@/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
-const Select = SelectPrimitive.Root
+// Base UI draws the chosen label itself, so the labels are translated before it gets them.
+function Select({
+  items,
+  ...props
+}) {
+  return <SelectPrimitive.Root items={translateItems(items)} {...props} />;
+}
 
 function SelectGroup({
   className,

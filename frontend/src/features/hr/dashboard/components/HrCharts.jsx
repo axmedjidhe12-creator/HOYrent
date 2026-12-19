@@ -1,3 +1,4 @@
+import { translate } from "@/i18n/translate";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
@@ -20,7 +21,9 @@ const seriesConfig = (series) =>
   Object.fromEntries(series.map((s, i) => [s.key, { label: s.label, color: SERIES_COLORS[i % SERIES_COLORS.length] }]));
 
 const monthLabel = (value) =>
-  new Date(`${value}-01T00:00:00`).toLocaleDateString("en-US", { month: "short", year: "2-digit" });
+  translate(
+    new Date(`${value}-01T00:00:00`).toLocaleDateString("en-US", { month: "short", year: "2-digit" })
+  );
 
 const compact = (value) => Number(value).toLocaleString("en-US", { notation: "compact" });
 
@@ -74,7 +77,7 @@ function ChartPanel({ title, description, rows, columns, empty, children }) {
 
 /** One measure across named categories: horizontal bars with the value at the tip. */
 export function CategoryChart({ title, description, data = [], valueLabel = "Employees", categoryLabel = "Name" }) {
-  const rows = data.map((d) => ({ name: label(d.name), value: d.value }));
+  const rows = data.map((d) => ({ name: translate(label(d.name)), value: d.value }));
   return (
     <ChartPanel
       title={title}

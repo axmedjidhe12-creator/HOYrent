@@ -9,9 +9,12 @@ import BrandingBootstrap from "@/features/settings/components/BrandingBootstrap"
 import { store } from "./store";
 import AppRouter from "./AppRouter";
 import ErrorBoundary from "@/features/common/components/ErrorBoundary";
+import { useLanguage } from "@/i18n/language";
 import SessionRefresh from "@/features/auth/components/SessionRefresh";
 
 export default function AppProviders() {
+  const language = useLanguage();
+
   return (
     <Provider store={store}>
       <ThemeProvider>
@@ -21,7 +24,8 @@ export default function AppProviders() {
               <TooltipProvider>
                 <BrandingBootstrap />
                 <SessionRefresh>
-                  <AppRouter />
+                  {/* Starting the pages again redraws every text in the new language. */}
+                  <AppRouter key={language} />
                 </SessionRefresh>
                 <ConfirmDialog />
                 <Toaster closeButton position="top-right" />

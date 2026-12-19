@@ -5,6 +5,7 @@ import {
   selectCurrentToken,
   selectCurrentUser,
 } from "@/features/auth/store/authSlice";
+import { LanguageToggle } from "@/components/language-toggle";
 import { ModeToggle } from "@/components/mode-toggle";
 import { BrandLockup } from "@/components/common/BrandLogo";
 import { Button } from "@/components/ui/button";
@@ -74,9 +75,17 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageToggle />
           <ModeToggle />
+          {/* On phones the dashboard link is in the menu: the Somali word is too wide for the bar. */}
           {isAuthenticated ? (
-            <Button size="lg" variant="secondary" nativeButton={false} render={<Link to="/dashboard" />}>
+            <Button
+              size="lg"
+              variant="secondary"
+              nativeButton={false}
+              render={<Link to="/dashboard" />}
+              className="hidden sm:inline-flex"
+            >
               Dashboard
             </Button>
           ) : (
@@ -127,7 +136,18 @@ export default function Navbar() {
                   />
                 ))}
               </nav>
-              {!isAuthenticated ? (
+              {isAuthenticated ? (
+                <SheetFooter className="sm:hidden">
+                  <Button
+                    size="lg"
+                    nativeButton={false}
+                    render={<Link to="/dashboard" />}
+                    onClick={() => setOpen(false)}
+                  >
+                    Dashboard
+                  </Button>
+                </SheetFooter>
+              ) : (
                 <SheetFooter>
                   <Button
                     size="lg"
@@ -147,7 +167,7 @@ export default function Navbar() {
                     Sign up
                   </Button>
                 </SheetFooter>
-              ) : null}
+              )}
             </SheetContent>
           </Sheet>
         </div>
