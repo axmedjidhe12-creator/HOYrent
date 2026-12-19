@@ -30,10 +30,13 @@ export function PhoneNumberField({
   const [dialCode, setDialCode] = React.useState(parsed.dialCode);
   const [number, setNumber] = React.useState(parsed.number);
 
-  React.useEffect(() => {
+  // Follow the value when it changes from outside.
+  const [shown, setShown] = React.useState(parsed);
+  if (shown.dialCode !== parsed.dialCode || shown.number !== parsed.number) {
+    setShown(parsed);
     setDialCode(parsed.dialCode);
     setNumber(parsed.number);
-  }, [parsed.dialCode, parsed.number]);
+  }
 
   const emitChange = (nextDialCode, nextNumber) => {
     onChange?.(formatPhoneNumber(nextDialCode, nextNumber));

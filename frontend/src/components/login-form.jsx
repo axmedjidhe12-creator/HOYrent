@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { useLoginMutation } from "@/features/auth/api/authApiSlice";
 import { setCredentials } from "@/features/auth/store/authSlice";
@@ -14,12 +14,10 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
-import { useNavigation } from "@/config/navigation";
 
 export function LoginForm({ className, ...props }) {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { initialPath } = useNavigation();
+  const { state } = useLocation();
   const [login, { isLoading }] = useLoginMutation();
   const [form, setForm] = useState({
     userOrEmail: "",
@@ -77,10 +75,7 @@ export function LoginForm({ className, ...props }) {
       toast.success("Welcome back!", {
         description: `Signed in as ${result.user?.first_name || result.user?.username || "user"}.`,
       });
-      
-      // Navigate to the first permitted module directly to avoid 
-      // "Access Denied" flashes if the dashboard is restricted.
-      navigate(initialPath);
+      // RequireGuest now sees the signed-in user and opens the right page.
     } catch (err) {
       const message = err?.data?.message || err?.message || "Login failed";
       setError(message);
@@ -130,7 +125,7 @@ export function LoginForm({ className, ...props }) {
         </Field>
         <p className="text-center text-sm text-muted-foreground">
           Don&apos;t have an account?{" "}
-          <AuthLink to="/auth/signup">Sign up</AuthLink>
+          <AuthLink to="/auth/signup" state={state}>Sign up</AuthLink>
         </p>
         <TestAccounts onSelect={fillIn} />
       </FieldGroup>

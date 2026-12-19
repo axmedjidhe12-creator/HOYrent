@@ -1,18 +1,15 @@
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { ArrowLeftIcon, PencilIcon } from "lucide-react";
+import { ArrowLeftIcon } from "lucide-react";
 import DetailProperty from "../components/DetailProperty";
 import { Button } from "@/components/ui/button";
 import { ContentPanel } from "@/components/common/ContentPanel";
-import { usePermissions } from "@/hooks/usePermissions";
 import { PageContainer } from "@/components/common/PageContainer";
 import { selectEditId } from "@/app/slices/commonSlice";
 
 export default function PropertyDetailPage() {
   const navigate = useNavigate();
   const id = useSelector(selectEditId("property"));
-  const { canAccess } = usePermissions();
-  const canEdit = canAccess(["Edit Properties", "Add Properties"]);
 
   if (!id) {
     return (
@@ -43,12 +40,6 @@ export default function PropertyDetailPage() {
             <ArrowLeftIcon />
             Back to properties
           </Button>
-          {/* {canEdit ? (
-            <Button onClick={() => navigate("/properties/edit")}>
-              <PencilIcon />
-              Edit property
-            </Button>
-          ) : null} */}
         </div>
       </div>
 

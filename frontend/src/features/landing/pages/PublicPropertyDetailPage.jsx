@@ -61,7 +61,7 @@ export default function PublicPropertyDetailPage() {
   const handleApply = async () => {
     if (!isAuthenticated) {
       toast.info("Please sign in to join the rental queue.");
-      navigate("/auth/login");
+      navigate("/auth/login", { state: { returnTo: `/listings/${id}` } });
       return;
     }
     if (!canApply) {
@@ -238,6 +238,7 @@ export default function PublicPropertyDetailPage() {
                   Free for tenants.{" "}
                   <Link
                     to="/auth/signup?role=tenant"
+                    state={{ returnTo: `/listings/${id}` }}
                     className="underline underline-offset-2 hover:text-foreground"
                   >
                     Create an account

@@ -1,4 +1,3 @@
-import * as React from "react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -19,28 +18,6 @@ import {
 } from "@/components/ui/select";
 import { CountrySelect } from "@/components/common/CountrySelect";
 import { PhoneNumberField } from "@/components/common/PhoneNumberField";
-
-/**
- * Build the initial `{ [field]: { value, error } }` state from a schema.
- * `overrides` lets callers seed values (e.g. when editing an existing record).
- */
-export function buildInitialFormData(schema, overrides = {}) {
-  const state = {};
-  Object.entries(schema).forEach(([name, field]) => {
-    if (field.type === "custom" || field.type === "submit") return;
-    const fallback =
-      field.defaultValue !== undefined
-        ? field.defaultValue
-        : field.type === "checkbox" || field.type === "switch"
-          ? false
-          : "";
-    state[name] = {
-      value: overrides[name] !== undefined ? overrides[name] : fallback,
-      error: "",
-    };
-  });
-  return state;
-}
 
 function validateForm(schema, formData) {
   let valid = true;

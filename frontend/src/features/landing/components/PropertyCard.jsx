@@ -13,7 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { getPropertyImageSrc, normalizePropertyImages } from "@/features/properties/components/PropertyImagesField";
+import { getPropertyImageSrc, normalizePropertyImages } from "@/features/properties/utils/propertyImages";
 
 function formatPrice(price, currency) {
   if (price == null) return "Price on request";

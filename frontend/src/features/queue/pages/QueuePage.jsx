@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { plural } from "@/lib/plural";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { confirmAction } from "@/lib/confirm";
@@ -271,11 +271,13 @@ export default function QueuePage() {
     (canAccess(["View Queue", "View Properties"]) &&
       !isTenantOnly);
 
-  const [selectedQueuePropertyId, setSelectedQueuePropertyId] = useState("");
+  const [pickedQueuePropertyId, setSelectedQueuePropertyId] = useState("");
   const [selectedUserId, setSelectedUserId] = useState("");
-  const [selectedAdminPropertyId, setSelectedAdminPropertyId] = useState(
+  const [pickedAdminPropertyId, setSelectedAdminPropertyId] = useState(
     propertyIdFromStore ? String(propertyIdFromStore) : ""
   );
+  const selectedAdminPropertyId =
+    pickedAdminPropertyId || (propertyIdFromStore ? String(propertyIdFromStore) : "");
 
   const {
     data: myQueuesData,
@@ -300,7 +302,7 @@ export default function QueuePage() {
       skip: !canViewFullPropertyQueue,
     });
 
-  const adminPropertyId = selectedAdminPropertyId || propertyIdFromStore;
+  const adminPropertyId = selectedAdminPropertyId;
 
   const {
     data: queueData,
@@ -323,36 +325,20 @@ export default function QueuePage() {
   const userQueueRows = useMemo(() => {
     const rows = Array.isArray(userQueuesData?.queue) ? userQueuesData.queue : [];
     return rows.filter((entry) => isActiveTenantQueueStatus(entry.status));
-  }, [userQueuesData?.queue]);
+  }, [userQueuesData]);
 
   const queueRows = Array.isArray(queueData?.queue) ? queueData.queue : [];
 
-  const selectedQueueEntry = useMemo(
-    () =>
-      myQueueRows.find(
-        (entry) => String(entry.property_id) === String(selectedQueuePropertyId)
-      ) ?? null,
-    [myQueueRows, selectedQueuePropertyId]
-  );
-
-  useEffect(() => {
-    if (!myQueueRows.length) {
-      setSelectedQueuePropertyId("");
-      return;
-    }
-    const stillSelected = myQueueRows.some(
-      (entry) => String(entry.property_id) === String(selectedQueuePropertyId)
-    );
-    if (!stillSelected) {
-      setSelectedQueuePropertyId(String(myQueueRows[0].property_id));
-    }
-  }, [myQueueRows, selectedQueuePropertyId]);
-
-  useEffect(() => {
-    if (propertyIdFromStore && !selectedAdminPropertyId) {
-      setSelectedAdminPropertyId(String(propertyIdFromStore));
-    }
-  }, [propertyIdFromStore, selectedAdminPropertyId]);
+  // The picked queue, or the first one when nothing is picked or the picked one is gone.
+  const selectedQueueEntry =
+    myQueueRows.find(
+      (entry) => String(entry.property_id) === String(pickedQueuePropertyId)
+    ) ??
+    myQueueRows[0] ??
+    null;
+  const selectedQueuePropertyId = selectedQueueEntry
+    ? String(selectedQueueEntry.property_id)
+    : "";
 
   const handleLeave = async (request) => {
     const title = request?.RequestProperty?.title;

@@ -30,7 +30,6 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { toast } from "sonner"
-import { z } from "zod"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Badge } from "@/components/ui/badge"
@@ -79,18 +78,6 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs"
 import { GripVerticalIcon, Columns3Icon, ChevronDownIcon, PlusIcon, ChevronsLeftIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsRightIcon } from "lucide-react"
-
-export const schema = z.object({
-  id: z.number(),
-  header: z.string(),
-  type: z.string(),
-  status: z.string(),
-  target: z.string(),
-  limit: z.string(),
-  reviewer: z.string(),
-  entityType: z.enum(["landlord", "property"]).optional(),
-  entityId: z.number().optional(),
-})
 
 // Create a separate component for the drag handle
 function DragHandle({

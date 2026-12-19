@@ -1,10 +1,8 @@
 import * as React from "react";
-import { SchemaForm, buildInitialFormData } from "@/components/common/SchemaForm";
-import {
-  PropertyImagesField,
-  normalizePropertyImages,
-  toStoredImage,
-} from "./PropertyImagesField";
+import { SchemaForm } from "@/components/common/SchemaForm";
+import { buildInitialFormData } from "@/components/common/schemaFormData";
+import { normalizePropertyImages, toStoredImage } from "@/features/properties/utils/propertyImages";
+import { PropertyImagesField } from "./PropertyImagesField";
 import { getCountryByCode, DEFAULT_COUNTRY_CODE } from "@/data/countries";
 
 const PROPERTY_TYPES = [
@@ -56,13 +54,15 @@ export function PropertyForm({ mode = "add", initialProperty = null, submitting,
     files: [],
   }));
 
-  React.useEffect(() => {
-    if (!initialProperty) return;
+  // Start again from the saved photos when the property is loaded anew.
+  const [loadedProperty, setLoadedProperty] = React.useState(initialProperty);
+  if (initialProperty && initialProperty !== loadedProperty) {
+    setLoadedProperty(initialProperty);
     setImagesState({
       existing: normalizePropertyImages(initialProperty.images),
       files: [],
     });
-  }, [initialProperty]);
+  }
 
   const schema = React.useMemo(
     () => ({

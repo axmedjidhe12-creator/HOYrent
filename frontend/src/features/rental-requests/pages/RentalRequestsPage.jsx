@@ -59,13 +59,14 @@ export default function RentalRequestsPage() {
     cancel: canAccess(["Submit Rental Request", "Manage Rental Queue"]),
   };
 
-  const requests = Array.isArray(requestsData) ? requestsData : [];
+  const currentUserId = currentUser?.id;
   const rows = useMemo(() => {
-    if (!isTenantView || !currentUser?.id) return requests;
+    const requests = Array.isArray(requestsData) ? requestsData : [];
+    if (!isTenantView || !currentUserId) return requests;
     return requests.filter(
-      (request) => Number(request.tenant_id) === Number(currentUser.id)
+      (request) => Number(request.tenant_id) === Number(currentUserId)
     );
-  }, [currentUser?.id, isTenantView, requests]);
+  }, [currentUserId, isTenantView, requestsData]);
 
   const activeQueueCount = useMemo(
     () =>

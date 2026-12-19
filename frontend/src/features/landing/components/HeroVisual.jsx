@@ -2,7 +2,7 @@ import { ListingImage } from "@/components/common/ListingImage";
 import {
   getPropertyImageSrc,
   normalizePropertyImages,
-} from "@/features/properties/components/PropertyImagesField";
+} from "@/features/properties/utils/propertyImages";
 
 const coverOf = (property) => getPropertyImageSrc(normalizePropertyImages(property.images)[0]);
 

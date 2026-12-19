@@ -1,4 +1,3 @@
-import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
 import { DIALOG_FOOTER, DIALOG_OVERLAY, DIALOG_POPUP } from "@/lib/dialogStyles"

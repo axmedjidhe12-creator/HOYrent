@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ImagePlusIcon, XIcon } from "lucide-react";
-import { SchemaForm, buildInitialFormData } from "@/components/common/SchemaForm";
+import { SchemaForm } from "@/components/common/SchemaForm";
+import { buildInitialFormData } from "@/components/common/schemaFormData";
 import { BrandLogo } from "@/components/common/BrandLogo";
 import { useGetClientsQuery } from "@/features/clients/api/clientsApiSlice";
 import { Button } from "@/components/ui/button";

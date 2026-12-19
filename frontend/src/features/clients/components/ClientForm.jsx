@@ -1,5 +1,6 @@
 import * as React from "react";
-import { SchemaForm, buildInitialFormData } from "@/components/common/SchemaForm";
+import { SchemaForm } from "@/components/common/SchemaForm";
+import { buildInitialFormData } from "@/components/common/schemaFormData";
 
 /**
  * Reusable client form shared by AddClient and EditClient.

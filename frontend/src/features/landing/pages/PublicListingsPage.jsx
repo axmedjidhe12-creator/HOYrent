@@ -7,7 +7,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { ErrorAlert } from "@/components/error-alert";
 import LandingLayout from "../components/LandingLayout";
 import { PropertyCard } from "../components/PropertyCard";
-import { PropertySearchBar, PRICE_RANGES } from "../components/PropertySearchBar";
+import { PropertySearchBar } from "../components/PropertySearchBar";
+import { PRICE_RANGES } from "../utils/searchOptions";
 import { useGetPublicPropertiesQuery } from "../api/publicPropertiesApiSlice";
 
 function priceRangeFromParams(min, max) {
