@@ -1,7 +1,8 @@
 import * as React from "react";
 import { useGetGroupedPermissionsQuery } from "@/features/permissions/api/permissionsApiSlice";
 import { usePermissions } from "@/hooks/usePermissions";
-import { SchemaForm, buildInitialFormData } from "@/components/common/SchemaForm";
+import { SchemaForm } from "@/components/common/SchemaForm";
+import { buildInitialFormData } from "@/components/common/schemaFormData";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
@@ -190,16 +191,17 @@ export function RoleForm({
   );
 
   // Pre-check permissions already assigned to the role.
-  React.useEffect(() => {
-    if (!isEdit || !initialRole) return;
+  const [loadedRole, setLoadedRole] = React.useState(null);
+  if (isEdit && initialRole && initialRole !== loadedRole) {
     const checked = {};
     (initialRole.permissions || []).forEach((category) => {
       (category.permissions || []).forEach((permission) => {
         checked[permission.id] = true;
       });
     });
+    setLoadedRole(initialRole);
     setPermissions(checked);
-  }, [isEdit, initialRole]);
+  }
 
   const groups = [
     { id: 1, name: "Role Details" },

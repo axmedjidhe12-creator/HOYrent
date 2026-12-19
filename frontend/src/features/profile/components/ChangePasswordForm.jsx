@@ -1,7 +1,8 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { useSelector } from "react-redux";
-import { SchemaForm, buildInitialFormData } from "@/components/common/SchemaForm";
+import { SchemaForm } from "@/components/common/SchemaForm";
+import { buildInitialFormData } from "@/components/common/schemaFormData";
 import { selectCurrentUser } from "@/features/auth/store/authSlice";
 import { useChangePasswordMutation } from "@/features/profile/api/profileApiSlice";
 

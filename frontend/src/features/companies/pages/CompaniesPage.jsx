@@ -21,7 +21,6 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { setEditId } from "@/app/slices/commonSlice";
 import { DataTable } from "@/components/common/DataTable";
 import { ErrorAlert } from "@/components/error-alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -106,6 +105,9 @@ export default function CompaniesPage() {
         accessorKey: "email",
         header: "Contact",
         enableHiding: true,
+        meta: {
+          printValue: ({ email, phone }) => [email, phone].filter(Boolean).join(", ") || "—",
+        },
         cell: ({ row }) => {
           const company = row.original;
           return (
@@ -130,6 +132,9 @@ export default function CompaniesPage() {
         accessorKey: "city",
         header: "Location",
         enableHiding: true,
+        meta: {
+          printValue: ({ city, country }) => [city, country].filter(Boolean).join(", ") || "—",
+        },
         cell: ({ row }) => {
           const { city, country } = row.original;
           if (!city && !country) return <span className="text-muted-foreground">—</span>;
@@ -237,6 +242,7 @@ export default function CompaniesPage() {
         loading={isLoading}
         searchPlaceholder="Search companies..."
         emptyMessage="No companies found."
+        printTitle="Companies"
         toolbar={
           access.add ? (
             <Button onClick={() => navigate("/companies/add")}>

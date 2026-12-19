@@ -108,6 +108,7 @@ export default function RolesPage() {
         id: "users_count",
         header: "Users",
         enableHiding: true,
+        meta: { numeric: false, printValue: (role) => role.users?.length ?? 0 },
         cell: ({ row }) => (
           <Badge variant="secondary">{row.original.users?.length ?? 0}</Badge>
         ),
@@ -116,6 +117,9 @@ export default function RolesPage() {
         id: "members",
         header: "Members",
         enableHiding: true,
+        meta: {
+          printValue: (role) => (role.users ?? []).map((user) => user.name).join(", ") || "—",
+        },
         cell: ({ row }) => {
           const users = row.original.users ?? [];
           if (!users.length) {
@@ -144,6 +148,7 @@ export default function RolesPage() {
         accessorKey: "system",
         header: "Type",
         enableHiding: true,
+        meta: { printValue: (role) => (role.system ? "System" : "Custom") },
         cell: ({ row }) => (
           <Badge variant={row.original.system ? "secondary" : "outline"}>
             {row.original.system ? "System" : "Custom"}
@@ -230,6 +235,7 @@ export default function RolesPage() {
         loading={isLoading}
         searchPlaceholder="Search roles..."
         emptyMessage="No roles found."
+        printTitle="Roles"
         toolbar={
           access.add ? (
             <Button onClick={() => navigate("/roles/add")}>

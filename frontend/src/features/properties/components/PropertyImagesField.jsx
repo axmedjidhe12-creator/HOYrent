@@ -2,45 +2,8 @@ import * as React from "react";
 import { ListingImage } from "@/components/common/ListingImage";
 import { ImagePlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getPropertyImageSrc, normalizePropertyImages } from "@/features/properties/utils/propertyImages";
 import { cn } from "@/lib/utils";
-
-/** Turn API image filepath into a usable src (absolute or relative). */
-export function getPropertyImageSrc(image) {
-  if (!image) return null;
-  if (typeof image === "string") return image;
-  return image.url || image.filepath || image.preview || null;
-}
-
-/** Keep relative paths when round-tripping images back to the API. */
-export function toStoredImage(image) {
-  const filepath = image?.filepath || image?.url || "";
-  let relative = filepath;
-  try {
-    relative = new URL(filepath).pathname;
-  } catch {
-    // already relative
-  }
-  return {
-    filename: image.filename || relative.split("/").pop() || "image",
-    filepath: relative,
-    mimetype: image.mimetype || "image/jpeg",
-    size: image.size || 0,
-  };
-}
-
-export function normalizePropertyImages(images) {
-  if (!images) return [];
-  if (Array.isArray(images)) return images.filter(Boolean);
-  if (typeof images === "string") {
-    try {
-      const parsed = JSON.parse(images);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-  return [];
-}
 
 /**
  * Multi-image picker with live previews for new files and existing uploads.
@@ -258,9 +221,13 @@ export function PropertyImageGallery({ images = [], title = "Property" }) {
   const [active, setActive] = React.useState(0);
   const [lightbox, setLightbox] = React.useState(false);
 
-  React.useEffect(() => {
+  // Another set of photos starts at its first one.
+  const photosKey = `${items.length}:${items[0]?.filepath}`;
+  const [shownPhotos, setShownPhotos] = React.useState(photosKey);
+  if (photosKey !== shownPhotos) {
+    setShownPhotos(photosKey);
     setActive(0);
-  }, [items.length, items[0]?.filepath]);
+  }
 
   if (!items.length) {
     return (

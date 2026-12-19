@@ -149,7 +149,7 @@ export function UserForm({ mode = "add", initialUser = null, submitting, onSubmi
   const isEdit = mode === "edit";
 
   const [permissions, setPermissions] = React.useState({});
-  const initializedRoleRef = React.useRef(null);
+  const [initializedRole, setInitializedRole] = React.useState(null);
 
   const allowedPermissions = React.useMemo(
     () => buildAllowedCategories(groupedPermissions, myPermissions, isSuperAdmin),
@@ -208,17 +208,10 @@ export function UserForm({ mode = "add", initialUser = null, submitting, onSubmi
     [selectedRole]
   );
 
-  React.useEffect(() => {
-    if (!roleValue || !allowedPermissions.length) {
-      // Keep the same object when it is already empty, or the form renders again forever.
-      setPermissions((current) => (Object.keys(current).length ? {} : current));
-      initializedRoleRef.current = null;
-      return;
-    }
-
-    if (initializedRoleRef.current === String(roleValue)) return;
-    initializedRoleRef.current = String(roleValue);
-
+  // Choosing a role fills in its permissions once, when the list has loaded.
+  const roleToInitialize =
+    roleValue && allowedPermissions.length ? String(roleValue) : null;
+  if (roleToInitialize !== initializedRole) {
     const isOriginalRole =
       isEdit && String(roleValue) === String(initialUser?.role_id);
     const assignedExtras = new Set(
@@ -226,7 +219,7 @@ export function UserForm({ mode = "add", initialUser = null, submitting, onSubmi
     );
 
     const nextPermissions = {};
-    allowedPermissions.forEach((category) => {
+    (roleToInitialize ? allowedPermissions : NO_ITEMS).forEach((category) => {
       category.permissions.forEach((permission) => {
         const id = permission.id;
         if (inheritedIds.has(Number(id))) {
@@ -238,14 +231,9 @@ export function UserForm({ mode = "add", initialUser = null, submitting, onSubmi
         }
       });
     });
+    setInitializedRole(roleToInitialize);
     setPermissions(nextPermissions);
-  }, [
-    roleValue,
-    allowedPermissions,
-    inheritedIds,
-    isEdit,
-    initialUser,
-  ]);
+  }
 
   const schema = React.useMemo(
     () => ({

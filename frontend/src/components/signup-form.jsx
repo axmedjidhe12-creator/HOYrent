@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Home, ShieldCheck } from "lucide-react";
 
@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { PhoneNumberField } from "@/components/common/PhoneNumberField";
-import { useNavigation } from "@/config/navigation";
 import { useAppName } from "@/hooks/useBranding";
 
 const ROLE_OPTIONS = [
@@ -37,8 +36,7 @@ const ROLE_OPTIONS = [
 export function SignupForm({ className, ...props }) {
   const appName = useAppName();
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { initialPath } = useNavigation();
+  const { state } = useLocation();
   const [searchParams] = useSearchParams();
   const [register, { isLoading }] = useRegisterMutation();
 
@@ -78,8 +76,9 @@ export function SignupForm({ className, ...props }) {
     if (Object.keys(errors).length) return;
 
     try {
-      const { confirmPassword, ...payload } = form;
-      const result = await register({ ...payload, role }).unwrap();
+      const payload = { ...form, role };
+      delete payload.confirmPassword;
+      const result = await register(payload).unwrap();
 
       if (result?.error) {
         const message = result?.message || "Registration failed";
@@ -107,7 +106,7 @@ export function SignupForm({ className, ...props }) {
       toast.success("Account created!", {
         description: `Welcome to ${appName}, ${result.user?.first_name || "there"}.`,
       });
-      navigate(initialPath);
+      // RequireGuest now sees the signed-in user and opens the right page.
     } catch (err) {
       const message = err?.data?.message || err?.message || "Registration failed";
       setError(message);
@@ -239,7 +238,7 @@ export function SignupForm({ className, ...props }) {
 
         <p className="text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <AuthLink to="/auth/login">Sign in</AuthLink>
+          <AuthLink to="/auth/login" state={state}>Sign in</AuthLink>
         </p>
       </FieldGroup>
     </form>

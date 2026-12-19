@@ -14,7 +14,6 @@ import { setEditId } from "@/app/slices/commonSlice";
 import { DataTable } from "@/components/common/DataTable";
 import { ErrorAlert } from "@/components/error-alert";
 import { RowMenuTrigger } from "@/components/common/RowMenuTrigger";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -77,6 +76,10 @@ export default function BrowsePropertiesPage() {
       {
         accessorKey: "price",
         header: "Rent",
+        meta: {
+          printValue: ({ price, currency }) =>
+            price == null ? "—" : `${price} ${currency || "ETB"}`,
+        },
         cell: ({ row }) => {
           const { price, currency } = row.original;
           if (price == null) return "—";
@@ -91,6 +94,13 @@ export default function BrowsePropertiesPage() {
       {
         accessorKey: "is_available",
         header: "Availability",
+        meta: {
+          printValue: (property) => {
+            if (queuedPropertyIds.has(Number(property.id))) return "In your queue";
+            if (property.status === "rented") return "Rented";
+            return property.is_available ? "Available" : "Unavailable";
+          },
+        },
         cell: ({ row }) => {
           const property = row.original;
           const inMyQueue = queuedPropertyIds.has(Number(property.id));
@@ -162,6 +172,7 @@ export default function BrowsePropertiesPage() {
         loading={isLoading}
         searchPlaceholder="Search verified homes..."
         emptyMessage="No verified properties available."
+        printTitle="Browse Homes"
       />
     </PageContainer>
   );

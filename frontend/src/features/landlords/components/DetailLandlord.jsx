@@ -208,20 +208,20 @@ export default function DetailLandlord({ landlordId }) {
 
       <div className="flex flex-col gap-4">
         <h4 className="text-h3">
-          Property Documents
+          Documents
         </h4>
         <div className="surface-card overflow-hidden p-4">
           <DetailRow
-            label="Relationship"
+            label="Home ownership"
             value={
               landlord.ownership_claim === "authorized"
-                ? "Authorized to manage"
+                ? "Manages it for the owner"
                 : landlord.ownership_claim === "owner"
-                  ? "Property owner"
+                  ? "Owns the home"
                   : normalizeDocs(landlord.ownership_document).length
-                    ? "Property owner"
+                    ? "Owns the home"
                     : normalizeDocs(landlord.authorization_document).length
-                      ? "Authorized to manage"
+                      ? "Manages it for the owner"
                       : "—"
             }
           />
@@ -231,12 +231,12 @@ export default function DetailLandlord({ landlordId }) {
             normalizeDocs(landlord.authorization_document).length &&
             !normalizeDocs(landlord.ownership_document).length) ? (
             <DocumentLinks
-              label="Authorization document"
+              label="Letter from the owner"
               docs={landlord.authorization_document}
             />
           ) : (
             <DocumentLinks
-              label="Property ownership document"
+              label="Proof of ownership"
               docs={landlord.ownership_document}
             />
           )}

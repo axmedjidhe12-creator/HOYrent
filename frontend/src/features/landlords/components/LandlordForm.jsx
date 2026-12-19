@@ -1,6 +1,7 @@
 import * as React from "react";
 import { FileTextIcon, UploadIcon } from "lucide-react";
-import { SchemaForm, buildInitialFormData } from "@/components/common/SchemaForm";
+import { SchemaForm } from "@/components/common/SchemaForm";
+import { buildInitialFormData } from "@/components/common/schemaFormData";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -173,12 +174,11 @@ export function LandlordForm({ mode = "add", initialLandlord = null, submitting,
           <div className={cn("flex flex-col gap-6")}>
             <div className="flex flex-col gap-3">
               <Label>
-                Property relationship
+                Is the home yours?
                 <span className="text-destructive">*</span>
               </Label>
               <p className="text-xs text-muted-foreground">
-                Choose one. Owners upload a deed/title; authorized managers upload a POA or
-                authorization letter.
+                Choose one. It decides which paper you upload below.
               </p>
               <RadioGroup
                 value={ownershipClaim}
@@ -189,18 +189,18 @@ export function LandlordForm({ mode = "add", initialLandlord = null, submitting,
                 <Label className="flex items-start gap-2 font-normal">
                   <RadioGroupItem value="owner" className="mt-1" />
                   <span className="flex flex-col gap-0.5">
-                    <span>I own the property</span>
+                    <span>Yes, I own it</span>
                     <span className="text-xs text-muted-foreground">
-                      Upload ownership deed or title certificate
+                      Upload your title deed or sale agreement
                     </span>
                   </span>
                 </Label>
                 <Label className="flex items-start gap-2 font-normal">
                   <RadioGroupItem value="authorized" className="mt-1" />
                   <span className="flex flex-col gap-0.5">
-                    <span>I am authorized to manage it</span>
+                    <span>No, the owner lets me manage it</span>
                     <span className="text-xs text-muted-foreground">
-                      Upload power of attorney or written authorization
+                      Upload a letter or power of attorney signed by the owner
                     </span>
                   </span>
                 </Label>
@@ -219,8 +219,8 @@ export function LandlordForm({ mode = "add", initialLandlord = null, submitting,
 
             {ownershipClaim === "owner" ? (
               <DocumentField
-                label="Property ownership document"
-                helperText="Deed, title certificate, or ownership proof for the property."
+                label="Proof that you own the home"
+                helperText="Title deed, sale agreement or municipality paper with your name on it."
                 required
                 file={ownershipFile}
                 existing={initialLandlord?.ownership_document}
@@ -229,8 +229,8 @@ export function LandlordForm({ mode = "add", initialLandlord = null, submitting,
               />
             ) : (
               <DocumentField
-                label="Authorization document"
-                helperText="Power of attorney or written authorization to manage/rent the property."
+                label="Letter from the owner"
+                helperText="Power of attorney or a signed letter that lets you rent out the home."
                 required
                 file={authorizationFile}
                 existing={initialLandlord?.authorization_document}
@@ -266,9 +266,8 @@ export function LandlordForm({ mode = "add", initialLandlord = null, submitting,
     { id: 2, name: "Profile" },
     {
       id: 3,
-      name: "Property Documents",
-      description:
-        "Upload either ownership proof or authorization — not both.",
+      name: "Documents",
+      description: "Upload two files: your national ID, and one paper about the home.",
     },
   ];
 
@@ -285,11 +284,11 @@ export function LandlordForm({ mode = "add", initialLandlord = null, submitting,
       normalizeDocs(initialLandlord?.authorization_document).length;
 
     if (ownershipClaim === "owner" && !hasOwnership) {
-      setDocError("Please upload your property ownership document.");
+      setDocError("Please upload the proof that you own the home.");
       return;
     }
     if (ownershipClaim === "authorized" && !hasAuthorization) {
-      setDocError("Please upload your authorization document.");
+      setDocError("Please upload the letter from the owner.");
       return;
     }
     setDocError("");

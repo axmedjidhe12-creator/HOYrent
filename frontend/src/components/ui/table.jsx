@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-
 import { cn } from "@/lib/utils"
 
 /** A table that scrolls sideways and holds no control needs its own tab stop, or the keyboard cannot reach it. */

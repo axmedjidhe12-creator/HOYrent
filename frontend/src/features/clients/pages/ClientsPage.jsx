@@ -99,6 +99,9 @@ export default function ClientsPage() {
         accessorKey: "email",
         header: "Contact",
         enableHiding: true,
+        meta: {
+          printValue: ({ email, phone }) => [email, phone].filter(Boolean).join(", ") || "—",
+        },
         cell: ({ row }) => {
           const client = row.original;
           return (
@@ -216,6 +219,7 @@ export default function ClientsPage() {
         loading={isLoading}
         searchPlaceholder="Search clients..."
         emptyMessage="No clients found."
+        printTitle="Clients"
         toolbar={
           access.add ? (
             <Button onClick={() => navigate("/clients/add")}>

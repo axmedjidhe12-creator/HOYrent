@@ -42,11 +42,9 @@ const getRangeLabel = (timeRange) => RANGES.find((range) => range.value === time
 
 export function RevenueChart({ series = [], isLoading = false }) {
   const isMobile = useIsMobile();
-  const [timeRange, setTimeRange] = React.useState("90d");
-
-  React.useEffect(() => {
-    if (isMobile) setTimeRange("7d");
-  }, [isMobile]);
+  // Phones start with the last 7 days, until the user picks a range.
+  const [pickedRange, setTimeRange] = React.useState(null);
+  const timeRange = pickedRange ?? (isMobile ? "7d" : "90d");
 
   const currency = React.useMemo(() => {
     const totals = { ETB: 0, USD: 0, EUR: 0, SOS: 0 };
@@ -62,7 +60,7 @@ export function RevenueChart({ series = [], isLoading = false }) {
     if (!series?.length) return [];
     const daysToSubtract =
       timeRange === "30d" ? 30 : timeRange === "7d" ? 7 : 90;
-    const referenceDate = new Date(series[series.length - 1]?.date || Date.now());
+    const referenceDate = new Date(series[series.length - 1].date);
     const startDate = new Date(referenceDate);
     startDate.setDate(startDate.getDate() - (daysToSubtract - 1));
     startDate.setHours(0, 0, 0, 0);

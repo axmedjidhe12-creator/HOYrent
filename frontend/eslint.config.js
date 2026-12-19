@@ -24,4 +24,12 @@ export default defineConfig([
     plugins: { brand: { rules: { 'no-raw-colors': noRawColors } } },
     rules: { 'brand/no-raw-colors': 'error' },
   },
+  {
+    // shadcn components keep their generated form: a file also exports its variants and hooks.
+    files: ['src/components/ui/**/*.jsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+    },
+  },
 ])

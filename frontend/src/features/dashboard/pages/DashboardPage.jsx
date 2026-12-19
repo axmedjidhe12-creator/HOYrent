@@ -7,10 +7,8 @@ import {
   useGetRentalAdminDashboardQuery,
 } from "@/features/rental-admin/api/rentalAdminApiSlice";
 import { useGetDashboardOverviewQuery } from "@/features/dashboard/api/dashboardApiSlice";
-import {
-  FinancialOverview,
-  buildFinanceCards,
-} from "@/features/dashboard/components/FinancialOverview";
+import { FinancialOverview } from "@/features/dashboard/components/FinancialOverview";
+import { buildFinanceCards } from "@/features/dashboard/utils/financeCards";
 import { RevenueChart } from "@/features/dashboard/components/RevenueChart";
 import { mapPendingToTableRows } from "@/features/dashboard/utils/mapDashboardTableData";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -63,7 +61,7 @@ export default function DashboardPage() {
     ? metrics?.finance || overview?.finance
     : overview?.finance;
 
-  const financeCards = buildFinanceCards({ scope, finance, metrics });
+  const financeCards = buildFinanceCards({ scope, finance });
   const tableData = mapPendingToTableRows(pending);
   const isLoading =
     overviewLoading || (canViewAdmin && metricsLoading);

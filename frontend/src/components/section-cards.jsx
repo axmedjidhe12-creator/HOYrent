@@ -7,17 +7,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { countChip } from "@/lib/countChip";
 import { plural } from "@/lib/plural";
 import { cn } from "@/lib/utils";
 
 function formatCount(value) {
   if (value == null || Number.isNaN(Number(value))) return "—";
   return Number(value).toLocaleString();
-}
-
-/** A chip for a good count: green when there is something to count, otherwise neutral. */
-export function countChip(count, label) {
-  return { label, tone: Number(count) > 0 ? "success" : "neutral" };
 }
 
 function buildOperationalCards(metrics) {
