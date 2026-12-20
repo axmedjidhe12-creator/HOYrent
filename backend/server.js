@@ -363,6 +363,14 @@ function formatListWithAnd(list) {
 
 const modelsDir = path.join(__dirname, 'models');
 
+// The database routes below take no login and change tables, so only this computer may call them.
+const onlyFromThisComputer = (req, res, next) => {
+    const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+    if (local && !req.headers['x-forwarded-for']) return next();
+    return res.status(403).json({ error: true, message: 'Forbidden' });
+};
+app.use(['/sync-database', '/db-alter', '/sync-and-migration'], onlyFromThisComputer);
+
 app.post('/sync-database', async (req, res) => {
     const model = req?.body?.model ?? null;
     const models = req?.body?.models ?? [];
