@@ -2311,5 +2311,12 @@
   "# Bedroom": "qol jiif",
   "# Bathrooms": "musqul",
   "# Bathroom": "musqul",
-  "Incorrect Credentials. ( {} attempts left )": "Username-ka ama password-ka waa khalad. ( {} isku day ayaa kuu haray )"
+  "Incorrect Credentials. ( {} attempts left )": "Username-ka ama password-ka waa khalad. ( {} isku day ayaa kuu haray )",
+  "\"{}\" has been rented, so your place in its queue is closed.": "\"{}\" waa la kireystay, markaa booskaagii safka waa la xiray.",
+  "Add at least 3 photos": "Ku dar ugu yaraan 3 sawir",
+  "Add no more than 12 photos": "Ha ku darin in ka badan 12 sawir",
+  "Monthly Rent is required": "Kirada bishii waa khasab",
+  "An active subscription is required before adding properties. Choose a plan under Subscription.": "Ishtiraak firfircoon ayaa loo baahan yahay ka hor intaadan guri ku darin. Qorshe ka dooro Ishtiraakga.",
+  "Your {} subscription expired on {}. Renew it under Subscription to add properties.": "Ishtiraakgaaga {} wuxuu dhacay {}. Ka cusboonaysii Ishtiraakga si aad guri ugu darto.",
+  "Your subscription expired on {}. Renew it under Subscription to add properties.": "Ishtiraakgaagu wuxuu dhacay {}. Ka cusboonaysii Ishtiraakga si aad guri ugu darto."
 }

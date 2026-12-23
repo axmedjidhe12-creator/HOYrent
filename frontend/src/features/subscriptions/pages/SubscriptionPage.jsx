@@ -40,7 +40,8 @@ export default function SubscriptionPage() {
   const usage = me?.usage;
   const billing = me?.billing;
   const currentPlan = me?.plan || subscription?.SubscriptionPlan;
-  const hasActivePlan = ["active", "trialing"].includes(subscription?.status);
+  // An expired plan still says "active" in its own row, so only the live one the server returns counts.
+  const hasActivePlan = ["active", "trialing"].includes(me?.subscription?.status);
   const usagePct =
     hasActivePlan && usage?.limit != null && usage.limit > 0
       ? Math.min(100, Math.round((usage.current / usage.limit) * 100))

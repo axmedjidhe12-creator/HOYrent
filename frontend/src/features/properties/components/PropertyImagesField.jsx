@@ -12,8 +12,10 @@ import { cn } from "@/lib/utils";
 export function PropertyImagesField({
   value = { existing: [], files: [] },
   onChange,
+  minImages = 3,
   maxImages = 12,
   disabled = false,
+  error = "",
   className,
 }) {
   const inputRef = React.useRef(null);
@@ -75,6 +77,9 @@ export function PropertyImagesField({
           <p className="text-sm font-medium">Property images</p>
           <p className="text-xs text-muted-foreground">
             Add up to {maxImages} photos. {total}/{maxImages} selected.
+          </p>
+          <p className={cn("text-xs", error ? "text-destructive" : "text-muted-foreground")}>
+            {error || `Add at least ${minImages} photos`}
           </p>
         </div>
         <Button

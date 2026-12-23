@@ -19,8 +19,12 @@ const CURRENCIES = ["ETB", "USD", "EUR", "SOS"].map((value) => ({
   label: value,
 }));
 
+// A home needs 3 to 12 photos; the server and the mobile app ask for the same.
+const MIN_IMAGES = 3;
+
 export function PropertyForm({ mode = "add", initialProperty = null, submitting, onSubmit }) {
   const isEdit = mode === "edit";
+  const [imagesError, setImagesError] = React.useState("");
 
   const overrides = React.useMemo(() => {
     if (!initialProperty) {
@@ -150,8 +154,13 @@ export function PropertyForm({ mode = "add", initialProperty = null, submitting,
         render: () => (
           <PropertyImagesField
             value={imagesState}
-            onChange={setImagesState}
+            onChange={(next) => {
+              setImagesState(next);
+              setImagesError("");
+            }}
+            minImages={MIN_IMAGES}
             disabled={submitting}
+            error={imagesError}
           />
         ),
       },
@@ -165,7 +174,7 @@ export function PropertyForm({ mode = "add", initialProperty = null, submitting,
           }
         : {}),
     }),
-    [imagesState, isEdit, submitting]
+    [imagesState, imagesError, isEdit, submitting]
   );
 
   const [formData, setFormData] = React.useState(() =>
@@ -180,6 +189,11 @@ export function PropertyForm({ mode = "add", initialProperty = null, submitting,
   ];
 
   const handleSubmit = () => {
+    if ((imagesState.existing?.length ?? 0) + (imagesState.files?.length ?? 0) < MIN_IMAGES) {
+      setImagesError(`Add at least ${MIN_IMAGES} photos`);
+      return;
+    }
+
     const fd = new FormData();
 
     if (isEdit && initialProperty?.id != null) {
