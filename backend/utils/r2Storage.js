@@ -113,6 +113,48 @@ const getFileBody = (file) => {
   throw new Error('Upload file has no readable data');
 };
 
+const PICTURES = [
+  { mimetype: 'image/jpeg', extensions: ['.jpg', '.jpeg'], matches: (head) => head.subarray(0, 3).toString('hex') === 'ffd8ff' },
+  { mimetype: 'image/png', extensions: ['.png'], matches: (head) => head.subarray(0, 4).toString('hex') === '89504e47' },
+  { mimetype: 'image/gif', extensions: ['.gif'], matches: (head) => head.subarray(0, 4).toString() === 'GIF8' },
+  {
+    mimetype: 'image/webp',
+    extensions: ['.webp'],
+    matches: (head) => head.subarray(0, 4).toString() === 'RIFF' && head.subarray(8, 12).toString() === 'WEBP',
+  },
+  { mimetype: 'image/avif', extensions: ['.avif'], matches: (head) => head.subarray(4, 12).toString() === 'ftypavif' },
+];
+
+const readHead = (file) => {
+  if (file.data?.length) return file.data.subarray(0, 12);
+  const head = Buffer.alloc(12);
+  const handle = fs.openSync(file.tempFilePath, 'r');
+  fs.readSync(handle, head, 0, 12, 0);
+  fs.closeSync(handle);
+  return head;
+};
+
+/**
+ * What the file really is, going by its first bytes and not by what the sender calls it.
+ * The extension decides how a browser treats the file later, so it is corrected to match.
+ */
+const checkPicture = (file) => {
+  const head = readHead(file);
+  const picture = PICTURES.find((candidate) => candidate.matches(head));
+  if (!picture) {
+    cleanupTemp(file);
+    throw new Error('Only JPG, PNG, WEBP, GIF and AVIF pictures can be uploaded');
+  }
+  const name = String(file.name || 'picture');
+  const extension = path.extname(name).toLowerCase();
+  return {
+    mimetype: picture.mimetype,
+    name: picture.extensions.includes(extension)
+      ? name
+      : `${name.slice(0, name.length - extension.length)}${picture.extensions[0]}`,
+  };
+};
+
 /**
  * Upload an express-fileupload file to R2 (or local fallback).
  * @returns {{ filename, filepath, mimetype, size, type, key }}
@@ -122,7 +164,8 @@ const uploadFile = async (file, folder, options = {}) => {
     throw new Error('No file provided');
   }
 
-  const key = buildKey(folder, file.name, options.suffix ?? '');
+  const { name, mimetype } = checkPicture(file);
+  const key = buildKey(folder, name, options.suffix ?? '');
   const filepath = `/${key}`;
 
   if (isR2Enabled()) {
@@ -133,7 +176,7 @@ const uploadFile = async (file, folder, options = {}) => {
           Bucket: process.env.R2_BUCKET_NAME,
           Key: key,
           Body: body,
-          ContentType: file.mimetype || 'application/octet-stream',
+          ContentType: mimetype,
           ContentLength: body.length,
         })
       );
@@ -143,9 +186,9 @@ const uploadFile = async (file, folder, options = {}) => {
     }
     cleanupTemp(file);
     return {
-      filename: file.name,
+      filename: name,
       filepath,
-      mimetype: file.mimetype,
+      mimetype,
       size: file.size ?? body.length,
       type: 'r2',
       key,
@@ -156,9 +199,9 @@ const uploadFile = async (file, folder, options = {}) => {
   fs.mkdirSync(path.dirname(localPath), { recursive: true });
   await file.mv(localPath);
   return {
-    filename: file.name,
+    filename: name,
     filepath,
-    mimetype: file.mimetype,
+    mimetype,
     size: file.size,
     type: 'localStorage',
     key,

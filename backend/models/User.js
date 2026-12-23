@@ -122,4 +122,12 @@ const User = db.define('User', {
         allowNull: true,
     },
 })
+// Password hashes and sign-in tokens never leave the server, whichever route sends the account.
+const SECRET_FIELDS = ['password', 'refresh_token', 'reset_password_token', 'registration_token', 'confirmation_token', 'device_otp'];
+User.prototype.toJSON = function () {
+    const data = { ...this.get({ plain: true }) };
+    for (const field of SECRET_FIELDS) delete data[field];
+    return data;
+};
+
 module.exports = User

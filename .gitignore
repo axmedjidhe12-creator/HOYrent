@@ -22,6 +22,9 @@ lerna-debug.log*
 
 # Local temp uploads
 backend/files/uploads/temp/
+# Pictures and documents people upload are theirs: this repository is public.
+backend/files/uploads/users/
+backend/files/uploads/landlords/
 
 # Editor / OS files
 .vscode/*

@@ -11,6 +11,7 @@ const { canViewAllProperties } = require('../utils/rentalScopeHelpers');
 const { assertCanAddProperty } = require('../utils/subscriptionHelpers');
 const { FOLDERS, uploadFile, resolveMediaUrl } = require('../utils/r2Storage');
 const { notifyUser, notifyAdmins } = require('../utils/notificationHelpers');
+const { closeQueueForRented } = require('../utils/queueHelpers');
 
 const parseJson = (value, fallback = []) => {
     if (!value) return fallback;
@@ -45,6 +46,21 @@ const uploadPropertyFiles = async (reqFiles) => {
         });
     }
     return uploaded;
+};
+
+/** A home needs 3 to 12 photographs. The website and the mobile app ask for the same. */
+const MIN_IMAGES = 3;
+const MAX_IMAGES = 12;
+
+const countUploads = (reqFiles) => {
+    if (!reqFiles?.file) return 0;
+    return Array.isArray(reqFiles.file) ? reqFiles.file.length : 1;
+};
+
+const imageCountError = (count) => {
+    if (count < MIN_IMAGES) return `Add at least ${MIN_IMAGES} photos`;
+    if (count > MAX_IMAGES) return `Add no more than ${MAX_IMAGES} photos`;
+    return null;
 };
 
 const withImageUrls = (req, images) =>
@@ -166,11 +182,8 @@ route.get('/:id', verifyRoles(Roles?.property_findOneRoles), async (req, res) =>
             return res.json({ error: true, message: 'Property not found' });
         }
 
-        const perms = req?.user?.permissions || [];
-        const canViewUnverified =
-            canManageProperty(req, property) ||
-            perms.includes('View Properties') ||
-            perms.includes('Verify Properties');
+        // "View Properties" is every landlord's permission, so it does not open other people's drafts.
+        const canViewUnverified = canManageProperty(req, property) || canViewAllProperties(req);
 
         if (!property.is_verified && !canViewUnverified) {
             return res.json({ error: true, message: 'You are not authorized!' });
@@ -223,6 +236,14 @@ route.post('/', verifyRoles(Roles?.property_createRoles), async (req, res) => {
 
         if (!_title) {
             return res.json({ error: true, message: 'Title is required' });
+        }
+        const rent = toNumberOrNull(_price);
+        if (rent == null || rent <= 0) {
+            return res.json({ error: true, message: 'Monthly Rent is required' });
+        }
+        const photoError = imageCountError(parseJson(_images).length + countUploads(req.files));
+        if (photoError) {
+            return res.json({ error: true, message: photoError });
         }
 
         let images = parseJson(_images);
@@ -323,6 +344,8 @@ route.put('/', verifyRoles(Roles?.property_saveRoles), async (req, res) => {
             return res.json({ error: true, message: 'You are not authorized!' });
         }
 
+        const wasRented = property.status === 'rented';
+
         if (_title != null) property.title = _title;
         if (_description != null) property.description = _description;
         if (_address != null) property.address = _address;
@@ -347,6 +370,13 @@ route.put('/', verifyRoles(Roles?.property_saveRoles), async (req, res) => {
             }
         }
 
+        // Only a change to the photographs is held to the 3 to 12: marking a home rented is not.
+        if (_images != null || countUploads(req.files)) {
+            const photoError = imageCountError(parseJson(_images ?? property.images).length + countUploads(req.files));
+            if (photoError) {
+                return res.json({ error: true, message: photoError });
+            }
+        }
         const uploaded = await uploadPropertyFiles(req.files);
         if (_images != null || uploaded.length) {
             const images = [...parseJson(_images ?? property.images), ...uploaded];
@@ -355,6 +385,10 @@ route.put('/', verifyRoles(Roles?.property_saveRoles), async (req, res) => {
 
         property.updated_by = req.user.id;
         await property.save();
+
+        if (!wasRented && property.status === 'rented') {
+            await closeQueueForRented(property, { actorId: req.user.id, io: req.app.locals.io });
+        }
 
         return res.json({ message: 'Successfully Updated' });
     } catch (e) {

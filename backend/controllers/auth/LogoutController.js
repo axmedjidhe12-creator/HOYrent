@@ -4,8 +4,9 @@ const route = express.Router()
 
 route.delete('/logout', async (req, res) => {
     try {
-        const token = req?.cookies?.rt;
-        if(!token) return res.status(200).send({message: "Already Logged Out!"})
+        // The website sends its token in a cookie, the phone app in the body.
+        const token = req?.cookies?.rt || req?.body?.token;
+        if(!token || typeof token !== 'string') return res.status(200).send({message: "Already Logged Out!"})
         const user = await User.findOne({
             where: {refresh_token: token}
         })
@@ -21,7 +22,8 @@ route.delete('/logout', async (req, res) => {
         }
     
     } catch(error) {
-        res.send({error: error.message})
+        console.error('Logout failed:', error.message)
+        res.send({error: true, message: 'Something went wrong'})
     }
 })
 

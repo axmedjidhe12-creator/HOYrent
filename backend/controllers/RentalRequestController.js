@@ -12,6 +12,8 @@ const {
     getNextQueuePosition,
     expireStaleRequests,
     countActiveTenantQueues,
+    closeQueueForRented,
+    withCover,
 } = require('../utils/queueHelpers');
 const {
     canManageAllRentalRequests,
@@ -64,7 +66,7 @@ route.get('/', verifyRoles(Roles?.rental_request_findAllRoles), async (req, res)
             order: [['queue_position', 'ASC'], ['id', 'ASC']],
         });
 
-        res.json(requests);
+        res.json(requests.map(withCover(req)));
     } catch (e) {
         res.json({ error: true, message: e?.message || 'Something went wrong' });
     }
@@ -94,13 +96,8 @@ route.get('/:id', verifyRoles(Roles?.rental_request_findOneRoles), async (req, r
 
         const isTenant = request.tenant_id === req.user.id;
         const isLandlord = request?.RequestProperty?.landlord_id === req.user.id;
-        const perms = req?.user?.permissions || [];
-        const canManage =
-            req?.tenant?.isSuperAdmin ||
-            perms.includes('Manage Rental Queue') ||
-            perms.includes('View Rental Requests');
-
-        if (!isTenant && !isLandlord && !canManage) {
+        // "View Rental Requests" is something every tenant has, so it does not open other people's.
+        if (!isTenant && !isLandlord && !canManageAllRentalRequests(req)) {
             return res.json({ error: true, message: 'You are not authorized!' });
         }
 
@@ -243,6 +240,14 @@ route.put('/status', verifyRoles(Roles?.rental_request_saveRoles), async (req, r
         }
 
         await request.save();
+
+        if (_status === 'accepted' && request.RequestProperty) {
+            await closeQueueForRented(request.RequestProperty, {
+                keepId: request.id,
+                actorId: req.user.id,
+                io: req.app.locals.io,
+            });
+        }
 
         const propertyTitle = request.RequestProperty?.title || 'a property';
         if (_status === 'accepted' || _status === 'rejected') {

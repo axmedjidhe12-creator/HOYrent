@@ -278,7 +278,8 @@ const decrypt = (encryptedText) => {
 
 const port = process.env.PORT || 5000;
 const app = express();
-app.set('trust proxy', 1);
+// Without a proxy in front, X-Forwarded-For is whatever the caller types, so it is not believed.
+app.set('trust proxy', Number(process.env.TRUST_PROXY) || 0);
 
 const limiter = rateLimit({
     windowMs: 1 * 30 * 1000,
@@ -305,7 +306,12 @@ const isAllowedUploadReferer = (referer) => {
     );
 };
 
-const sendUploadFile = (res, filePath) => {
+const sendUploadFile = (res, folderPath, filename) => {
+    // The name arrives decoded, so "..%2F" would otherwise walk out of the upload folder.
+    if (filename !== path.basename(filename) || /[\\/\0]/.test(filename) || filename.startsWith('.')) {
+        return res.status(404).send('File not found');
+    }
+    const filePath = path.join(folderPath, filename);
     fs.stat(filePath, (err) => {
         if (err) {
             res.status(404).send('File not found');
@@ -320,37 +326,14 @@ const sendUploadFile = (res, filePath) => {
     });
 };
 
-app.get('/uploads/common/:filename', (req, res) => {
-    if (!isAllowedUploadReferer(req?.headers?.referer)) {
-        return res.json({ error: true, message: "You are not authorized" });
-    }
-    const filePath = path.join(__dirname, 'files', 'uploads', 'common', req.params.filename);
-    sendUploadFile(res, filePath);
-});
-
-app.get('/uploads/users/profile/:filename', (req, res) => {
-    if (!isAllowedUploadReferer(req?.headers?.referer)) {
-        return res.json({ error: true, message: "You are not authorized" });
-    }
-    const filePath = path.join(__dirname, 'files', 'uploads', 'users', 'profile', req.params.filename);
-    sendUploadFile(res, filePath);
-});
-
-app.get('/uploads/landlords/:filename', (req, res) => {
-    if (!isAllowedUploadReferer(req?.headers?.referer)) {
-        return res.json({ error: true, message: "You are not authorized" });
-    }
-    const filePath = path.join(__dirname, 'files', 'uploads', 'landlords', req.params.filename);
-    sendUploadFile(res, filePath);
-});
-
-app.get('/uploads/properties/:filename', (req, res) => {
-    if (!isAllowedUploadReferer(req?.headers?.referer)) {
-        return res.json({ error: true, message: "You are not authorized" });
-    }
-    const filePath = path.join(__dirname, 'files', 'uploads', 'properties', req.params.filename);
-    sendUploadFile(res, filePath);
-});
+for (const folder of ['common', 'users/profile', 'landlords', 'properties']) {
+    app.get(`/uploads/${folder}/:filename`, (req, res) => {
+        if (!isAllowedUploadReferer(req?.headers?.referer)) {
+            return res.json({ error: true, message: "You are not authorized" });
+        }
+        sendUploadFile(res, path.join(__dirname, 'files', 'uploads', folder), req.params.filename);
+    });
+}
 
 const runMigrations = require('./migrations');
 const seedAllModules = require('./seeds');
@@ -366,7 +349,8 @@ const modelsDir = path.join(__dirname, 'models');
 // The database routes below take no login and change tables, so only this computer may call them.
 const onlyFromThisComputer = (req, res, next) => {
     const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
-    if (local && !req.headers['x-forwarded-for']) return next();
+    // A web page open in this computer's browser is local too, but it always says where it comes from.
+    if (local && !req.headers['x-forwarded-for'] && !req.headers.origin) return next();
     return res.status(403).json({ error: true, message: 'Forbidden' });
 };
 app.use(['/sync-database', '/db-alter', '/sync-and-migration'], onlyFromThisComputer);
@@ -562,15 +546,31 @@ app.post('/db-alter/sync-seed', async (req, res) => {
 app.use(credentials);
 app.use(cors(corsOptions));
 app.use(mobileCredentials);
-app.use(express.static('files'));
+// Logos are sent inside the JSON as pictures, which is why it may be this large.
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '1mb', extended: true }));
 
-app.use(express.json({ limit: '200mb' }));
-app.use(express.urlencoded({ limit: '200mb', extended: true }));
-
-app.use(fileUpload({
+const uploads = fileUpload({
     useTempFiles: true,
-    tempFileDir: './files/uploads/temp',
-}));
+    // Outside `files/`, so a file that is still waiting to be checked is never served.
+    tempFileDir: path.join(__dirname, 'storage', 'tmp'),
+    limits: { fileSize: 10 * 1024 * 1024, files: 20 },
+    abortOnLimit: true,
+    limitHandler: (req, res) => res.status(413).json({ error: true, message: 'File is larger than 10 MB' }),
+});
+
+// Only signed-in people may send files: for anyone else nothing is written to disk.
+app.use((req, res, next) => {
+    if (!req.is('multipart/form-data')) return next();
+    verifyJWT(req, res, () => {
+        res.on('close', () => {
+            for (const file of Object.values(req.files ?? {}).flat()) {
+                if (file?.tempFilePath) fs.rm(file.tempFilePath, { force: true }, () => {});
+            }
+        });
+        uploads(req, res, next);
+    });
+});
 
 const unencryptedRoutes = [
     "/api/user/token/reqtoken",

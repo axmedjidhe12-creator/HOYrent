@@ -277,7 +277,16 @@ route.delete("/", verifyRoles(Roles.user_destroyRoles), async (req,res)=>{
   } catch(e) {}
 })
 
-route.put("/profile/update", uploadFilesProfile(true), async (req, res) => {
+// Settled before any file is touched: the upload step replaces the photo of the account named here.
+const ownProfileOnly = (req, res, next) => {
+  if (!req.body?.id) return res.json({ error: true, message: "You have to pass id" });
+  if (Number(req.body.id) !== Number(req.user.id)) {
+    return res.json({ error: true, message: "You are not authorized!" });
+  }
+  next();
+};
+
+route.put("/profile/update", ownProfileOnly, uploadFilesProfile(true), async (req, res) => {
   try {
     const {
       id,
@@ -288,7 +297,6 @@ route.put("/profile/update", uploadFilesProfile(true), async (req, res) => {
       phone,
       old_password,
       password,
-      role,
       date_of_birth,
       gender,
       about_me,
@@ -296,15 +304,6 @@ route.put("/profile/update", uploadFilesProfile(true), async (req, res) => {
 
     let passwordChanged = false;
     let incorrectOldPassword = false;
-
-    if (!id) {
-      return res.json({ error: true, message: "You have to pass id" });
-    }
-
-    // Users may only update their own profile via this endpoint
-    if (Number(id) !== Number(req.user.id)) {
-      return res.json({ error: true, message: "You are not authorized!" });
-    }
 
     const user = await User.findOne({ where: { id } });
     if (!user) {
@@ -393,7 +392,7 @@ route.put("/profile/update", uploadFilesProfile(true), async (req, res) => {
     if (about_me != null) user.about_me = about_me;
     if (req.userUpload) user.upload_id = req.userUpload;
     if (phone) user.phone = phone;
-    if (role) user.role_id = role;
+    // The role is not read here: nobody chooses their own. It is set in user management.
 
     user.updated_by = req.user.id;
     await user.save();
@@ -695,8 +694,10 @@ route.get("/", verifyRoles(Roles.user_findAllRoles), async (req, res) => {
 route.get("/:id", verifyRoles(Roles.user_findOneRoles), async (req, res) => {
   try {
     const id = req.params.id;
+    const where = { id };
+    if (!req?.tenant?.isSuperAdmin) where.record_client_id = req?.tenant?.clientId ?? null;
     const users = await User.findOne({
-      where: {id: id},
+      where,
       include: [
         {
           model: Permission,
@@ -723,6 +724,7 @@ route.get("/:id", verifyRoles(Roles.user_findOneRoles), async (req, res) => {
         
       ],
     }).then((user) => {
+        if (!user) return res.json({ error: true, message: "User Doesn't Exist" });
         // Merge direct permissions and role permissions
         const directPermissions = user.Permissions?.map(p => p.permission) || [];
         const rolePermissions = user.roles?.Permissions?.map(p => p.permission) || [];

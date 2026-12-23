@@ -352,6 +352,16 @@ route.put('/', discardTempFiles, verifyRoles(Roles?.landlord_saveRoles), async (
             requeued = true;
         }
 
+        // A landlord who was turned down and sends the profile again goes back in the queue.
+        let resubmitted = false;
+        if (isOwner && landlord.verification_status === 'rejected') {
+            landlord.verification_status = 'pending';
+            landlord.rejection_reason = null;
+            landlord.verified_by = null;
+            landlord.verified_at = null;
+            resubmitted = true;
+        }
+
         landlord.updated_by = req.user.id;
         await landlord.save();
         savedKeys.length = 0; // the profile owns the files now
@@ -375,6 +385,25 @@ route.put('/', discardTempFiles, verifyRoles(Roles?.landlord_saveRoles), async (
                         : req.user.id,
                 type: 'landlord_queued',
                 message: 'Your landlord profile was queued for re-verification after document changes.',
+                link: '/landlords',
+                io: req.app.locals.io,
+            });
+        }
+
+        if (resubmitted) {
+            await VerificationLog.create({
+                entity_type: 'landlord',
+                entity_id: landlord.id,
+                action: 'submitted',
+                notes: 'Landlord corrected the profile and sent it for verification again',
+                performed_by: req.user.id,
+                record_client_id: landlord.record_client_id,
+                record_company_id: landlord.record_company_id,
+            });
+            await notifyAdmins({
+                fromUserId: req.user.id,
+                type: 'landlord_pending',
+                message: 'A landlord who was rejected sent the profile again and is pending verification.',
                 link: '/landlords',
                 io: req.app.locals.io,
             });

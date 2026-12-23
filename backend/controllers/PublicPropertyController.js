@@ -92,8 +92,9 @@ route.get('/properties', async (req, res) => {
 
 route.get('/properties/:id', async (req, res) => {
     try {
-        const property = await Property.scope(['nonArchivedActive', 'verified']).findOne({
-            where: { id: req.params.id },
+        // A rented home is no longer listed, but its own page still opens and says that it is rented.
+        const property = await Property.scope(['nonArchivedActive']).findOne({
+            where: { id: req.params.id, is_verified: true, status: { [Op.in]: ['active', 'rented'] } },
             include: [
                 {
                     model: User,

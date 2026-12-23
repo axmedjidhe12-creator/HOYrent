@@ -14,7 +14,7 @@ const { resolveMediaUrl } = require('../../utils/r2Storage');
 route.post('/reqtoken', async (req, res) => {
     const refreshToken = req?.cookies?.rt || req?.body?.token
     const devce = req?.body?.device
-    if(!refreshToken) {
+    if(!refreshToken || typeof refreshToken !== 'string') {
         return res.status(401).send({message: "Unauthorized"});
     }
     const user = await User.findOne({
@@ -49,7 +49,8 @@ route.post('/reqtoken', async (req, res) => {
         ] 
     });
 
-    if(!user) {
+    // A disabled or blocked account gets no new access, even with a token from before.
+    if(!user || !user.active || user.blocked) {
         return res.status(403).send({error: true, message: "You are forbidden"});
     }
 

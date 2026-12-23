@@ -6,7 +6,7 @@ const Property = require('../models/Property');
 const User = require('../models/User');
 const verifyRoles = require('../middlewares/verifyRoles');
 const Roles = require('../roles');
-const { expireStaleRequests, MAX_TENANT_QUEUE_ENTRIES, ACTIVE_TENANT_QUEUE_STATUSES } = require('../utils/queueHelpers');
+const { expireStaleRequests, MAX_TENANT_QUEUE_ENTRIES, ACTIVE_TENANT_QUEUE_STATUSES, withCover } = require('../utils/queueHelpers');
 
 route.get('/my', verifyRoles(Roles?.queue_myRoles), async (req, res) => {
     try {
@@ -22,7 +22,7 @@ route.get('/my', verifyRoles(Roles?.queue_myRoles), async (req, res) => {
                 {
                     model: Property,
                     as: 'RequestProperty',
-                    attributes: ['id', 'title', 'city', 'price', 'currency', 'status', 'is_available'],
+                    attributes: ['id', 'title', 'city', 'price', 'currency', 'status', 'is_available', 'images'],
                 },
             ],
             order: [['queue_position', 'ASC'], ['id', 'ASC']],
@@ -31,7 +31,7 @@ route.get('/my', verifyRoles(Roles?.queue_myRoles), async (req, res) => {
         res.json({
             total: queue.length,
             max: MAX_TENANT_QUEUE_ENTRIES,
-            queue,
+            queue: queue.map(withCover(req)),
         });
     } catch (e) {
         res.json({ error: true, message: e?.message || 'Something went wrong' });

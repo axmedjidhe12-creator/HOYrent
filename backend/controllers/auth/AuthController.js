@@ -11,16 +11,16 @@ const express = require("express");
 const { sendEmailLink, isEmailConfigured } = require("../../middlewares/emailController");
 const route = express.Router();
 require("dotenv").config();
-const fs = require("fs");
 const CryptoJS = require('crypto-js');
 const { buildCompaniesPayload } = require("../../utils/tenantHelpers");
 const { getBrandingForClient } = require("../../utils/brandingHelpers");
-const { FOLDERS, uploadFile, resolveMediaUrl } = require("../../utils/r2Storage");
+const { resolveMediaUrl } = require("../../utils/r2Storage");
 
 const emailAuthEnabled = process.env.EMAIL_AUTH == "true";
 const smsVerificationEnabled = process.env.SMS_VERIFICATION == "true";
 
 const rateLimit = require('express-rate-limit');
+const { ipKeyGenerator } = require('express-rate-limit');
 
 const encrypt = (data, key) => {
   if (!data) return null;
@@ -68,23 +68,42 @@ const parseLoginPayload = (body = {}) => {
 
 const mlek = "1edwrdkjakjfdk";
 
+const tooManyAttempts = (req, res) => {
+  const retryAfter = Math.ceil((req.rateLimit.resetTime - Date.now()) / 60000);
+  res.json({
+    error: true,
+    message: `Too many login attempts. Try again in ${retryAfter} minute${retryAfter > 1 ? "s" : ""}.`
+  });
+};
+
+// Counted by where the request comes from and whose account it is for. Nothing the caller can
+// simply change, such as the device name, is part of the count.
+const loginKey = (req) =>
+  `${ipKeyGenerator(req.ip)}-${String(parseLoginPayload(req.body).userOrEmail || "unknown").trim().toLowerCase()}`;
+
 const loginLimiter = rateLimit({
   windowMs: 5 * 60 * 1000, // 5 minutes
-  max: 5, // limit each combination of username and device to 5 attempts per windowMs
-  keyGenerator: (req) => {
-    const { userOrEmail, device } = parseLoginPayload(req.body);
-    return `${userOrEmail || "unknown"}-${device || "unknown"}`;
-  },
-  handler: (req, res) => {
-    const retryAfter = Math.ceil((req.rateLimit.resetTime - Date.now()) / 60000);
-    res.json({
-      error: true,
-      message: `Too many login attempts. Try again in ${retryAfter} minute${retryAfter > 1 ? "s" : ""}.`
-    });
-  }
+  max: 5, // tries at one account
+  keyGenerator: loginKey,
+  handler: tooManyAttempts,
 });
 
-route.post("/login", loginLimiter, async (req, res) => {
+// Failed tries from one address, so that trying one password on many accounts stops too.
+const loginAddressLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  skipSuccessfulRequests: true,
+  requestWasSuccessful: (req, res) => res.locals.signedIn === true,
+  handler: tooManyAttempts,
+});
+
+const signupLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  handler: (req, res) => res.status(429).json({ error: true, message: "Too many new accounts from here. Try again later." }),
+});
+
+route.post("/login", loginAddressLimiter, loginLimiter, async (req, res) => {
   try {
     const extractedData = parseLoginPayload(req.body);
     // console.log(extractedData);
@@ -139,7 +158,7 @@ route.post("/login", loginLimiter, async (req, res) => {
         .status(401)
         .send({ message: "Incorrect Credentials."+(rateLimitRemaining != "unknown" ? " ( " + rateLimitRemaining + " attempts left )" : "") });
 
-    if(!user?.active) {
+    if(!user?.active || user?.blocked) {
       return res.json({error: true, message: "You account has been disabled."})
     }
     const devices = await Device.findOne({
@@ -156,7 +175,7 @@ route.post("/login", loginLimiter, async (req, res) => {
       await user.save();
       checkDevice = false;
     } else if(String(otp) && device && user?.device_otp != otp && user?.device_otp) {
-      return res.json({error: true, otp: user?.device_otp, message: "Invalid OTP. Please try again."})
+      return res.json({error: true, message: "Invalid OTP. Please try again."})
     }
 
     /*   
@@ -190,7 +209,8 @@ route.post("/login", loginLimiter, async (req, res) => {
       const otp =  Math.floor(100000 + Math.random() * 900000);
       user.device_otp = String(otp);
       await user.save();
-      return res.json({otp: otp, message: "Please verify your device"})
+      // The code is never part of the answer: it would let anyone with the password skip this step.
+      return res.json({message: "Please verify your device"})
     }
 
     // Merge direct permissions and role permissions
@@ -247,7 +267,7 @@ route.post("/login", loginLimiter, async (req, res) => {
     user.save();
     res.cookie("rt", refreshToken, {
       httpOnly: true,
-      secure: false,
+      secure: process.env.NODE_ENV === "production",
       maxAge: convertToMilliseconds(process.env.REFRESH_TOKEN_EXPIRES_IN),
     });
 
@@ -258,13 +278,14 @@ route.post("/login", loginLimiter, async (req, res) => {
       branding,
       message: "Successfully Logged In!",
     };
-    const key = `${userOrEmail}-${device}`;
-    // Reset the rate limit for this key
-    loginLimiter.resetKey(key);
+    res.locals.signedIn = true;
+    // A right password starts the count for this account again.
+    loginLimiter.resetKey(loginKey(req));
     // Proceed with successful login response
     return res.json(responseData);
   } catch (e) {
-    res.json({ error: e.message });
+    console.error("Login failed:", e.message);
+    res.json({ error: true, message: "Something went wrong. Please try again." });
   }
 });
 
@@ -291,54 +312,6 @@ function convertToMilliseconds(timeString) {
       throw new Error("Invalid time unit specified");
   }
 }
-
-route.post("/verify_email", async (req, res) => {
-  const { token } = req.body;
-  if (!token) return res.json({ error: true, message: "Email Not Verified!" });
-  try {
-    const decodedToken = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET, {
-      algorithms: ["HS256"],
-    });
-    const user = await User.findOne({ where: { id: decodedToken.id } });
-    if (user) {
-      user.confirmed = 1;
-      await user.save();
-      if (decodedToken?.device) {
-        await user.createDevice({
-          device: decodedToken.device,
-        });
-      }
-      return res.json({ message: "Email Verified Successfully" });
-    }
-    res.json({ error: true, message: "Token Expired, Try Again Later!" });
-  } catch (e) {
-    res.sendStatus(401);
-  }
-});
-
-route.post("/verify_new_device", async (req, res) => {
-  const { token } = req.body;
-  if (!token) return res.json({ error: true, message: "Device Not Verified!" });
-  try {
-    const decodedToken = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET, {
-      algorithms: ["HS256"],
-    });
-    const user = await User.findOne({ where: { id: decodedToken.id } });
-    if (user) {
-      user.confirmed = 1;
-      await user.save();
-      if (decodedToken?.device) {
-        await user.createDevice({
-          device: decodedToken.device,
-        });
-      }
-      return res.json({ message: "Device Verified Successfully" });
-    }
-    res.json({ error: true, message: "Token Expired, Try Again Later!" });
-  } catch (e) {
-    res.sendStatus(401);
-  }
-});
 
 // Reset links have a key of their own, so one can never pass as an access token.
 const resetSecret = () => `${process.env.ACCESS_TOKEN_SECRET}:reset-password`;
@@ -450,145 +423,6 @@ route.post("/set_new_password", async (req, res) => {
   }
 });
 
-const checkUsernameOrPasswordExist = async (req, res, next) => {
-  try {
-    const { first_name, last_name, username, email } = req.body;
-    const usernameFound = await User.findAll({
-      where: { username: username ?? "" },
-    });
-    if (usernameFound.length > 0) {
-      const { file } = req?.files || {};
-      if (file) {
-        fs.unlink(file.tempFilePath, (err) => {});
-      }
-      return res.json({ error: true, message: "Username Already Exist!" });
-    }
-
-    const emailFound = await User.findAll({
-      where: { email: email ?? "" },
-    });
-    if (emailFound.length > 0) {
-      const { file } = req.files || {};
-      if (file) {
-        fs.unlink(file.tempFilePath, (err) => {});
-      }
-      return res.json({ error: true, message: "Email Already Exist!" });
-    }
-
-    if (!first_name) {
-      const { file } = req.files || {};
-      if (file) {
-        fs.unlink(file.tempFilePath, (err) => {});
-      }
-      return res.json({ error: true, message: "First name is required!" });
-    }
-
-    if (!last_name) {
-      const { file } = req.files || {};
-      if (file) {
-        fs.unlink(file.tempFilePath, (err) => {});
-      }
-      return res.json({ error: true, message: "Last name is required!" });
-    }
-
-    next();
-  } catch (err) {
-    console.log(err);
-  }
-};
-
-const uploadFilesProfile = (update = false) => {
-  return async (req, res, next) => {
-    try {
-      if (!req.files || !req.files.file) {
-        return next();
-      }
-
-      const file = req.files.file;
-      const uploaded = await uploadFile(file, FOLDERS.USER_PROFILE);
-
-      const userUpload = await UserUpload.create({
-        filename: uploaded.filename,
-        mimetype: uploaded.mimetype,
-        size: uploaded.size,
-        filepath: uploaded.filepath,
-        type: uploaded.type,
-      });
-      req.userUpload = userUpload.id;
-
-      next();
-    } catch (err) {
-      return res.status(500).json({ error: true, message: err?.message || "Upload failed" });
-    }
-  };
-};
-
-// route.post(
-//   "/create_account", (req, res) => {
-//     return res.json({message: "create_account"})
-//   }
-// )
-route.post(
-  "/create_account1",
-  checkUsernameOrPasswordExist,
-  uploadFilesProfile(false),
-  async (req, res) => {
-    try {
-      const {
-        first_name,
-        last_name,
-        username,
-        email,
-        phone,
-        password,
-        device,
-        role,
-        date_of_birth,
-        gender,
-        about_me,
-      } = req.body;
-      User.create({
-        //basic
-        first_name: first_name ?? "",
-        last_name: last_name ?? "",
-        username: username ?? "",
-        email: email ?? "",
-        phone: phone ?? "",
-        password: bcrypt.hashSync(password ?? "", 10),
-        upload_id: req.userUpload ?? null,
-        role_id: role == 12 ? 12 : 5,
-        date_of_birth: date_of_birth,
-        gender: gender,
-        // added_by: req.user.id,
-        // updated_by: req.user.id,
-        about_me: about_me ?? "",
-
-        //other
-        active: true,
-        confirmed: false,
-      }).then((user) => {
-        user
-          .createDevice({
-            device: device ?? "",
-          })
-          .then(async (_) => {
-            // Role permissions are inherited at login — do not snapshot them
-            // onto UserPermission or they will stick after role edits.
-            return res.status(200).send({ message: "Successfully Registered" });
-          });
-      });
-    } catch (e) {
-      if (e?.errors?.length > 0 && e?.errors[0]?.message) {
-        return res.json({ error: true, message: e?.errors[0]?.message });
-      } else if (e?.message) {
-        res.json({ error: true, message: e?.message });
-      } else {
-        return res.json({ error: true, message: "Something went wrong" });
-      }
-    }
-  }
-);
-
 // Public self-service signup for tenants and landlords.
 // Tenant -> role_id 4, Landlord -> role_id 3. Role permissions are inherited
 // from the role at login time (see the /login include above), so we only need
@@ -598,7 +432,7 @@ const SIGNUP_ROLES = {
   landlord: 3,
 };
 
-route.post("/register", async (req, res) => {
+route.post("/register", signupLimiter, async (req, res) => {
   try {
     const {
       first_name,
@@ -733,7 +567,7 @@ route.post("/register", async (req, res) => {
     await user.save();
     res.cookie("rt", refreshToken, {
       httpOnly: true,
-      secure: false,
+      secure: process.env.NODE_ENV === "production",
       maxAge: convertToMilliseconds(process.env.REFRESH_TOKEN_EXPIRES_IN),
     });
 
