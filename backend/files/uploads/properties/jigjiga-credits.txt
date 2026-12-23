@@ -1,0 +1,16 @@
+Test pictures from Wikimedia Commons (cropped and resized).
+
+jigjiga-guri-1.jpg — Harghouse7.jpg — jadeer — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Harghouse7.jpg
+jigjiga-guri-2.jpg — ET-Jijiga Somali Region (4).JPG — Soman — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:ET-Jijiga_Somali_Region_(4).JPG
+jigjiga-guri-3.jpg — Harghouse9.jpg — jadeer — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Harghouse9.jpg
+jigjiga-guri-4.jpg — ET-Jijiga Somali Region (7).JPG — Soman — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:ET-Jijiga_Somali_Region_(7).JPG
+jigjiga-guri-5.jpg — Harghouse4.jpg — jadeer — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Harghouse4.jpg
+jigjiga-guri-1b.jpg — Harghouse3.jpg — jadeer — CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Harghouse3.jpg
+jigjiga-guri-2b.jpg — ET-Jijiga Somali Region (3).JPG — Soman — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:ET-Jijiga_Somali_Region_(3).JPG
+
+Pictures supplied by the project owner on 2026-12-22 (screenshots of Somali real-estate adverts; several carry the SomProperty or Boodacadde watermark).
+Test use only in the local database. Ask the owners before any public use.
+jigjiga-set-a-*.jpg -> home 19, b -> 20, c -> 21, d -> 22, e -> 23, f -> 24, g -> 25, h -> 26, i -> 27, j -> 28 (30 files in all)
+Picture a-1 looks computer-generated.
+
+Also on 2026-12-22: homes 1-13 got their own copies of 20 of the pictures above (guri-<home id>-<n>.jpg), same owners and watermarks.
