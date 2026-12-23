@@ -2,17 +2,30 @@
   "expo": {
     "name": "HooyRent",
     "slug": "hooyrent",
-    "version": "1.0.0",
+    "version": "1.1.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
     "android": {
+      "package": "com.hooyrent.app",
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#161C2E",
         "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "runtimeVersion": {
+        "policy": "appVersion"
       }
     },
     "web": {
@@ -20,7 +33,42 @@
     },
     "plugins": [
       "expo-secure-store",
-      "expo-font"
-    ]
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "HooyRent uses the photo you choose as your profile picture.",
+          "cameraPermission": "HooyRent uses the camera to take your profile picture.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#F97316"
+        }
+      ]
+    ],
+    "extra": {
+      "apiUrl": "http://10.1.1.123:4000",
+      "eas": {
+        "projectId": "d61db4f9-4119-474c-ba5f-1bac76a9389d"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/d61db4f9-4119-474c-ba5f-1bac76a9389d"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    }
   }
 }

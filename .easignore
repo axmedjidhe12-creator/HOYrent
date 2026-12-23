@@ -1,0 +1,48 @@
+# What EAS Build uploads for the mobile app: mobile/ and the few website folders
+# it imports. Everything else (backend, documents, .git) stays on this computer.
+# This file replaces .gitignore for EAS, so the secret rules are repeated below.
+/*
+!/mobile
+!/frontend
+/frontend/*
+!/frontend/src
+/frontend/src/*
+!/frontend/src/app
+/frontend/src/app/*
+!/frontend/src/app/slices
+/frontend/src/app/slices/*
+!/frontend/src/app/slices/role
+!/frontend/src/assets
+/frontend/src/assets/*
+!/frontend/src/assets/nav
+!/frontend/src/data
+!/frontend/src/i18n
+!/frontend/src/lib
+!/frontend/src/features
+/frontend/src/features/*
+!/frontend/src/features/landing
+/frontend/src/features/landing/*
+!/frontend/src/features/landing/utils
+
+# Dependencies and generated files
+node_modules
+.expo
+dist
+web-build
+/mobile/android
+/mobile/ios
+
+# Secrets and keys
+.env
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# Logs
+*.log
+.DS_Store

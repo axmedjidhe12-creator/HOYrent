@@ -1,9 +1,11 @@
 import Constants from "expo-constants";
 
-// While developing, the server runs on the same computer that serves the app to the phone.
+// The server's address travels with the app and with every update (`extra.apiUrl` in app.json).
+// EXPO_PUBLIC_API_URL replaces it for one run, e.g. for the browser preview.
 const host = Constants.expoConfig?.hostUri?.split(":")[0];
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL || `http://${host || "localhost"}:4000`;
+export const API_URL =
+  process.env.EXPO_PUBLIC_API_URL || Constants.expoConfig?.extra?.apiUrl || `http://${host || "localhost"}:4000`;
 
 // The server only answers clients without a web address when they identify as the app
 // (backend/middlewares/mobileCredentials.js). This is a label, not a secret.
