@@ -1,5 +1,4 @@
 import { apiSlice } from "@/app/api/apiSlice";
-import { encryptLoginCredentials } from "@/utils/encryption";
 
 export const authApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
@@ -7,7 +6,8 @@ export const authApiSlice = apiSlice.injectEndpoints({
       query: (credentials) => ({
         url: "/api/auth/login",
         method: "POST",
-        body: encryptLoginCredentials(credentials),
+        // The password is encrypted in baseQuery (utils/passwordEncryption.js).
+        body: credentials,
       }),
     }),
     register: builder.mutation({

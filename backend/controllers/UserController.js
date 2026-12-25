@@ -8,7 +8,6 @@ const Activity = require("../models/Activity");
 const Sequelize = require("sequelize");
 const express = require("express");
 const route = express.Router();
-const bcrypt = require("bcrypt");
 const verifyRoles = require("../middlewares/verifyRoles");
 let Roles = require("../roles");
 const e = require("express");
@@ -17,6 +16,7 @@ const Employee = require("../models/Employee");
 const { FOLDERS, uploadFile, deleteObject, resolveMediaUrl } = require("../utils/r2Storage");
 const { replaceUserExtraPermissions } = require("../utils/permissionHelpers");
 const { userChangeError } = require("../utils/userAccess");
+const { hashPassword, verifyPassword, readPasswords } = require("../utils/passwordCrypto");
 
 /**
  * Settled before any file is touched: the upload step replaces the photo of the account named here.
@@ -177,6 +177,7 @@ route.post(
   "/",
   verifyRoles(Roles.user_createRoles),
   guardUserChange({ withTarget: false }),
+  readPasswords("password"),
   checkUsernameOrPasswordExist,
   uploadFilesProfile(false),
   async (req, res) => {
@@ -211,7 +212,7 @@ route.post(
         username: username ?? "",
         email: email ?? "",
         phone: phone ?? "",
-        password: bcrypt.hashSync(password ?? "", 10),
+        password: await hashPassword(password ?? ""),
         upload_id: req.userUpload ?? null,
         role_id: role,
         ...(normalizedDateOfBirth !== undefined
@@ -310,7 +311,7 @@ const ownProfileOnly = (req, res, next) => {
   next();
 };
 
-route.put("/profile/update", ownProfileOnly, uploadFilesProfile(true), async (req, res) => {
+route.put("/profile/update", ownProfileOnly, readPasswords("old_password", "password"), uploadFilesProfile(true), async (req, res) => {
   try {
     const {
       id,
@@ -349,7 +350,7 @@ route.put("/profile/update", ownProfileOnly, uploadFilesProfile(true), async (re
         });
       }
 
-      const isValidUser = await bcrypt.compare(old_password, user.password);
+      const { ok: isValidUser } = await verifyPassword(old_password, user.password);
       if (!isValidUser) {
         return res.json({
           error: true,
@@ -359,7 +360,7 @@ route.put("/profile/update", ownProfileOnly, uploadFilesProfile(true), async (re
         });
       }
 
-      user.password = bcrypt.hashSync(password, 10);
+      user.password = await hashPassword(password);
       passwordChanged = true;
       user.updated_by = req.user.id;
       await user.save();
@@ -434,7 +435,7 @@ route.put("/profile/update", ownProfileOnly, uploadFilesProfile(true), async (re
   }
 });
 
-route.put("/", verifyRoles(Roles.user_saveRoles), guardUserChange({ withTarget: true }), uploadFilesProfile(true), async (req, res) => {
+route.put("/", verifyRoles(Roles.user_saveRoles), guardUserChange({ withTarget: true }), readPasswords("password"), uploadFilesProfile(true), async (req, res) => {
   try {
     const {
       //basic
@@ -509,7 +510,7 @@ route.put("/", verifyRoles(Roles.user_saveRoles), guardUserChange({ withTarget: 
       user.phone = phone
     }
     if (password) {
-      user.password = bcrypt.hashSync(password ?? "", 10)
+      user.password = await hashPassword(password)
     }
 
     user.updated_by = req.user.id;

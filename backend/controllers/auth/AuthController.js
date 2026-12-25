@@ -1,4 +1,3 @@
-const bcrypt = require("bcrypt");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const User = require("../../models/User");
@@ -11,7 +10,7 @@ const express = require("express");
 const { sendEmailLink, isEmailConfigured } = require("../../middlewares/emailController");
 const route = express.Router();
 require("dotenv").config();
-const CryptoJS = require('crypto-js');
+const { hashPassword, verifyPassword, transitKey, readPasswords } = require("../../utils/passwordCrypto");
 const { buildCompaniesPayload } = require("../../utils/tenantHelpers");
 const { getBrandingForClient } = require("../../utils/brandingHelpers");
 const { resolveMediaUrl } = require("../../utils/r2Storage");
@@ -22,38 +21,9 @@ const smsVerificationEnabled = process.env.SMS_VERIFICATION == "true";
 const rateLimit = require('express-rate-limit');
 const { ipKeyGenerator } = require('express-rate-limit');
 
-const encrypt = (data, key) => {
-  if (!data) return null;
-  const encrypted = CryptoJS.AES.encrypt(
-    JSON.stringify(data),
-    key
-  ).toString();
-  return encrypted;
-};
-
-const decrypt = (encryptedText, key) => {
-  if (!encryptedText || !key) return null;
-  try {
-    const bytes = CryptoJS.AES.decrypt(encryptedText, key);
-    const originalText = bytes.toString(CryptoJS.enc.Utf8);
-    return originalText || null;
-  } catch {
-    return null;
-  }
-};
-
+// The password arrives RSA-encrypted from the website (see utils/passwordCrypto.js). The AES
+// "encryption" used before had its key written in the website's code, so it protected nothing.
 const parseLoginPayload = (body = {}) => {
-  if (body.data) {
-    const decryptedData = decrypt(body.data, mlek);
-    if (decryptedData) {
-      try {
-        return JSON.parse(decryptedData);
-      } catch {
-        return {};
-      }
-    }
-  }
-
   if (body.userOrEmail && body.password) {
     return {
       userOrEmail: body.userOrEmail,
@@ -66,7 +36,16 @@ const parseLoginPayload = (body = {}) => {
   return {};
 };
 
-const mlek = "1edwrdkjakjfdk";
+/** The public key and a one-time challenge, for encrypting a password before it is sent. */
+route.get("/password-key", (req, res) => {
+  try {
+    res.set("Cache-Control", "no-store");
+    return res.json(transitKey());
+  } catch (e) {
+    console.error("Password key not available:", e.message);
+    return res.status(500).json({ error: true, message: "Something went wrong. Please try again." });
+  }
+});
 
 const tooManyAttempts = (req, res) => {
   const retryAfter = Math.ceil((req.rateLimit.resetTime - Date.now()) / 60000);
@@ -103,7 +82,7 @@ const signupLimiter = rateLimit({
   handler: (req, res) => res.status(429).json({ error: true, message: "Too many new accounts from here. Try again later." }),
 });
 
-route.post("/login", loginAddressLimiter, loginLimiter, async (req, res) => {
+route.post("/login", loginAddressLimiter, loginLimiter, readPasswords("password"), async (req, res) => {
   try {
     const extractedData = parseLoginPayload(req.body);
     // console.log(extractedData);
@@ -152,7 +131,9 @@ route.post("/login", loginAddressLimiter, loginLimiter, async (req, res) => {
       return res
         .status(401)
         .send({ message: "Incorrect Credentials."+(rateLimitRemaining != "unknown" ? " ( " + rateLimitRemaining + " attempts left )" : "") }); 
-    const isValidUser = await bcrypt.compare(password, user.password);
+    const { ok: isValidUser, upgrade } = await verifyPassword(password, user.password);
+    // A hash from before the encryption is encrypted now: it is saved with the new token below.
+    if (isValidUser && upgrade) user.password = upgrade;
     if (!isValidUser)
       return res
         .status(401)
@@ -399,7 +380,7 @@ async function findUserByResetToken(token) {
   }
 }
 
-route.post("/set_new_password", async (req, res) => {
+route.post("/set_new_password", readPasswords("newPassword"), async (req, res) => {
   try {
     const { newPassword, resetToken } = req.body ?? {};
     const user = await findUserByResetToken(resetToken);
@@ -411,7 +392,7 @@ route.post("/set_new_password", async (req, res) => {
       return res.json({ error: true, message: "Password must be at least 6 characters." });
     }
 
-    user.password = await bcrypt.hash(newPassword, 10);
+    user.password = await hashPassword(newPassword);
     user.reset_password_token = "";
     // Whoever was logged in with the old password has to log in again.
     user.refresh_token = "";
@@ -433,7 +414,7 @@ const SIGNUP_ROLES = {
   landlord: 3,
 };
 
-route.post("/register", signupLimiter, async (req, res) => {
+route.post("/register", signupLimiter, readPasswords("password"), async (req, res) => {
   try {
     const {
       first_name,
@@ -481,7 +462,7 @@ route.post("/register", signupLimiter, async (req, res) => {
       username,
       email,
       phone: phone ?? "",
-      password: bcrypt.hashSync(password, 10),
+      password: await hashPassword(password),
       role_id: roleId,
       record_client_id: 1,
       record_company_id: 1,

@@ -49,7 +49,8 @@ const User = db.define('User', {
         autoIncrement: false,
     },
     password: {
-        type: Sequelize.STRING,
+        // An RSA-encrypted bcrypt hash (utils/passwordCrypto.js), longer than 255 characters.
+        type: Sequelize.STRING(1024),
     },
     about_me: {
         type: Sequelize.TEXT,
