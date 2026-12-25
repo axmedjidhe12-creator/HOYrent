@@ -19,6 +19,7 @@ import {
   Plus,
   Search,
   ShieldCheck,
+  X,
 } from "lucide-react-native";
 
 import { COUNTRIES, DEFAULT_DIAL_CODE, getCountryFlag } from "../../../frontend/src/data/countries";
@@ -32,6 +33,7 @@ import { formatPrice, ListingImage } from "../listings";
 import { isStaff } from "../manage/sections";
 import { useTheme } from "../theme";
 import { Badge, Button, Card, Empty, ErrorAlert, Field, SearchBox, Select, Spinner, StatusBadge, Txt } from "../ui";
+import { UpdateButton } from "../updates";
 import { useData } from "../useData";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -114,6 +116,27 @@ function useLeave(reload) {
       toast(t(result?.message || "Left queue"), { type: "success" });
     } catch (e) {
       toast(t("Could not leave queue"), { type: "error", description: t(e.message) });
+    }
+    reload();
+  };
+}
+
+/** Takes a finished request off the tenant's own list, after asking. The landlord keeps it. */
+function useHide(reload) {
+  const { t } = useLanguage();
+  const { confirm, toast } = useFeedback();
+  return async (entry) => {
+    const agreed = await confirm({
+      title: t("Remove from your list?"),
+      message: t("It will no longer show in your rental requests."),
+      confirmText: t("Remove"),
+    });
+    if (!agreed) return;
+    try {
+      const result = await request("/api/rental-requests/hide", { method: "PUT", body: { id: entry.id } });
+      toast(t(result?.message || "Removed from your list"), { type: "success" });
+    } catch (e) {
+      toast(t("That did not work"), { type: "error", description: t(e.message) });
     }
     reload();
   };
@@ -203,6 +226,7 @@ export function RequestsScreen({ navigation }) {
   const { user } = useAuth();
   const state = useData(user ? "/api/rental-requests" : null);
   const leave = useLeave(state.reload);
+  const hide = useHide(state.reload);
   const [text, setText] = useState("");
   const all = Array.isArray(state.data) ? state.data : [];
   const words = text.trim().toLowerCase();
@@ -231,6 +255,17 @@ export function RequestsScreen({ navigation }) {
                   {entry.RequestProperty?.title ?? "—"}
                 </Txt>
                 <StatusBadge value={entry.status} />
+                {OPEN.includes(entry.status) ? null : (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("Remove from your list")}
+                    hitSlop={10}
+                    onPress={() => hide(entry)}
+                    style={({ pressed }) => [styles.remove, pressed && { backgroundColor: c.border }]}
+                  >
+                    <X size={16} color={c.muted} />
+                  </Pressable>
+                )}
               </View>
               <View style={styles.spread}>
                 <Txt variant="xs" color={c.muted} style={styles.grow}>
@@ -623,6 +658,7 @@ export function ProfileScreen({ navigation }) {
           <Line icon={ShieldCheck} label={t("Privacy & Terms")} onPress={() => navigation.navigate("Privacy")} />
         </Card>
 
+        <UpdateButton />
         {user ? <Button title={t("Log out")} variant="outlineDanger" icon={LogOut} onPress={logout} /> : null}
         <AppVersion />
       </View>
@@ -806,6 +842,7 @@ export function PasswordScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  remove: { width: 26, height: 26, marginTop: -2, marginRight: -4, borderRadius: 13, alignItems: "center", justifyContent: "center" },
   grow: { flex: 1 },
   dimmed: { opacity: 0.65 },
   middle: { alignSelf: "center" },

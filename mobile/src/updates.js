@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { RefreshCw } from "lucide-react-native";
+import { Download, RefreshCw } from "lucide-react-native";
 import * as SecureStore from "expo-secure-store";
 import * as Updates from "expo-updates";
 
@@ -31,6 +31,54 @@ async function fetchLatest() {
   } catch {
     // No internet, or a development run: the next time the app comes forward tries again.
   }
+}
+
+/**
+ * The person brings the newest version in themselves: it looks, downloads and restarts the app.
+ * A version that has already arrived is put in at once.
+ */
+export function UpdateButton() {
+  const { c } = useTheme();
+  const { t } = useLanguage();
+  const { isUpdatePending, isChecking, isDownloading } = Updates.useUpdates();
+  // "latest" once it found nothing newer, "failed" when it could not look.
+  const [found, setFound] = useState("");
+  const [busy, setBusy] = useState(false);
+  if (!Updates.isEnabled) return null;
+
+  const press = async () => {
+    if (isUpdatePending) return restart();
+    setBusy(true);
+    setFound("");
+    try {
+      const { isAvailable } = await Updates.checkForUpdateAsync();
+      if (!isAvailable) return setFound("latest");
+      const { isNew } = await Updates.fetchUpdateAsync();
+      if (isNew) return restart();
+      setFound("latest");
+    } catch {
+      setFound("failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View style={styles.update}>
+      <Button
+        title={t(isUpdatePending ? "Update now" : "Check for updates")}
+        icon={isUpdatePending ? Download : RefreshCw}
+        variant={isUpdatePending ? "primary" : "outline"}
+        busy={busy || isChecking || isDownloading}
+        onPress={press}
+      />
+      {found ? (
+        <Txt variant="xs" color={found === "failed" ? c.danger : c.muted} center>
+          {t(found === "failed" ? "Could not look for updates. Check the internet and try again." : "You have the latest version.")}
+        </Txt>
+      ) : null}
+    </View>
+  );
 }
 
 /** Looks for changes, applies them, and tells the person: a notification, a notice and a line after the restart. */
@@ -121,4 +169,5 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", gap: 10 },
   grow: { flex: 1 },
   actions: { flexDirection: "row", justifyContent: "flex-end", gap: 8 },
+  update: { gap: 6 },
 });

@@ -5,6 +5,7 @@ import { requireOptionalNativeModule } from "expo";
 import { AppState, Platform } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as Notifications from "expo-notifications";
+import * as SecureStore from "expo-secure-store";
 
 import { request } from "./api";
 import { useAuth } from "./auth";
@@ -14,6 +15,8 @@ import { useLanguage } from "./i18n";
 const phone = Platform.OS !== "web";
 const CHANNEL = "default";
 const EVERY_MS = 30000;
+// Shown one by one up to this many; more than that becomes one notification that counts them.
+const MAX_SHOWN = 3;
 
 if (phone) {
   Notifications.setNotificationHandler({
@@ -116,8 +119,17 @@ export async function announce(title, body) {
   }
 }
 
+// The newest notification already shown on this phone, kept for each person.
+const shownKey = (userId) => `hooyrent.notified.${userId}`;
+const readShown = async (userId) => {
+  const value = Number(await SecureStore.getItemAsync(shownKey(userId)).catch(() => null));
+  return Number.isFinite(value) && value > 0 ? value : null;
+};
+const saveShown = (userId, id) => SecureStore.setItemAsync(shownKey(userId), String(id)).catch(() => {});
+
 /**
- * Shows the server's new notifications as the phone's own, while the app is running.
+ * Shows the server's new notifications as the phone's own: those that came while the app was
+ * closed as soon as it opens, and new ones every 30 seconds while it is open.
  * Reaching a closed app would need a push service (Firebase), which is not set up.
  */
 export function useNotificationAlerts() {
@@ -127,23 +139,43 @@ export function useNotificationAlerts() {
 
   useEffect(() => {
     if (!phone || !userId) return undefined;
-    // The newest one already seen: what was there before is not announced.
-    let newest = null;
+    // The newest one already shown. On a phone that has shown nothing yet, every unread one is new.
+    let newest;
     let stopped = false;
+    let looking = false;
     const look = async () => {
+      if (looking) return;
+      looking = true;
       try {
+        if (newest === undefined) newest = await readShown(userId);
         const list = await request("/api/notifications");
         if (stopped || !Array.isArray(list)) return;
-        const fresh = newest === null ? [] : list.filter((item) => item.id > newest && !item.seen);
+        const fresh = list
+          .filter((item) => item.id > (newest ?? 0) && !item.seen)
+          .sort((a, b) => a.id - b.id);
         newest = list.reduce((top, item) => Math.max(top, item.id), newest ?? 0);
-        for (const item of fresh.slice(0, 3)) {
+        await saveShown(userId, newest);
+        if (!fresh.length || !(await Notifications.getPermissionsAsync()).granted) return;
+        const shown = fresh.length > MAX_SHOWN ? fresh.slice(-(MAX_SHOWN - 1)) : fresh;
+        for (const item of shown) {
           await Notifications.scheduleNotificationAsync({
             content: { title: "HooyRent", body: t(item.message) },
             trigger: { channelId: CHANNEL },
           });
         }
+        if (fresh.length > shown.length) {
+          await Notifications.scheduleNotificationAsync({
+            content: {
+              title: "HooyRent",
+              body: t("You have {count} new notifications.").replace("{count}", String(fresh.length)),
+            },
+            trigger: { channelId: CHANNEL },
+          });
+        }
       } catch {
         // No connection: the next look tries again.
+      } finally {
+        looking = false;
       }
     };
     askToNotify().catch(() => {});

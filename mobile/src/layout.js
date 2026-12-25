@@ -15,6 +15,7 @@ import {
   ListOrdered,
   Search,
   UserRound,
+  X,
 } from "lucide-react-native";
 
 import { DOOR_PATH, MARK_PATH } from "../../frontend/src/lib/logoMark";
@@ -170,6 +171,16 @@ function Notifications() {
     }
   };
 
+  // Gone from the list at once; back again if the server could not remove it.
+  const remove = async (item) => {
+    setItems((current) => current?.filter((one) => one.id !== item.id) ?? current);
+    try {
+      await request(`/api/notifications/${item.id}`, { method: "DELETE" });
+    } catch {
+      setItems((current) => (current ? [...current, item].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) : current));
+    }
+  };
+
   return (
     <>
       <Tool icon={Bell} label={t("Notifications")} onPress={show} style={[styles.bell, { backgroundColor: c.card }]}>
@@ -192,10 +203,21 @@ function Notifications() {
             ) : (
               items.map((item) => (
                 <View key={item.id} style={[styles.notice, !item.seen && { backgroundColor: c.mutedSurface }]}>
-                  <Txt variant="sm">{item.message}</Txt>
-                  <Txt variant="xs" color={c.muted}>
-                    {ago(item.createdAt)}
-                  </Txt>
+                  <View style={styles.noticeText}>
+                    <Txt variant="sm">{item.message}</Txt>
+                    <Txt variant="xs" color={c.muted}>
+                      {ago(item.createdAt)}
+                    </Txt>
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("Remove notification")}
+                    hitSlop={10}
+                    onPress={() => remove(item)}
+                    style={({ pressed }) => [styles.noticeRemove, pressed && { backgroundColor: c.border }]}
+                  >
+                    <X size={16} color={c.muted} />
+                  </Pressable>
                 </View>
               ))
             )}
@@ -399,7 +421,9 @@ const styles = StyleSheet.create({
   noticeHead: { padding: 12, borderBottomWidth: 1 },
   noticeList: { maxHeight: 320 },
   noticeEmpty: { paddingVertical: 32 },
-  notice: { paddingHorizontal: 12, paddingVertical: 10, gap: 4 },
+  notice: { flexDirection: "row", alignItems: "flex-start", gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  noticeText: { flex: 1, gap: 4 },
+  noticeRemove: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   bottom: { borderTopWidth: 1, paddingHorizontal: 16, paddingTop: 12, gap: 8 },
   tabArea: { paddingHorizontal: 12, paddingTop: 8 },
   tabBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderWidth: 1, borderRadius: 30, padding: 6 },

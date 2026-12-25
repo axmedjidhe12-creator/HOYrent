@@ -98,6 +98,8 @@ const properties = {
   icon: House,
   show: (user) => can(user, P.property.view),
   path: "/api/properties",
+  // Each home in the list shows its first photo, so it is known at a glance.
+  cover: true,
   // The page that adds a home, offered to whoever the website lets add one.
   create: { screen: "AddHome", title: "Add a home", allowed: (user) => can(user, P.property.add) },
   item: (p, user) => {

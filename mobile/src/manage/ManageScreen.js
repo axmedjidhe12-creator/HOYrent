@@ -1,6 +1,6 @@
 // The dashboard of landlords, staff and administrators: their figures, then their lists.
 import { Pressable, StyleSheet, View } from "react-native";
-import { CreditCard, Plus } from "lucide-react-native";
+import { CreditCard, Plus, ShieldCheck } from "lucide-react-native";
 
 import { useAuth } from "../auth";
 import { useLanguage } from "../i18n";
@@ -83,6 +83,7 @@ export default function ManageScreen({ navigation, back = false }) {
   // A verified landlord sees "Add a home" at once, not only inside Properties.
   const create = sectionOf("properties").create;
   const adds = user?.role === "Landlord" && mine.status === "verified" && create.allowed(user) && !plan.stop;
+  const unverified = Boolean(mine.status) && mine.status !== "verified";
   const header = back ? <BackBar title={t("Dashboard")} onBack={() => goBack(navigation)} /> : <TopBar />;
   const refresh = () => {
     reload();
@@ -106,12 +107,12 @@ export default function ManageScreen({ navigation, back = false }) {
               </Txt>
             </View>
             {adds ? <Button title={t(create.title)} icon={Plus} onPress={() => navigation.navigate(create.screen)} /> : null}
-            {mine.status && mine.status !== "verified" ? (
-              <VerifyNotice
-                status={mine.status}
-                reason={mine.profile?.rejection_reason}
-                onPress={() => navigation.navigate("Verify")}
-              />
+            {/* Until the landlord is verified, the same place leads to the Verify page instead. */}
+            {unverified ? (
+              <>
+                <Button title={t("Verify landlord")} icon={ShieldCheck} onPress={() => navigation.navigate("Verify")} />
+                <VerifyNotice status={mine.status} reason={mine.profile?.rejection_reason} />
+              </>
             ) : null}
             {user.role === "Landlord" && mine.status === "verified" && plan.stop ? (
               <PlanNotice stop={plan.stop} onPress={() => navigation.navigate("Subscription")} />

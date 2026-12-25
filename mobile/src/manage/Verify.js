@@ -44,7 +44,7 @@ const WORDS = {
   },
   pending: {
     title: "Waiting for verification",
-    text: "We are checking your papers. You can add homes once you are verified.",
+    text: "We are checking your papers. Please wait 2–3 hours. You can add homes once you are verified.",
     action: "See status",
     icon: ShieldQuestion,
   },
@@ -378,7 +378,7 @@ export default function VerifyScreen({ navigation }) {
               <StatusBadge value="pending" />
             </View>
             <Txt variant="sm" color={c.muted}>
-              {t("We are checking your papers. You can add homes once you are verified.")}
+              {t("We are checking your papers. Please wait 2–3 hours. You can add homes once you are verified.")}
             </Txt>
             <Button title={t("Back")} variant="outline" onPress={() => goBack(navigation)} />
           </Card>

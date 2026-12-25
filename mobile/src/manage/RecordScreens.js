@@ -153,6 +153,14 @@ export function RecordsScreen({ route, navigation }) {
             label={row.title}
             onPress={() => navigation.navigate("Record", { section: section.key, id: row.id })}
           >
+            {section.cover && row.images?.[0] ? (
+              <Image
+                source={photo(row.images[0])}
+                resizeMode="cover"
+                accessibilityIgnoresInvertColors
+                style={[styles.cover, { backgroundColor: c.mutedSurface }]}
+              />
+            ) : null}
             <View style={styles.titleRow}>
               <View style={styles.grow}>
                 <Txt variant="sm" weight={600}>
@@ -278,6 +286,7 @@ const styles = StyleSheet.create({
   grow: { flex: 1, minWidth: 0 },
   pair: { flexDirection: "row", gap: 8 },
   titleRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  cover: { width: "100%", height: 150, borderRadius: 10 },
   pictures: { gap: 8 },
   picture: { width: 132, height: 99, borderRadius: 10 },
   facts: { paddingVertical: 4, gap: 0 },
