@@ -54,6 +54,12 @@ const RentalRequest = db.define('RentalRequest', {
       type: Sequelize.BOOLEAN,
       defaultValue: false,
    },
+   // The tenant took this finished request off their own list; others still see it.
+   hidden_by_tenant: {
+      type: Sequelize.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+   },
    archived_reason: {
       type: Sequelize.TEXT,
       defaultValue: "",

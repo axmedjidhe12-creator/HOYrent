@@ -46,9 +46,18 @@ const canManageAllRentalRequests = (req) => {
     );
 };
 
+/** The "Own" permissions only ever reach the landlord's own homes and the requests for them. */
+const LANDLORD_PERMISSIONS = [
+    'Add Properties',
+    'Edit Properties',
+    'View Own Properties',
+    'Edit Own Properties',
+    'View Own Requests',
+];
+
 const isLandlordUser = (req) => {
     const perms = req?.user?.permissions || [];
-    return perms.includes('Add Properties') || perms.includes('Edit Properties');
+    return LANDLORD_PERMISSIONS.some((permission) => perms.includes(permission));
 };
 
 const isTenantUser = (req) => {

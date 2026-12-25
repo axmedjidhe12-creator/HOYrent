@@ -79,6 +79,24 @@ route.put("/seen", async (req, res) => {
   }
 });
 
+/** Removes one notification. Only its own reader can, so the id alone is never enough. */
+route.delete("/:id", async (req, res) => {
+  try {
+    const removed = await Notification.destroy({
+      where: { id: req.params.id, to_user: req.user.id },
+    });
+    if (!removed) {
+      return res.json({ error: true, message: "Notification not found" });
+    }
+    return res.json({ message: "Notification removed" });
+  } catch (err) {
+    console.error("DELETE /api/notifications failed:", err?.message || err);
+    return res
+      .status(500)
+      .send({ error: true, message: "Something went wrong" });
+  }
+});
+
 /** Optional admin/system broadcast to a specific user. */
 route.post("/", async (req, res) => {
   try {

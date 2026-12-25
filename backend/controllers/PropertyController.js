@@ -10,7 +10,7 @@ const Roles = require('../roles');
 const { canViewAllProperties } = require('../utils/rentalScopeHelpers');
 const { assertCanAddProperty } = require('../utils/subscriptionHelpers');
 const { FOLDERS, uploadFile, resolveMediaUrl, toObjectKey } = require('../utils/r2Storage');
-const { notifyUser, notifyAdmins } = require('../utils/notificationHelpers');
+const { notifyUser, notifyAdmins, NOTIFY } = require('../utils/notificationHelpers');
 const { closeQueueForRented } = require('../utils/queueHelpers');
 
 const parseJson = (value, fallback = []) => {
@@ -148,6 +148,16 @@ route.get('/', verifyRoles(Roles?.property_findAllRoles), async (req, res) => {
             ],
             order: [['id', 'DESC']],
         });
+
+        // Homes still waiting for verification come first, the newest at the top; then the rejected; the verified last.
+        const rank = (property) =>
+            property.status === 'pending_verification' ? 0 : !property.is_verified ? 1 : 2;
+        properties.sort(
+            (a, b) =>
+                rank(a) - rank(b) ||
+                new Date(b.createdAt) - new Date(a.createdAt) ||
+                b.id - a.id
+        );
 
         res.json(
             properties.map((property) => ({
@@ -340,6 +350,7 @@ route.post('/', verifyRoles(Roles?.property_createRoles), async (req, res) => {
         await notifyAdmins({
             fromUserId: req.user.id,
             type: 'property_pending',
+            permissions: NOTIFY.properties,
             message: `Property "${property.title}" is pending verification.`,
             link: '/properties',
             io: req.app.locals.io,
@@ -468,6 +479,7 @@ route.put('/', verifyRoles(Roles?.property_saveRoles), async (req, res) => {
             await notifyAdmins({
                 fromUserId: req.user.id,
                 type: 'property_pending',
+                permissions: NOTIFY.properties,
                 message: `Property "${property.title}" was changed and is pending verification again.`,
                 link: '/properties',
                 io: req.app.locals.io,

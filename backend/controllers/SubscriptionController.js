@@ -19,7 +19,7 @@ const {
     generateInvoiceNumber,
     addMonths,
 } = require('../utils/subscriptionHelpers');
-const { notifyUser, notifyAdmins } = require('../utils/notificationHelpers');
+const { notifyUser, notifyAdmins, NOTIFY } = require('../utils/notificationHelpers');
 
 const PAYMENT_METHODS = ['bank_transfer', 'mobile_money', 'card_manual', 'cash', 'other'];
 const BILLING_STATUSES = [
@@ -360,6 +360,7 @@ route.post(
             await notifyAdmins({
                 fromUserId: req.user.id,
                 type: 'billing_pending',
+                permissions: NOTIFY.billing,
                 message: `Landlord submitted payment for plan "${plan.name}" (${invoice.invoice_number}). Confirm to activate.`,
                 link: '/subscriptions',
                 io: req.app.locals.io,

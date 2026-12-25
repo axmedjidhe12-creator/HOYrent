@@ -14,6 +14,20 @@ const ADMIN_PERMISSIONS = [
 ];
 
 /**
+ * Who hears about what: only the people whose permission covers that kind of work.
+ * Super Admin hears about all of it.
+ */
+const NOTIFY = {
+  landlords: ['Verify Landlords', 'Manage Verifications'],
+  properties: ['Verify Properties', 'Manage Verifications'],
+  rentalRequests: ['Manage Rental Queue'],
+  billing: ['Manage Subscriptions'],
+};
+
+/** Landlords and tenants are who these notifications are about, never the ones who check them. */
+const PARTY_ROLE_IDS = [3, 4];
+
+/**
  * Create a single in-app notification for one user.
  * Failures are logged and never throw — callers should not break business flows.
  */
@@ -52,7 +66,7 @@ async function notifyUser({
   }
 }
 
-async function findAdminUserIds({ excludeIds = [] } = {}) {
+async function findAdminUserIds({ excludeIds = [], permissions = ADMIN_PERMISSIONS } = {}) {
   const exclude = excludeIds.filter(Boolean).map(Number);
 
   const users = await User.findAll({
@@ -87,17 +101,18 @@ async function findAdminUserIds({ excludeIds = [] } = {}) {
   return users
     .filter((user) => {
       if (Number(user.role_id) === 1) return true;
+      if (PARTY_ROLE_IDS.includes(Number(user.role_id))) return false;
       const perms = [
         ...(user.Permissions || []).map((p) => p.permission),
         ...(user.roles?.Permissions || []).map((p) => p.permission),
       ];
-      return ADMIN_PERMISSIONS.some((p) => perms.includes(p));
+      return permissions.some((p) => perms.includes(p));
     })
     .map((user) => user.id);
 }
 
 /**
- * Notify platform admins (Super Admin + verification/subscription managers).
+ * Notify Super Admin and the staff whose `permissions` cover this kind of work (one of NOTIFY).
  */
 async function notifyAdmins({
   fromUserId = null,
@@ -106,10 +121,12 @@ async function notifyAdmins({
   link = null,
   io = null,
   excludeIds = [],
+  permissions = ADMIN_PERMISSIONS,
 } = {}) {
   try {
     const adminIds = await findAdminUserIds({
       excludeIds: [...excludeIds, fromUserId].filter(Boolean),
+      permissions,
     });
 
     const results = await Promise.all(
@@ -129,4 +146,5 @@ module.exports = {
   notifyAdmins,
   findAdminUserIds,
   ADMIN_PERMISSIONS,
+  NOTIFY,
 };

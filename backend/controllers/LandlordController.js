@@ -9,7 +9,7 @@ const Roles = require('../roles');
 const { canReviewLandlord, landlordListWhere } = require('../utils/rentalScopeHelpers');
 const { resolveMediaUrl } = require('../utils/r2Storage');
 const { getUpload, savePrivateFile, sendPrivateFile, removePrivateFile } = require('../utils/hr/hrFiles');
-const { notifyUser, notifyAdmins } = require('../utils/notificationHelpers');
+const { notifyUser, notifyAdmins, NOTIFY } = require('../utils/notificationHelpers');
 
 const DOCUMENT_FIELDS = ['id_document', 'ownership_document', 'authorization_document'];
 
@@ -134,10 +134,20 @@ route.get('/', verifyRoles(Roles?.landlord_findAllRoles), async (req, res) => {
                     attributes: ['id', 'first_name', 'last_name'],
                 },
             ],
-            order: [['id', 'ASC']],
+            order: [['id', 'DESC']],
         });
 
-        res.json(landlords.map((landlord) => toDocPayload(landlord, req)));
+        // Whoever still waits for an answer comes first, the newest at the top; the verified come last.
+        const STATUS_RANK = { pending: 0, rejected: 1, verified: 3 };
+        const rank = (landlord) => STATUS_RANK[landlord.verification_status] ?? 2;
+        const sorted = [...landlords].sort(
+            (a, b) =>
+                rank(a) - rank(b) ||
+                new Date(b.createdAt) - new Date(a.createdAt) ||
+                b.id - a.id
+        );
+
+        res.json(sorted.map((landlord) => toDocPayload(landlord, req)));
     } catch (e) {
         res.json({ error: true, message: e?.message || 'Something went wrong' });
     }
@@ -278,6 +288,7 @@ route.post('/', discardTempFiles, verifyRoles(Roles?.landlord_createRoles), asyn
         await notifyAdmins({
             fromUserId: req.user.id,
             type: 'landlord_pending',
+            permissions: NOTIFY.landlords,
             message: 'A landlord profile was submitted and is pending verification.',
             link: '/landlords',
             io: req.app.locals.io,
@@ -373,6 +384,7 @@ route.put('/', discardTempFiles, verifyRoles(Roles?.landlord_saveRoles), async (
             await notifyAdmins({
                 fromUserId: req.user.id,
                 type: 'landlord_pending',
+                permissions: NOTIFY.landlords,
                 message: 'A verified landlord updated documents and needs re-verification.',
                 link: '/landlords',
                 io: req.app.locals.io,
@@ -403,6 +415,7 @@ route.put('/', discardTempFiles, verifyRoles(Roles?.landlord_saveRoles), async (
             await notifyAdmins({
                 fromUserId: req.user.id,
                 type: 'landlord_pending',
+                permissions: NOTIFY.landlords,
                 message: 'A landlord who was rejected sent the profile again and is pending verification.',
                 link: '/landlords',
                 io: req.app.locals.io,

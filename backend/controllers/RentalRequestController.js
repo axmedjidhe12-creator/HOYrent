@@ -19,7 +19,7 @@ const {
     canManageAllRentalRequests,
     isLandlordUser,
 } = require('../utils/rentalScopeHelpers');
-const { notifyUser, notifyAdmins } = require('../utils/notificationHelpers');
+const { notifyUser, notifyAdmins, NOTIFY } = require('../utils/notificationHelpers');
 
 route.get('/', verifyRoles(Roles?.rental_request_findAllRoles), async (req, res) => {
     try {
@@ -34,6 +34,7 @@ route.get('/', verifyRoles(Roles?.rental_request_findAllRoles), async (req, res)
                 // Landlord sees requests for their properties only.
             } else {
                 where.tenant_id = req.user.id;
+                where.hidden_by_tenant = false;
             }
         } else if (req.query.tenant_id) {
             where.tenant_id = req.query.tenant_id;
@@ -170,6 +171,7 @@ route.post('/', verifyRoles(Roles?.rental_request_createRoles), async (req, res)
         await notifyAdmins({
             fromUserId: req.user.id,
             type: 'rental_request_pending',
+            permissions: NOTIFY.rentalRequests,
             message: `New rental request for "${property.title}".`,
             link: '/rental-requests',
             io: req.app.locals.io,
@@ -182,6 +184,31 @@ route.post('/', verifyRoles(Roles?.rental_request_createRoles), async (req, res)
             queue_position,
             expires_at,
         });
+    } catch (e) {
+        res.json({ error: true, message: e?.message || 'Something went wrong' });
+    }
+});
+
+/** The tenant takes a finished request off their own list. One still in the queue is left or cancelled first. */
+route.put('/hide', verifyRoles(Roles?.rental_request_saveRoles), async (req, res) => {
+    try {
+        const { id } = req.body || {};
+        if (!id) {
+            return res.json({ error: true, message: 'Id is required' });
+        }
+
+        const request = await RentalRequest.findOne({ where: { id, tenant_id: req.user.id } });
+        if (!request) {
+            return res.json({ error: true, message: 'Rental request not found' });
+        }
+        if (['pending', 'under_review'].includes(request.status)) {
+            return res.json({ error: true, message: 'Leave the queue before removing this request' });
+        }
+
+        request.hidden_by_tenant = true;
+        request.updated_by = req.user.id;
+        await request.save();
+        return res.json({ message: 'Removed from your list' });
     } catch (e) {
         res.json({ error: true, message: e?.message || 'Something went wrong' });
     }
