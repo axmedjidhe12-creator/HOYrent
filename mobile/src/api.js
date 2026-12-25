@@ -1,4 +1,5 @@
 import { API_URL, APP_HEADERS } from "./config";
+import { sealPasswords } from "./passwords";
 
 const TIMEOUT_MS = 15000;
 export const UNREACHABLE =
@@ -102,13 +103,24 @@ export async function upload(path, form, method = "PUT") {
   });
 }
 
+/** The server's public key and a one-time challenge, for encrypting a password before it is sent. */
+async function passwordKey() {
+  const { status, data } = await send("/api/auth/password-key");
+  if (status !== 200) throw new Error("Something went wrong");
+  return data;
+}
+
 /** Calls the server and returns its data, or throws with the server's message. */
 export async function request(path, options = {}) {
-  let { status, data } = await send(path, { ...options, token: session?.accessToken });
+  // Passwords are encrypted for each attempt: a challenge works only once.
+  const attempt = async () =>
+    send(path, { ...options, body: await sealPasswords(path, options.body, passwordKey), token: session?.accessToken });
+
+  let { status, data } = await attempt();
 
   // 403: the access token has expired. 401: none yet, because only the refresh token is stored.
   if ((status === 401 || status === 403) && session) {
-    if (await refresh()) ({ status, data } = await send(path, { ...options, token: session.accessToken }));
+    if (await refresh()) ({ status, data } = await attempt());
   }
 
   if (status >= 400 || data?.error) {
