@@ -13,6 +13,7 @@ import {
 
 import {
   useGetRentalRequestsQuery,
+  useHideRentalRequestMutation,
   useUpdateRentalRequestStatusMutation,
 } from "@/features/rental-requests/api/rentalRequestsApiSlice";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -38,13 +39,15 @@ export default function RentalRequestsPage() {
   const currentUser = useSelector(selectCurrentUser);
   const { data: requestsData, isLoading, isError } = useGetRentalRequestsQuery();
   const [updateStatus] = useUpdateRentalRequestStatusMutation();
+  const [hideRequest] = useHideRentalRequestMutation();
   const { canAccess, isSuperAdmin } = usePermissions();
 
   const canManageAll =
     isSuperAdmin ||
     canAccess(["Manage Rental Queue", "Manage Verifications", "Manage Clients"]);
   const isLandlordView =
-    !canManageAll && canAccess(["Add Properties", "Edit Properties"]);
+    !canManageAll &&
+    canAccess(["Add Properties", "Edit Properties", "View Own Properties", "Edit Own Properties", "View Own Requests"]);
   const isTenantView =
     !canManageAll && !isLandlordView && canAccess(["Submit Rental Request"]);
 
@@ -54,6 +57,7 @@ export default function RentalRequestsPage() {
       "Submit Rental Request",
       "Manage Rental Queue",
       "View Queue",
+      "View Own Requests",
     ]),
     manage: canAccess(["Manage Rental Queue", "View Rental Requests"]),
     cancel: canAccess(["Submit Rental Request", "Manage Rental Queue"]),
@@ -84,6 +88,28 @@ export default function RentalRequestsPage() {
       toast.success(result?.message || "Request updated");
     } catch (err) {
       toast.error("Could not update request", {
+        description: err?.data?.message || err?.message || "Please try again.",
+      });
+    }
+  };
+
+  // Off the tenant's own list only, after asking. A request still in the queue is cancelled first.
+  const handleHide = async (request) => {
+    const agreed = await confirmAction({
+      title: "Remove from your list?",
+      description: "It will no longer show in your rental requests.",
+      action: "Remove",
+    });
+    if (!agreed) return;
+    try {
+      const result = await hideRequest(request.id).unwrap();
+      if (result?.error) {
+        toast.error("Could not remove request", { description: result?.message });
+        return;
+      }
+      toast.success(result?.message || "Removed from your list");
+    } catch (err) {
+      toast.error("Could not remove request", {
         description: err?.data?.message || err?.message || "Please try again.",
       });
     }
@@ -179,8 +205,23 @@ export default function RentalRequestsPage() {
         cell: ({ row }) => {
           const request = row.original;
           const active = ["pending", "under_review"].includes(request.status);
+          const removable =
+            isTenantView && !active && Number(request.tenant_id) === Number(currentUserId);
           return (
-            <div className="flex justify-end">
+            <div className="flex items-center justify-end gap-1">
+              {removable ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-8 text-muted-foreground"
+                  aria-label="Remove from your list"
+                  title="Remove from your list"
+                  onClick={() => handleHide(request)}
+                >
+                  <XIcon className="size-4" />
+                </Button>
+              ) : null}
               <DropdownMenu>
                 <RowMenuTrigger />
                 <DropdownMenuContent align="end">
@@ -252,7 +293,7 @@ export default function RentalRequestsPage() {
     }
 
     return baseColumns;
-  }, [access.cancel, access.manage, access.view, dispatch, isTenantView, navigate]);
+  }, [access.cancel, access.manage, access.view, currentUserId, dispatch, isTenantView, navigate]);
 
   if (isError || requestsData?.error) {
     return (

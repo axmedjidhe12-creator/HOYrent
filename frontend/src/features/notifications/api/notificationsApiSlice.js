@@ -18,6 +18,13 @@ export const notificationsApiSlice = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Notifications"],
     }),
+    deleteNotification: builder.mutation({
+      query: (id) => ({
+        url: `/api/notifications/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Notifications"],
+    }),
   }),
 });
 
@@ -25,4 +32,5 @@ export const {
   useGetNotificationsQuery,
   useGetUnreadNotificationCountQuery,
   useMarkNotificationsSeenMutation,
+  useDeleteNotificationMutation,
 } = notificationsApiSlice;

@@ -158,6 +158,8 @@ export default function AppRouter() {
                   "Add Properties",
                   "Edit Properties",
                   "Verify Properties",
+                  "View Own Properties",
+                  "Edit Own Properties",
                 ]}
               >
                 <PropertiesPage />
@@ -182,6 +184,8 @@ export default function AppRouter() {
                   "Add Properties",
                   "Edit Properties",
                   "Verify Properties",
+                  "View Own Properties",
+                  "Edit Own Properties",
                 ]}
               >
                 <PropertyDetailPage />
@@ -191,7 +195,7 @@ export default function AppRouter() {
           <Route
             path="/properties/edit"
             element={
-              <PermissionGuard permissions={["Edit Properties", "Add Properties"]}>
+              <PermissionGuard permissions={["Edit Properties", "Add Properties", "Edit Own Properties"]}>
                 <EditPropertyPage />
               </PermissionGuard>
             }
@@ -205,6 +209,7 @@ export default function AppRouter() {
                   "Submit Rental Request",
                   "Manage Rental Queue",
                   "View Queue",
+                  "View Own Requests",
                 ]}
               >
                 <RentalRequestsPage />

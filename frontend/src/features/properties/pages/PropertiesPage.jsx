@@ -51,17 +51,19 @@ export default function PropertiesPage() {
   const isLandlordView =
     !isSuperAdmin &&
     !canAccess(["Verify Properties", "Manage Verifications", "Manage Clients"]) &&
-    canAccess(["Add Properties", "Edit Properties"]);
+    canAccess(["Add Properties", "Edit Properties", "View Own Properties", "Edit Own Properties"]);
 
   const access = {
     add: canAccess(["Add Properties"]),
-    edit: canAccess(["Edit Properties", "Add Properties"]),
+    edit: canAccess(["Edit Properties", "Add Properties", "Edit Own Properties"]),
     delete: canAccess(["Delete Properties", "Edit Properties"]),
     view: canAccess([
       "View Properties",
       "Add Properties",
       "Edit Properties",
       "Verify Properties",
+      "View Own Properties",
+      "Edit Own Properties",
     ]),
   };
 

@@ -21,6 +21,9 @@ export function isTenantApplicant(canAccess, isSuperAdmin) {
       "View Properties",
       "Add Properties",
       "Edit Properties",
+      "View Own Properties",
+      "Edit Own Properties",
+      "View Own Requests",
     ])
   );
 }

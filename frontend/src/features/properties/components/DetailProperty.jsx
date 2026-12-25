@@ -50,10 +50,18 @@ export default function DetailProperty({ propertyId }) {
   const { canAccess } = usePermissions();
   const canVerify = canAccess(["Verify Properties", "Manage Verifications"]);
   const canApply = canAccess(["Submit Rental Request"]);
-  const canViewQueue = canAccess(["View Queue", "Manage Rental Queue", "View Properties"]);
+  const canViewQueue = canAccess(["View Queue", "Manage Rental Queue", "View Properties", "View Own Requests"]);
   const isTenantApplicant =
     canApply &&
-    !canAccess(["View Properties", "Add Properties", "Edit Properties", "Manage Rental Queue"]);
+    !canAccess([
+      "View Properties",
+      "Add Properties",
+      "Edit Properties",
+      "Manage Rental Queue",
+      "View Own Properties",
+      "Edit Own Properties",
+      "View Own Requests",
+    ]);
 
   const {
     data: property,

@@ -29,6 +29,15 @@ export const rentalRequestsApiSlice = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["RentalRequests", "Queue", "Properties", "AdminDashboard"],
     }),
+    // The tenant takes a finished request off their own list; the landlord still sees it.
+    hideRentalRequest: builder.mutation({
+      query: (id) => ({
+        url: "/api/rental-requests/hide",
+        method: "PUT",
+        body: { id },
+      }),
+      invalidatesTags: ["RentalRequests"],
+    }),
   }),
 });
 
@@ -37,4 +46,5 @@ export const {
   useGetRentalRequestQuery,
   useCreateRentalRequestMutation,
   useUpdateRentalRequestStatusMutation,
+  useHideRentalRequestMutation,
 } = rentalRequestsApiSlice;

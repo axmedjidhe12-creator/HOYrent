@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { BellIcon, CheckCheckIcon } from "lucide-react";
+import { BellIcon, CheckCheckIcon, XIcon } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import {
   useGetNotificationsQuery,
   useGetUnreadNotificationCountQuery,
   useMarkNotificationsSeenMutation,
+  useDeleteNotificationMutation,
 } from "@/features/notifications/api/notificationsApiSlice";
 
 function formatTime(value) {
@@ -38,6 +39,7 @@ export function NotificationBell() {
     refetchOnFocus: true,
   });
   const [markSeen, { isLoading: marking }] = useMarkNotificationsSeenMutation();
+  const [deleteNotification] = useDeleteNotificationMutation();
 
   const unreadCount = unreadData?.count ?? 0;
   const items = Array.isArray(notifications) ? notifications : [];
@@ -114,20 +116,38 @@ export function NotificationBell() {
                 <DropdownMenuItem
                   key={notification.id}
                   className={cn(
-                    "flex cursor-pointer flex-col items-start gap-1 rounded-none px-3 py-2.5 whitespace-normal",
+                    "flex cursor-pointer items-start gap-2 rounded-none px-3 py-2.5 whitespace-normal",
                     !notification.seen && "bg-muted/50"
                   )}
                   onClick={() => handleClick(notification)}
                 >
-                  <span className="text-sm leading-snug">
-                    {notification.message}
+                  <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                    <span className="text-sm leading-snug">
+                      {notification.message}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {formatTime(notification.createdAt)}
+                      {notification.from
+                        ? ` · ${notification.from.first_name || ""} ${notification.from.last_name || ""}`.trim()
+                        : ""}
+                    </span>
                   </span>
-                  <span className="text-xs text-muted-foreground">
-                    {formatTime(notification.createdAt)}
-                    {notification.from
-                      ? ` · ${notification.from.first_name || ""} ${notification.from.last_name || ""}`.trim()
-                      : ""}
-                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="-mr-1 size-7 shrink-0 text-muted-foreground"
+                    aria-label="Remove notification"
+                    title="Remove notification"
+                    onClick={(e) => {
+                      // Removes it without opening its link or closing the list.
+                      e.preventDefault();
+                      e.stopPropagation();
+                      deleteNotification(notification.id);
+                    }}
+                  >
+                    <XIcon className="size-3.5" />
+                  </Button>
                 </DropdownMenuItem>
               ))}
             </div>

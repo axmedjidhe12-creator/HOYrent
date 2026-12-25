@@ -12,11 +12,11 @@ export const rental_management = {
   //#region Start of Property Permissions
   property: {
     // Management list (/properties) — not for tenant "View Verified Properties"
-    view: ["View Properties", "Add Properties", "Edit Properties", "Verify Properties"],
+    view: ["View Properties", "Add Properties", "Edit Properties", "Verify Properties", "View Own Properties", "Edit Own Properties"],
     // Detail can be opened from Browse (verified) or management
-    detail: ["View Properties", "View Verified Properties", "Add Properties", "Edit Properties", "Verify Properties"],
+    detail: ["View Properties", "View Verified Properties", "Add Properties", "Edit Properties", "Verify Properties", "View Own Properties", "Edit Own Properties"],
     add: ["Add Properties"],
-    edit: ["Edit Properties", "Add Properties"],
+    edit: ["Edit Properties", "Add Properties", "Edit Own Properties"],
     delete: ["Delete Properties", "Edit Properties"],
     verify: ["Verify Properties", "Manage Verifications"],
     // Tenant browse catalog
@@ -26,8 +26,8 @@ export const rental_management = {
 
   //#region Start of Rental Request Permissions
   rentalRequest: {
-    view: ["View Rental Requests", "Submit Rental Request", "Manage Rental Queue", "View Queue"],
-    detail: ["View Rental Requests", "Submit Rental Request", "Manage Rental Queue", "View Queue"],
+    view: ["View Rental Requests", "Submit Rental Request", "Manage Rental Queue", "View Queue", "View Own Requests"],
+    detail: ["View Rental Requests", "Submit Rental Request", "Manage Rental Queue", "View Queue", "View Own Requests"],
     add: ["Submit Rental Request"],
     edit: ["Manage Rental Queue", "View Rental Requests", "Submit Rental Request"],
   },
