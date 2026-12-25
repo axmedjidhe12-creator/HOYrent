@@ -9,7 +9,7 @@ const verifyRoles = require('../middlewares/verifyRoles');
 const Roles = require('../roles');
 const { canViewAllProperties } = require('../utils/rentalScopeHelpers');
 const { assertCanAddProperty } = require('../utils/subscriptionHelpers');
-const { FOLDERS, uploadFile, resolveMediaUrl } = require('../utils/r2Storage');
+const { FOLDERS, uploadFile, resolveMediaUrl, toObjectKey } = require('../utils/r2Storage');
 const { notifyUser, notifyAdmins } = require('../utils/notificationHelpers');
 const { closeQueueForRented } = require('../utils/queueHelpers');
 
@@ -68,6 +68,50 @@ const withImageUrls = (req, images) =>
         ...item,
         filepath: resolveMediaUrl(item?.filepath, req),
     }));
+
+/**
+ * The photos a landlord keeps when editing a home. Only photos the home already has can be kept,
+ * so a link to a picture somewhere else, or to another home's photo, never becomes one of its photos.
+ * The stored entry is kept, not what the browser sent back. Returns null when one is not the home's.
+ */
+const keptImages = (sent, stored) => {
+    const byKey = new Map(parseJson(stored).map((image) => [toObjectKey(image?.filepath), image]));
+    const kept = [];
+    for (const image of parseJson(sent)) {
+        const key = toObjectKey(typeof image === 'string' ? image : image?.filepath);
+        const own = key ? byKey.get(key) : null;
+        if (!own) return null;
+        if (!kept.includes(own)) kept.push(own);
+    }
+    return kept;
+};
+
+const imageKeys = (images) => parseJson(images).map((image) => toObjectKey(image?.filepath)).sort().join('\n');
+
+const sameText = (a, b) => String(a ?? '').trim() === String(b ?? '').trim();
+const sameNumber = (a, b) => toNumberOrNull(a) === toNumberOrNull(b);
+
+/** What tenants are shown about a home, and so what an inspector has checked. */
+const LISTING_FIELDS = [
+    ['title', sameText],
+    ['description', sameText],
+    ['address', sameText],
+    ['city', sameText],
+    ['stateprovince', sameText],
+    ['country', sameText],
+    ['zippostal_code', sameText],
+    ['price', sameNumber],
+    ['currency', sameText],
+    ['bedrooms', sameNumber],
+    ['bathrooms', sameNumber],
+    ['area_sqm', sameNumber],
+    ['property_type', sameText],
+    ['amenities', (a, b) => JSON.stringify(parseJson(a)) === JSON.stringify(parseJson(b))],
+    ['images', (a, b) => imageKeys(a) === imageKeys(b)],
+];
+
+const listingChanged = (before, property) =>
+    LISTING_FIELDS.some(([field, same]) => !same(before[field], property[field]));
 
 const canManageProperty = (req, property) => {
     if (req?.tenant?.isSuperAdmin) return true;
@@ -231,7 +275,6 @@ route.post('/', verifyRoles(Roles?.property_createRoles), async (req, res) => {
             _area_sqm,
             _property_type,
             _amenities,
-            _images,
         } = req.body;
 
         if (!_title) {
@@ -241,13 +284,13 @@ route.post('/', verifyRoles(Roles?.property_createRoles), async (req, res) => {
         if (rent == null || rent <= 0) {
             return res.json({ error: true, message: 'Monthly Rent is required' });
         }
-        const photoError = imageCountError(parseJson(_images).length + countUploads(req.files));
+        // A new home has no photos yet: every one of them is uploaded and checked here.
+        const photoError = imageCountError(countUploads(req.files));
         if (photoError) {
             return res.json({ error: true, message: photoError });
         }
 
-        let images = parseJson(_images);
-        images = [...images, ...(await uploadPropertyFiles(req.files))];
+        const images = await uploadPropertyFiles(req.files);
 
         const property = await Property.create({
             landlord_id: req.user.id,
@@ -345,6 +388,21 @@ route.put('/', verifyRoles(Roles?.property_saveRoles), async (req, res) => {
         }
 
         const wasRented = property.status === 'rented';
+        // A copy: without includes, get({ plain: true }) hands back the very object the edits change.
+        const before = { ...property.get({ plain: true }) };
+
+        // Checked before anything is uploaded: a refused edit leaves no files behind.
+        const kept = _images != null ? keptImages(_images, property.images) : parseJson(property.images);
+        if (!kept) {
+            return res.json({ error: true, message: 'Only photos this home already has can be kept' });
+        }
+        if (_images != null || countUploads(req.files)) {
+            // Only a change to the photographs is held to the 3 to 12: marking a home rented is not.
+            const photoError = imageCountError(kept.length + countUploads(req.files));
+            if (photoError) {
+                return res.json({ error: true, message: photoError });
+            }
+        }
 
         if (_title != null) property.title = _title;
         if (_description != null) property.description = _description;
@@ -370,17 +428,21 @@ route.put('/', verifyRoles(Roles?.property_saveRoles), async (req, res) => {
             }
         }
 
-        // Only a change to the photographs is held to the 3 to 12: marking a home rented is not.
-        if (_images != null || countUploads(req.files)) {
-            const photoError = imageCountError(parseJson(_images ?? property.images).length + countUploads(req.files));
-            if (photoError) {
-                return res.json({ error: true, message: photoError });
-            }
-        }
         const uploaded = await uploadPropertyFiles(req.files);
         if (_images != null || uploaded.length) {
-            const images = [...parseJson(_images ?? property.images), ...uploaded];
-            property.images = JSON.stringify(images);
+            property.images = JSON.stringify([...kept, ...uploaded]);
+        }
+
+        // What an inspector approved is what tenants see: a changed listing is checked again.
+        // Administrators verify homes themselves, so their edits need no second look.
+        const alreadyWaiting =
+            before.status === 'pending_verification' || (before.status === 'rented' && !before.is_verified);
+        const review = !req?.tenant?.isSuperAdmin && !alreadyWaiting && listingChanged(before, property);
+        if (review) {
+            property.is_verified = false;
+            property.rejection_reason = null;
+            // A rented home stays rented: only its listing waits for the inspector.
+            if (property.status !== 'rented') property.status = 'pending_verification';
         }
 
         property.updated_by = req.user.id;
@@ -390,7 +452,29 @@ route.put('/', verifyRoles(Roles?.property_saveRoles), async (req, res) => {
             await closeQueueForRented(property, { actorId: req.user.id, io: req.app.locals.io });
         }
 
-        return res.json({ message: 'Successfully Updated' });
+        if (review) {
+            await VerificationLog.create({
+                entity_type: 'property',
+                entity_id: property.id,
+                action: 'submitted',
+                notes: before.is_verified
+                    ? 'Verified property changed by its landlord; submitted for verification again'
+                    : 'Property changed by its landlord; submitted for verification again',
+                performed_by: req.user.id,
+                record_client_id: property.record_client_id,
+                record_company_id: property.record_company_id,
+            });
+
+            await notifyAdmins({
+                fromUserId: req.user.id,
+                type: 'property_pending',
+                message: `Property "${property.title}" was changed and is pending verification again.`,
+                link: '/properties',
+                io: req.app.locals.io,
+            });
+        }
+
+        return res.json({ message: 'Successfully Updated', review });
     } catch (e) {
         res.json({ error: true, message: e?.message || 'Something went wrong' });
     }
@@ -420,7 +504,8 @@ route.put('/verify', verifyRoles(Roles?.property_verifyRoles), async (req, res) 
 
         if (_status === 'verified') {
             property.is_verified = true;
-            property.status = 'active';
+            // A rented home that was checked again after a change is still rented.
+            if (property.status !== 'rented') property.status = 'active';
             property.rejection_reason = null;
         } else {
             property.is_verified = false;

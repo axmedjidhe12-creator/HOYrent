@@ -11,12 +11,39 @@ const route = express.Router();
 const bcrypt = require("bcrypt");
 const verifyRoles = require("../middlewares/verifyRoles");
 let Roles = require("../roles");
-const fs = require('fs');
 const e = require("express");
 const Device = require("../models/Device");
 const Employee = require("../models/Employee");
 const { FOLDERS, uploadFile, deleteObject, resolveMediaUrl } = require("../utils/r2Storage");
 const { replaceUserExtraPermissions } = require("../utils/permissionHelpers");
+const { userChangeError } = require("../utils/userAccess");
+
+/**
+ * Settled before any file is touched: the upload step replaces the photo of the account named here.
+ * `withTarget` when the request names an existing account by its id.
+ */
+const guardUserChange = ({ withTarget }) => async (req, res, next) => {
+  try {
+    let target = null;
+    if (withTarget) {
+      if (!req.body?.id) return res.json({ error: true, message: "You have to pass id" });
+      target = await User.findOne({ where: { id: req.body.id } });
+      if (!target) return res.json({ error: true, message: "User Doesn't Exist" });
+    }
+    const message = await userChangeError(req, {
+      target,
+      roleId: req.body?.role,
+      permissionIds: req.body?.permissions,
+    });
+    // Answered like verifyRoles: the website takes a 403 to mean the sign-in has expired.
+    if (message) return res.json({ error: true, message });
+    req.targetUser = target;
+    next();
+  } catch (err) {
+    console.error("User access check failed:", err?.message || err);
+    return res.status(500).json({ error: true, message: "Something went wrong" });
+  }
+};
 
 function normalizeDateOfBirth(value) {
   if (value == null || value === "") return undefined;
@@ -30,38 +57,28 @@ function normalizeDateOfBirth(value) {
 const checkUsernameOrPasswordExist = async (req, res, next) => {
   try {
     const { first_name, last_name, username, email } = req.body;
+    // A photo sent along waits in the temporary folder, which is emptied when the answer is sent.
     const usernameFound = await User.findAll({
       where: { username: username ?? "" },
     });
     if (usernameFound.length > 0) {
-      const { file } = req.files;
-      fs.unlink(file.tempFilePath, (err) => {})
       return res.send({ error: true, message: "Username Already Exist!" });
     }
 
-    const emailFound = await User.findAll({
-      where: { email: email ?? "" },
-    });
-    // if (emailFound.length > 0) {
-    //   const { file } = req.files;
-    //   fs.unlink(file.tempFilePath, (err) => {})
-    //   return res.send({ error: true, message: "Email Already Exist!" });
-    // }
-
     if (!first_name) {
-      const { file } = req.files;
-      fs.unlink(file.tempFilePath, (err) => {})
       return res.send({ error: true, message: "First name is required!" });
     }
 
     if (!last_name) {
-      const { file } = req.files;
-      fs.unlink(file.tempFilePath, (err) => {})
       return res.send({ error: true, message: "Last name is required!" });
     }
 
     next();
-  } catch (err) {}
+  } catch (err) {
+    // Without an answer here the request would wait forever.
+    console.error("User check failed:", err?.message || err);
+    return res.status(500).json({ error: true, message: "Something went wrong" });
+  }
 };
 
 const deleteFile = async (id) => {
@@ -159,6 +176,7 @@ const uploadFilesProfile = (update = false) => {
 route.post(
   "/",
   verifyRoles(Roles.user_createRoles),
+  guardUserChange({ withTarget: false }),
   checkUsernameOrPasswordExist,
   uploadFilesProfile(false),
   async (req, res) => {
@@ -210,8 +228,16 @@ route.post(
         active: active === true || active === "true",
         confirmed: confirmed === true || confirmed === "true",
 
-        record_client_id: req?.body?.record_client_id ?? req?.user?.client ?? req?.tenant?.clientId,
-        record_company_id: req?.body?.record_company_id ?? req?.user?.company ?? req?.tenant?.companyId,
+        // Only a super administrator places an account in another client or company.
+        ...(req?.tenant?.isSuperAdmin
+          ? {
+              record_client_id: req?.body?.record_client_id ?? req?.user?.client ?? req?.tenant?.clientId,
+              record_company_id: req?.body?.record_company_id ?? req?.user?.company ?? req?.tenant?.companyId,
+            }
+          : {
+              record_client_id: req?.tenant?.clientId,
+              record_company_id: req?.tenant?.companyId,
+            }),
         
       });
 
@@ -245,15 +271,10 @@ route.post(
   }
 );
 
-route.delete("/", verifyRoles(Roles.user_destroyRoles), async (req,res)=>{
+route.delete("/", verifyRoles(Roles.user_destroyRoles), guardUserChange({ withTarget: true }), async (req,res)=>{
   try {
     const id = req.body.id;
-    if(!id) {
-      res.json({error: true, message: "You have to pass id"})
-    }
-    const user = await User.findOne({
-      where: {id: id}
-    })
+    const user = req.targetUser;
     if(user.active) {
       return res.json({error: true, message: "Deactivate User First!"})
     }
@@ -274,7 +295,10 @@ route.delete("/", verifyRoles(Roles.user_destroyRoles), async (req,res)=>{
     } else {
       return res.json({message: "User Doesn't Exist"})
     }
-  } catch(e) {}
+  } catch(e) {
+    console.error("Deleting a user failed:", e?.message || e);
+    return res.status(500).json({ error: true, message: "Something went wrong" });
+  }
 })
 
 // Settled before any file is touched: the upload step replaces the photo of the account named here.
@@ -410,7 +434,7 @@ route.put("/profile/update", ownProfileOnly, uploadFilesProfile(true), async (re
   }
 });
 
-route.put("/", verifyRoles(Roles.user_saveRoles), uploadFilesProfile(true), async (req, res) => {
+route.put("/", verifyRoles(Roles.user_saveRoles), guardUserChange({ withTarget: true }), uploadFilesProfile(true), async (req, res) => {
   try {
     const {
       //basic
@@ -567,7 +591,9 @@ route.put("/", verifyRoles(Roles.user_saveRoles), uploadFilesProfile(true), asyn
       user: updatedUserResponse 
     });
   } catch (err) {
-    return res.json(err);
+    // The error itself names tables and columns: it stays in the log.
+    console.error("Updating a user failed:", err?.message || err);
+    return res.status(500).json({ error: true, message: "Something went wrong" });
   }
 });
 

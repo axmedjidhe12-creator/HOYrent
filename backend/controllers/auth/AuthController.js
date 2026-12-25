@@ -264,7 +264,8 @@ route.post("/login", loginAddressLimiter, loginLimiter, async (req, res) => {
       { expiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN, algorithm: "HS256" }
     );
     user.refresh_token = refreshToken;
-    user.save();
+    // Stored before the answer goes out: the token must work the moment the browser has it.
+    await user.save();
     res.cookie("rt", refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",

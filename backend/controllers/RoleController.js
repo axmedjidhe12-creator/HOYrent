@@ -11,7 +11,28 @@ let Roles = require("../roles")
 const Activity = require("../models/Activity")
 const UserUpload = require("../models/UserUpload");
 const { resolveMediaUrl } = require("../utils/r2Storage");
-const { pruneUserPermissionsForRoleChange } = require("../utils/permissionHelpers");
+const { pruneUserPermissionsForRoleChange, parsePermissionIds } = require("../utils/permissionHelpers");
+const { roleChangeError } = require("../utils/userAccess");
+
+/** Settled before anything changes. `withTarget` when the request names an existing role by its id. */
+const guardRoleChange = ({ withTarget }) => async (req, res, next) => {
+  try {
+    let role = null;
+    if (withTarget) {
+      if (!req.body?.id) return res.json({ error: true, message: "You have to pass id" });
+      role = await Role.findOne({ where: { id: req.body.id } });
+      if (!role) return res.json({ error: true, message: "Role doesn't exist" });
+    }
+    const message = await roleChangeError(req, { role, permissionIds: req.body?.permissions });
+    // Answered like verifyRoles: the website takes a 403 to mean the sign-in has expired.
+    if (message) return res.json({ error: true, message });
+    req.targetRole = role;
+    next();
+  } catch (err) {
+    console.error("Role access check failed:", err?.message || err);
+    return res.status(500).json({ error: true, message: "Something went wrong" });
+  }
+};
 
 //get roles route
 route.get("/", verifyRoles(Roles.role_findAllRoles), async (req, res) => {
@@ -252,7 +273,7 @@ route.get("/permissions_grouped", async (req, res) => {
 });
 
 //create route
-route.post("/", verifyRoles(Roles.role_createRoles), async (req, res) => {
+route.post("/", verifyRoles(Roles.role_createRoles), guardRoleChange({ withTarget: false }), async (req, res) => {
   try {
    const {role, plural, color, parent} = req.body
     let createdRole = await Role.create({
@@ -262,7 +283,10 @@ route.post("/", verifyRoles(Roles.role_createRoles), async (req, res) => {
       parent: parent,
       added_by: req.user.id,
       updated_by: req.user.id,
-      record_client_id: req?.body?.record_client_id ?? req?.user?.client ?? req?.tenant?.clientId ?? null,
+      // Only a super administrator makes a role for another client, or one shared by all of them.
+      record_client_id: req?.tenant?.isSuperAdmin
+        ? req?.body?.record_client_id ?? req?.user?.client ?? req?.tenant?.clientId ?? null
+        : req?.tenant?.clientId,
     });
     // if(parent) {
     //   createdRole.parent = parent
@@ -281,13 +305,12 @@ route.post("/", verifyRoles(Roles.role_createRoles), async (req, res) => {
 });
 
 //update route
-route.put("/", verifyRoles(Roles.role_saveRoles), async (req, res) => {
+route.put("/", verifyRoles(Roles.role_saveRoles), guardRoleChange({ withTarget: true }), async (req, res) => {
    try {
-     const {role, id, parent, plural, color, permissions} = req.body
-     const foundRole = await Role.findOne({
-       where: {id: id} 
-      });
-      if(!foundRole) return res.json({error: true, message: "Role doesn't exist"})
+     const {role, id, parent, plural, color} = req.body
+     const foundRole = req.targetRole
+     // The same list the access check read: ids it did not see are never stored.
+     const permissions = req.body?.permissions ? parsePermissionIds(req.body.permissions) : null
      if(role) {
        foundRole.role = role
      }
@@ -344,15 +367,10 @@ route.put("/", verifyRoles(Roles.role_saveRoles), async (req, res) => {
  });
 
  //delete route
-route.delete("/", verifyRoles(Roles.role_destroyRoles), async (req,res)=>{
+route.delete("/", verifyRoles(Roles.role_destroyRoles), guardRoleChange({ withTarget: true }), async (req,res)=>{
   try {
     const id = req.body.id;
-    if(!id) {
-      res.json({error: true, message: "You have to pass id"})
-    }
-    const role = await Role.findOne({
-      where: {id: id}
-    })
+    const role = req.targetRole
     const users = await User.findAll({
       where: {role_id: id}
     })
@@ -372,7 +390,11 @@ route.delete("/", verifyRoles(Roles.role_destroyRoles), async (req,res)=>{
     } else {
       return res.json({message: "Role Doesn't Exist"})
     }
-  } catch(e) {}
+  } catch(e) {
+    // Without an answer here the request would wait forever.
+    console.error("Deleting a role failed:", e?.message || e);
+    return res.status(500).json({ error: true, message: "Something went wrong" });
+  }
 })
 
 module.exports = route;

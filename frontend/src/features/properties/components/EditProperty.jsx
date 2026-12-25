@@ -1,4 +1,8 @@
 import { toast } from "sonner";
+import { InfoIcon } from "lucide-react";
+import { useSelector } from "react-redux";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { selectCurrentPermissions } from "@/features/auth/store/authSlice";
 import {
   useGetPropertyQuery,
   useUpdatePropertyMutation,
@@ -14,6 +18,8 @@ export default function EditProperty({ propertyId, onSuccess }) {
     isError,
   } = useGetPropertyQuery(propertyId, { skip: !propertyId });
   const [updateProperty, { isLoading: isUpdating }] = useUpdatePropertyMutation();
+  // Administrators verify homes themselves, so the server does not send their edits for review.
+  const isAdmin = useSelector(selectCurrentPermissions).includes("Manage Clients");
 
   const handleSubmit = async (payload) => {
     try {
@@ -24,7 +30,13 @@ export default function EditProperty({ propertyId, onSuccess }) {
         });
         return;
       }
-      toast.success(result?.message || "Property updated");
+      if (result.review) {
+        toast.success("Property updated", {
+          description: "Tenants will see it again once it is verified.",
+        });
+      } else {
+        toast.success(result?.message || "Property updated");
+      }
       onSuccess?.();
     } catch (err) {
       toast.error("Could not update property", {
@@ -51,11 +63,21 @@ export default function EditProperty({ propertyId, onSuccess }) {
   }
 
   return (
-    <PropertyForm
-      mode="edit"
-      initialProperty={property}
-      submitting={isUpdating}
-      onSubmit={handleSubmit}
-    />
+    <div className="flex flex-col gap-4">
+      {property.is_verified && !isAdmin ? (
+        <Alert role="note">
+          <InfoIcon />
+          <AlertDescription>
+            {"This home is verified. If you change its details or photos, it is checked again before tenants see it."}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      <PropertyForm
+        mode="edit"
+        initialProperty={property}
+        submitting={isUpdating}
+        onSubmit={handleSubmit}
+      />
+    </div>
   );
 }

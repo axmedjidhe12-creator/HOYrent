@@ -2318,5 +2318,14 @@
   "Monthly Rent is required": "Kirada bishii waa khasab",
   "An active subscription is required before adding properties. Choose a plan under Subscription.": "Ishtiraak firfircoon ayaa loo baahan yahay ka hor intaadan guri ku darin. Qorshe ka dooro Ishtiraakga.",
   "Your {} subscription expired on {}. Renew it under Subscription to add properties.": "Ishtiraakgaaga {} wuxuu dhacay {}. Ka cusboonaysii Ishtiraakga si aad guri ugu darto.",
-  "Your subscription expired on {}. Renew it under Subscription to add properties.": "Ishtiraakgaagu wuxuu dhacay {}. Ka cusboonaysii Ishtiraakga si aad guri ugu darto."
+  "Your subscription expired on {}. Renew it under Subscription to add properties.": "Ishtiraakgaagu wuxuu dhacay {}. Ka cusboonaysii Ishtiraakga si aad guri ugu darto.",
+  "This home is verified. If you change its details or photos, it is checked again before tenants see it.": "Gurigan waa la xaqiijiyay. Haddii aad beddesho faahfaahintiisa ama sawirradiisa, mar kale ayaa la hubinayaa ka hor inta kiraystayaashu arkin.",
+  "Tenants will see it again once it is verified.": "Kiraystayaashu mar kale ayay arki doonaan marka la xaqiijiyo.",
+  "Only photos this home already has can be kept": "Waxaa la hayn karaa oo kaliya sawirrada guriga hore ugu jiray",
+  "You cannot change an account that has permissions you do not have": "Ma beddeli kartid akoon leh xuquuq aadan adigu haysan",
+  "You cannot give a role that has permissions you do not have": "Ma bixin kartid door leh xuquuq aadan adigu haysan",
+  "You cannot give permissions you do not have": "Ma bixin kartid xuquuq aadan adigu haysan",
+  "Role not found": "Doorka lama helin",
+  "You cannot change a role that has permissions you do not have": "Ma beddeli kartid door leh xuquuq aadan adigu haysan",
+  "You cannot change a role given to accounts that have permissions you do not have": "Ma beddeli kartid door la siiyay akoonno leh xuquuq aadan adigu haysan"
 }
