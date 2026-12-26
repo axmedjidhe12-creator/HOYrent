@@ -3,6 +3,45 @@ const User = require("../models/User");
 const express = require("express");
 const route = express.Router();
 const { notifyUser } = require("../utils/notificationHelpers");
+const {
+  isPushToken,
+  savePushToken,
+  removePushToken,
+} = require("../utils/pushNotifications");
+
+/** The app gives its phone's push token, so notifications reach it while the app is closed. */
+route.post("/push-token", async (req, res) => {
+  try {
+    const { token, language } = req.body || {};
+    if (!isPushToken(token)) {
+      return res.status(400).json({ error: true, message: "Invalid push token" });
+    }
+    await savePushToken({ userId: req.user.id, token, language });
+    return res.json({ message: "Push notifications on" });
+  } catch (err) {
+    console.error("POST /api/notifications/push-token failed:", err?.message || err);
+    return res
+      .status(500)
+      .send({ error: true, message: "Something went wrong" });
+  }
+});
+
+/** The app logs out: its phone stops getting this person's notifications. */
+route.delete("/push-token", async (req, res) => {
+  try {
+    const { token } = req.body || {};
+    if (!isPushToken(token)) {
+      return res.status(400).json({ error: true, message: "Invalid push token" });
+    }
+    await removePushToken({ userId: req.user.id, token });
+    return res.json({ message: "Push notifications off" });
+  } catch (err) {
+    console.error("DELETE /api/notifications/push-token failed:", err?.message || err);
+    return res
+      .status(500)
+      .send({ error: true, message: "Something went wrong" });
+  }
+});
 
 /** Current user's notifications only — role-scoped by to_user. */
 route.get("/", async (req, res) => {

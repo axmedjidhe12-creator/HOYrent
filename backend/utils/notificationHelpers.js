@@ -3,6 +3,7 @@ const Notification = require('../models/Notification');
 const User = require('../models/User');
 const Role = require('../models/Role');
 const Permission = require('../models/Permission');
+const { pushNotification } = require('./pushNotifications');
 
 const ADMIN_PERMISSIONS = [
   'Manage Clients',
@@ -58,6 +59,9 @@ async function notifyUser({
         to_user: toUserId,
       });
     }
+
+    // To the person's phones as well, without waiting: a slow push service never holds up the request.
+    pushNotification(notification);
 
     return notification;
   } catch (err) {
