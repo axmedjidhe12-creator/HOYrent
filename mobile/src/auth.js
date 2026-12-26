@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import * as SecureStore from "expo-secure-store";
 
 import { bindSession, renew, request } from "./api";
+import { forgetPushToken } from "./push";
 
 const STORAGE_KEY = "session";
 const AuthContext = createContext(null);
@@ -93,6 +94,8 @@ export function AuthProvider({ children }) {
   );
 
   const logout = useCallback(async () => {
+    // First, while still signed in: this phone stops getting the person's notifications.
+    await forgetPushToken();
     // The app keeps no cookie, so the token to cancel on the server goes in the request.
     await request("/api/user/logout", { method: "DELETE", body: { token: session?.refreshToken } }).catch(() => {});
     apply(null);

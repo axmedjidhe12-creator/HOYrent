@@ -10,6 +10,7 @@ import * as SecureStore from "expo-secure-store";
 import { request } from "./api";
 import { useAuth } from "./auth";
 import { useLanguage } from "./i18n";
+import { registerPushToken } from "./push";
 
 // The browser preview has no notifications.
 const phone = Platform.OS !== "web";
@@ -128,13 +129,14 @@ const readShown = async (userId) => {
 const saveShown = (userId, id) => SecureStore.setItemAsync(shownKey(userId), String(id)).catch(() => {});
 
 /**
- * Shows the server's new notifications as the phone's own: those that came while the app was
- * closed as soon as it opens, and new ones every 30 seconds while it is open.
- * Reaching a closed app would need a push service (Firebase), which is not set up.
+ * The server's notifications on the phone. With push (the app from 1.1.3, built with Firebase)
+ * the server sends each one, open app or closed, and the phone shows it.
+ * Without push the app shows them itself: those that came while it was closed as soon as it
+ * opens, and new ones every 30 seconds while it is open.
  */
 export function useNotificationAlerts() {
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const userId = user?.id;
 
   useEffect(() => {
@@ -143,6 +145,8 @@ export function useNotificationAlerts() {
     let newest;
     let stopped = false;
     let looking = false;
+    // With push on, the phone has shown them already: the app only keeps count, never shows twice.
+    let pushing = false;
     const look = async () => {
       if (looking) return;
       looking = true;
@@ -155,7 +159,7 @@ export function useNotificationAlerts() {
           .sort((a, b) => a.id - b.id);
         newest = list.reduce((top, item) => Math.max(top, item.id), newest ?? 0);
         await saveShown(userId, newest);
-        if (!fresh.length || !(await Notifications.getPermissionsAsync()).granted) return;
+        if (pushing || !fresh.length || !(await Notifications.getPermissionsAsync()).granted) return;
         const shown = fresh.length > MAX_SHOWN ? fresh.slice(-(MAX_SHOWN - 1)) : fresh;
         for (const item of shown) {
           await Notifications.scheduleNotificationAsync({
@@ -178,14 +182,25 @@ export function useNotificationAlerts() {
         looking = false;
       }
     };
-    askToNotify().catch(() => {});
-    look();
+    const start = async () => {
+      await askToNotify().catch(() => {});
+      pushing = await registerPushToken(language);
+      if (!stopped) look();
+    };
+    start();
     const timer = setInterval(() => AppState.currentState === "active" && look(), EVERY_MS);
     const watch = AppState.addEventListener("change", (state) => state === "active" && look());
+    // Firebase sometimes gives the phone a new token: the server is given it too.
+    const renewed = Notifications.addPushTokenListener(() => {
+      registerPushToken(language).then((on) => {
+        if (!stopped) pushing = on;
+      });
+    });
     return () => {
       stopped = true;
       clearInterval(timer);
       watch.remove();
+      renewed.remove();
     };
-  }, [userId, t]);
+  }, [userId, t, language]);
 }

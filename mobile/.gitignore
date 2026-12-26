@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Firebase settings for push notifications: kept out of the public repository (see app.config.js)
+google-services.json
