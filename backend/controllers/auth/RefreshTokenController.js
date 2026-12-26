@@ -10,15 +10,21 @@ const route = express.Router()
 const { buildCompaniesPayload } = require('../../utils/tenantHelpers');
 const { getBrandingForClient } = require('../../utils/brandingHelpers');
 const { resolveMediaUrl } = require('../../utils/r2Storage');
+const { refreshTokenUserId, tokenStanding, rotateSession, endSessions, setRefreshCookie } = require('../../utils/refreshTokens');
 
 route.post('/reqtoken', async (req, res) => {
-    const refreshToken = req?.cookies?.rt || req?.body?.token
-    const devce = req?.body?.device
+  try {
+    // The phone app sends its token in the body; the website has it only in a cookie.
+    // The body goes first: the app's own cookie store may still hold an older one.
+    const bodyToken = typeof req?.body?.token === 'string' ? req.body.token : null;
+    const refreshToken = bodyToken || req?.cookies?.rt
     if(!refreshToken || typeof refreshToken !== 'string') {
         return res.status(401).send({message: "Unauthorized"});
     }
+    const userId = refreshTokenUserId(refreshToken);
+    if (!userId) return res.sendStatus(403);
     const user = await User.findOne({
-        where: { refresh_token: refreshToken},
+        where: { id: userId },
         include: [
             {
                 model: Permission,
@@ -49,10 +55,24 @@ route.post('/reqtoken', async (req, res) => {
         ] 
     });
 
-    // A disabled or blocked account gets no new access, even with a token from before.
-    if(!user || !user.active || user.blocked) {
+    const standing = user ? tokenStanding(user, refreshToken) : null;
+    if (standing === 'reused') {
+        // A token replaced a while ago came back: a copy of it is in someone else's hands.
+        console.warn(`Refresh token of user ${user.id} was used again after it was replaced: signed out everywhere`);
+        await endSessions(user.id);
+    }
+    // Unknown (signed out, or signed in elsewhere), reused, or a disabled or blocked account: no new access.
+    if(!user || !standing || standing === 'reused' || !user.active || user.blocked) {
         return res.status(403).send({error: true, message: "You are forbidden"});
     }
+
+    // The website always gets a new token, in its cookie. The app gets one in the answer when it says it
+    // keeps it (older app versions do not, and keep their token). A tab whose request crossed another
+    // tab's ('recent') keeps the cookie that tab got: setting one now could leave the browser with the wrong one.
+    const fromCookie = !bodyToken;
+    const rotate = fromCookie ? standing === 'current' : req?.body?.rotate === true;
+    const newRefreshToken = rotate ? await rotateSession(user, standing) : null;
+    if (newRefreshToken && fromCookie) setRefreshCookie(res, newRefreshToken);
 
     // Merge direct permissions and role permissions
     const directPermissions = user.Permissions?.map(p => p.permission) || [];
@@ -62,11 +82,6 @@ route.post('/reqtoken', async (req, res) => {
     const allCompanies = await buildCompaniesPayload(req, user, permissions);
     const branding = await getBrandingForClient(user?.record_client_id);
 
-    jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, { algorithms: ['HS256'] }, (err, decoded) => {
-        if (err || user.id != decoded.id) {
-            return res.sendStatus(403);
-        }
-        
         var fullUrl = resolveMediaUrl(user?.url?.filepath, req);   
 
         const updatedUser =  {
@@ -105,8 +120,12 @@ route.post('/reqtoken', async (req, res) => {
           accessToken: accessToken,
           user: updatedUser,
           branding,
+          ...(newRefreshToken && !fromCookie ? { rt: newRefreshToken } : {}),
         })
-    })
+  } catch (e) {
+    console.error('Token refresh failed:', e.message);
+    res.status(500).json({ error: true, message: 'Something went wrong' });
+  }
 })
 
 

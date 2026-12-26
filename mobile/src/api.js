@@ -58,10 +58,16 @@ export const renew = () => (session ? refresh() : Promise.resolve(false));
 async function askForToken() {
   const { status, data } = await send("/api/user/token/reqtoken", {
     method: "POST",
-    body: { token: session.refreshToken },
+    // `rotate`: this app keeps the new refresh token the server then gives (each one works once).
+    body: { token: session.refreshToken, rotate: true },
   });
   if (status === 200 && data?.accessToken) {
-    session = { ...session, accessToken: data.accessToken, user: data.user ?? session.user };
+    session = {
+      ...session,
+      accessToken: data.accessToken,
+      refreshToken: data.rt || session.refreshToken,
+      user: data.user ?? session.user,
+    };
     onSessionChange(session);
     return true;
   }

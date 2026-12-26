@@ -66,10 +66,20 @@ const User = db.define('User', {
         type: Sequelize.DATE,
         defaultValue: Sequelize.NOW,
     },
+    // SHA-256 fingerprints of the refresh token and of the one it replaced (utils/refreshTokens.js).
     refresh_token: {
         type: Sequelize.STRING,
         allowNull: true,
         defaultValue: '',
+    },
+    previous_refresh_token: {
+        type: Sequelize.STRING(64),
+        allowNull: true,
+        defaultValue: '',
+    },
+    refresh_rotated_at: {
+        type: Sequelize.DATE,
+        allowNull: true,
     },
     reset_password_token: {
         type: Sequelize.STRING,
@@ -124,7 +134,7 @@ const User = db.define('User', {
     },
 })
 // Password hashes and sign-in tokens never leave the server, whichever route sends the account.
-const SECRET_FIELDS = ['password', 'refresh_token', 'reset_password_token', 'registration_token', 'confirmation_token', 'device_otp'];
+const SECRET_FIELDS = ['password', 'refresh_token', 'previous_refresh_token', 'refresh_rotated_at', 'reset_password_token', 'registration_token', 'confirmation_token', 'device_otp'];
 User.prototype.toJSON = function () {
     const data = { ...this.get({ plain: true }) };
     for (const field of SECRET_FIELDS) delete data[field];

@@ -11,6 +11,7 @@ const { sendEmailLink, isEmailConfigured } = require("../../middlewares/emailCon
 const route = express.Router();
 require("dotenv").config();
 const { hashPassword, verifyPassword, transitKey, readPasswords } = require("../../utils/passwordCrypto");
+const { startSession, setRefreshCookie } = require("../../utils/refreshTokens");
 const { buildCompaniesPayload } = require("../../utils/tenantHelpers");
 const { getBrandingForClient } = require("../../utils/brandingHelpers");
 const { resolveMediaUrl } = require("../../utils/r2Storage");
@@ -235,23 +236,11 @@ route.post("/login", loginAddressLimiter, loginLimiter, readPasswords("password"
       company: updatedUser.company_id,
     };
     
-    const refreshData = {
-      id: updatedUser.id,
-    };
     const accessToken = generateAccessToken(userData);
-    const refreshToken = jwt.sign(
-      refreshData,
-      process.env.REFRESH_TOKEN_SECRET,
-      { expiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN, algorithm: "HS256" }
-    );
-    user.refresh_token = refreshToken;
-    // Stored before the answer goes out: the token must work the moment the browser has it.
+    // Only its fingerprint is stored. Saved before the answer goes out: the token must work the moment the browser has it.
+    const refreshToken = startSession(user);
     await user.save();
-    res.cookie("rt", refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      maxAge: convertToMilliseconds(process.env.REFRESH_TOKEN_EXPIRES_IN),
-    });
+    setRefreshCookie(res, refreshToken);
 
     const responseData = {
       user: updatedUser,
@@ -276,23 +265,6 @@ function generateAccessToken(user) {
     expiresIn: process.env.ACCESS_TOKEN_EXPIRES_IN,
     algorithm: "HS256",
   });
-}
-
-function convertToMilliseconds(timeString) {
-  const unit = timeString.slice(-1);
-  const value = parseInt(timeString.slice(0, -1));
-  switch (unit) {
-    case "s":
-      return value * 1000;
-    case "m":
-      return value * 60 * 1000;
-    case "h":
-      return value * 60 * 60 * 1000;
-    case "d":
-      return value * 24 * 60 * 60 * 1000;
-    default:
-      throw new Error("Invalid time unit specified");
-  }
 }
 
 // Reset links have a key of their own, so one can never pass as an access token.
@@ -396,6 +368,7 @@ route.post("/set_new_password", readPasswords("newPassword"), async (req, res) =
     user.reset_password_token = "";
     // Whoever was logged in with the old password has to log in again.
     user.refresh_token = "";
+    user.previous_refresh_token = "";
     user.confirmed = true;
     await user.save();
     return res.json({ message: "Successfully Updated" });
@@ -540,18 +513,9 @@ route.post("/register", signupLimiter, readPasswords("password"), async (req, re
       client: updatedUser.client_id,
       company: updatedUser.company_id,
     });
-    const refreshToken = jwt.sign(
-      { id: updatedUser.id },
-      process.env.REFRESH_TOKEN_SECRET,
-      { expiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN, algorithm: "HS256" }
-    );
-    user.refresh_token = refreshToken;
+    const refreshToken = startSession(user);
     await user.save();
-    res.cookie("rt", refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      maxAge: convertToMilliseconds(process.env.REFRESH_TOKEN_EXPIRES_IN),
-    });
+    setRefreshCookie(res, refreshToken);
 
     return res.json({
       user: updatedUser,
