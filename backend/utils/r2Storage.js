@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { S3Client, PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
+const { needsSignature, signedQuery } = require('./mediaLinks');
 
 const FOLDERS = {
   USER_PROFILE: 'uploads/users/profile',
@@ -78,13 +79,16 @@ const resolveMediaUrl = (filepath, req) => {
   const key = String(filepath).replace(/^\//, '');
   const base = getPublicBaseUrl();
   if (base) {
+    // A public R2 bucket shows its files to anyone: profile photos there are not protected.
     return `${base}/${key}`;
   }
 
+  // Profile photos open only through a signed link (see mediaLinks.js).
+  const signed = needsSignature(key) ? `?${signedQuery(key)}` : '';
   if (req) {
-    return `${req.protocol}://${req.get('host')}/${key}`;
+    return `${req.protocol}://${req.get('host')}/${key}${signed}`;
   }
-  return `/${key}`;
+  return `/${key}${signed}`;
 };
 
 const buildKey = (folder, originalName, suffix = '') => {

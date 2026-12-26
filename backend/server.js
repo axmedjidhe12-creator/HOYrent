@@ -14,6 +14,7 @@ const http = require('http');
 const path = require('path');
 const fs = require('fs');
 const { rateLimit } = require('express-rate-limit');
+const { secondsLeft } = require('./utils/mediaLinks');
 
 const initializeModules = require('./modules/index');
 const { initializeAssociations } = initializeModules;
@@ -306,7 +307,7 @@ const isAllowedUploadReferer = (referer) => {
     );
 };
 
-const sendUploadFile = (res, folderPath, filename) => {
+const sendUploadFile = (res, folderPath, filename, headers = {}) => {
     // The name arrives decoded, so "..%2F" would otherwise walk out of the upload folder.
     if (filename !== path.basename(filename) || /[\\/\0]/.test(filename) || filename.startsWith('.')) {
         return res.status(404).send('File not found');
@@ -322,11 +323,24 @@ const sendUploadFile = (res, folderPath, filename) => {
         res.setHeader('Access-Control-Allow-Origin', '*');
         res.setHeader('Access-Control-Allow-Methods', 'GET');
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+        for (const [name, value] of Object.entries(headers)) res.setHeader(name, value);
         res.sendFile(filePath);
     });
 };
 
-for (const folder of ['common', 'users/profile', 'landlords', 'properties']) {
+// Profile photos open only through the signed link the server hands out (utils/mediaLinks.js):
+// a Referer header, which any program can send, is not enough for them.
+app.get('/uploads/users/profile/:filename', (req, res) => {
+    const left = secondsLeft(`uploads/users/profile/${req.params.filename}`, req.query);
+    if (!left) {
+        return res.status(403).json({ error: true, message: "You are not authorized" });
+    }
+    sendUploadFile(res, path.join(__dirname, 'files', 'uploads', 'users', 'profile'), req.params.filename, {
+        'Cache-Control': `private, max-age=${left}`,
+    });
+});
+
+for (const folder of ['common', 'landlords', 'properties']) {
     app.get(`/uploads/${folder}/:filename`, (req, res) => {
         if (!isAllowedUploadReferer(req?.headers?.referer)) {
             return res.json({ error: true, message: "You are not authorized" });
