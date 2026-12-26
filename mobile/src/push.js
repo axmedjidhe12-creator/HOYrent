@@ -4,6 +4,7 @@
 // while it is open (useNotificationAlerts in device.js).
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
+import * as Updates from "expo-updates";
 import { Platform } from "react-native";
 
 import { request } from "./api";
@@ -18,7 +19,8 @@ let given = null;
 const pushToken = async () => (await Notifications.getExpoPushTokenAsync({ projectId })).data;
 
 /**
- * Gives the server this phone's token, with the language its notifications are to be in.
+ * Gives the server this phone's token, with the language its notifications are to be in and the
+ * app's runtime, so news of a published app update reaches only the phones it is for.
  * True when the server took it; false when this phone has none (no Firebase, no permission).
  */
 export async function registerPushToken(language) {
@@ -26,7 +28,8 @@ export async function registerPushToken(language) {
   try {
     if (!(await Notifications.getPermissionsAsync()).granted) return false;
     const token = await pushToken();
-    await request(PATH, { method: "POST", body: { token, language } });
+    const runtime = Updates.runtimeVersion ?? null;
+    await request(PATH, { method: "POST", body: { token, language, runtime } });
     given = token;
     return true;
   } catch {

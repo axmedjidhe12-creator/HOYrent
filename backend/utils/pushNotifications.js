@@ -16,8 +16,13 @@ const MAX_TOKENS_PER_USER = 5;
 const TOKEN_PATTERN = /^Expo(nent)?PushToken\[[^\]\s]{10,200}\]$/;
 const LANGUAGES = ['en', 'so'];
 
+// An app runtime is its app version, such as 1.1.3.
+const RUNTIME_PATTERN = /^[0-9A-Za-z.-]{1,20}$/;
+
 const isPushToken = (token) => typeof token === 'string' && TOKEN_PATTERN.test(token);
 const pickLanguage = (language) => (LANGUAGES.includes(language) ? language : 'en');
+const isRuntime = (runtime) => typeof runtime === 'string' && RUNTIME_PATTERN.test(runtime);
+const pickRuntime = (runtime) => (isRuntime(runtime) ? runtime : null);
 
 // The website's and the app's Somali words, with the website's translator. When the frontend
 // or the app is not next to the server, the notification is sent in English.
@@ -40,16 +45,15 @@ function toSomali(text) {
 }
 
 /** Keeps a phone's token for this person: a phone that changes account moves to the new one. */
-async function savePushToken({ userId, token, language }) {
-  const lang = pickLanguage(language);
+async function savePushToken({ userId, token, language, runtime }) {
+  const fields = { user_id: userId, language: pickLanguage(language), runtime: pickRuntime(runtime) };
   const existing = await PushToken.findOne({ where: { token } });
   if (existing) {
-    existing.user_id = userId;
-    existing.language = lang;
+    existing.set(fields);
     existing.changed('updatedAt', true);
     await existing.save();
   } else {
-    await PushToken.create({ user_id: userId, token, language: lang });
+    await PushToken.create({ ...fields, token });
   }
 
   // Only the newest few phones of one person are kept.
@@ -147,10 +151,43 @@ async function pushNotification(notification) {
   }
 }
 
+const UPDATE_TITLE = 'HooyRent update';
+const UPDATE_BODY = 'A new version of the app is ready. Open the app to get it.';
+
+/**
+ * Tells the phones of one app runtime that a new version has been published, so it is known
+ * while the app is closed. Opening the app brings the version in. A phone whose app has not said
+ * its runtime (before this was added, all of them 1.1.3) is told as well.
+ * Gives the number of phones it was sent to; throws when Expo cannot be reached.
+ */
+async function announceUpdate({ runtime }) {
+  if (!isRuntime(runtime)) throw new Error(`Not an app runtime: ${runtime}`);
+  const phones = await PushToken.findAll({
+    where: { [Op.or]: [{ runtime }, { runtime: null }] },
+  });
+  const messages = phones.map((phone) => {
+    const say = phone.language === 'so' ? toSomali : (text) => text;
+    return {
+      to: phone.token,
+      title: say(UPDATE_TITLE),
+      body: say(UPDATE_BODY),
+      data: { type: 'update', runtime },
+      channelId: CHANNEL,
+      priority: 'high',
+      sound: 'default',
+    };
+  });
+  for (let start = 0; start < messages.length; start += BATCH) {
+    await sendBatch(messages.slice(start, start + BATCH));
+  }
+  return messages.length;
+}
+
 module.exports = {
   isPushToken,
   savePushToken,
   removePushToken,
   pushNotification,
+  announceUpdate,
   toSomali,
 };

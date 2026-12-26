@@ -12,11 +12,11 @@ const {
 /** The app gives its phone's push token, so notifications reach it while the app is closed. */
 route.post("/push-token", async (req, res) => {
   try {
-    const { token, language } = req.body || {};
+    const { token, language, runtime } = req.body || {};
     if (!isPushToken(token)) {
       return res.status(400).json({ error: true, message: "Invalid push token" });
     }
-    await savePushToken({ userId: req.user.id, token, language });
+    await savePushToken({ userId: req.user.id, token, language, runtime });
     return res.json({ message: "Push notifications on" });
   } catch (err) {
     console.error("POST /api/notifications/push-token failed:", err?.message || err);

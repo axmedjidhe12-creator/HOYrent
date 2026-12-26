@@ -2,7 +2,8 @@ const db = require('../database')
 const Sequelize = require('sequelize')
 
 // A phone that wants notifications while the app is closed: its Expo push token, the person
-// signed in on it, and the language the app shows (the phone shows the text as it is sent).
+// signed in on it, the language the app shows (the phone shows the text as it is sent), and the
+// app's runtime, which decides which app updates reach it (empty for an app that has not said).
 const PushToken = db.define('PushToken', {
    id: {
       type: Sequelize.INTEGER,
@@ -23,6 +24,10 @@ const PushToken = db.define('PushToken', {
       type: Sequelize.STRING(5),
       allowNull: false,
       defaultValue: 'en',
+   },
+   runtime: {
+      type: Sequelize.STRING(20),
+      allowNull: true,
    },
 })
 

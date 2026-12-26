@@ -1,6 +1,7 @@
 // Brings a published change to the phone without reinstalling, and says when it has arrived.
 // The app looks when it opens and when it comes back. A change that arrives soon after opening is
 // applied at once; one that arrives while the app is in use waits, with a notice to restart.
+// The news that a change is ready reaches the closed app as a push (backend/scripts/announce-update.js).
 import { useEffect, useRef, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -105,14 +106,15 @@ export function UpdateWatcher() {
     return () => watch.remove();
   }, []);
 
-  // A change has been downloaded.
+  // A change has been downloaded. Just after opening it goes in at once, and after the restart a
+  // line says so; the news that it was ready came earlier, as a push to the closed app.
   useEffect(() => {
     if (!arrived) return undefined;
-    announce(words.current.t("HooyRent update"), words.current.t("A new version of the app has arrived."));
     if (Date.now() - STARTED < JUST_OPENED) {
       restart();
       return undefined;
     }
+    announce(words.current.t("HooyRent update"), words.current.t("A new version of the app has arrived."));
     setWaiting(arrived);
     let leftAt = null;
     const watch = AppState.addEventListener("change", (state) => {
