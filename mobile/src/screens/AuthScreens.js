@@ -282,7 +282,7 @@ export function SignupScreen({ navigation, route }) {
       if (!form[name].trim()) found[name] = "This field is required.";
     }
     if (!found.email && !EMAIL.test(form.email.trim())) found.email = "Enter a valid email address.";
-    if (!found.password && form.password.length < 6) found.password = "Password must be at least 6 characters.";
+    if (!found.password && form.password.length < 8) found.password = "Password must be at least 8 characters.";
     else if (!found.confirmPassword && form.password !== form.confirmPassword) {
       found.confirmPassword = "Passwords do not match.";
     }

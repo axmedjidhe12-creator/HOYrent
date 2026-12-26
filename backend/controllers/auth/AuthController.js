@@ -12,6 +12,7 @@ const route = express.Router();
 require("dotenv").config();
 const { hashPassword, verifyPassword, transitKey, readPasswords } = require("../../utils/passwordCrypto");
 const { startSession, setRefreshCookie } = require("../../utils/refreshTokens");
+const { passwordTooShort, PASSWORD_TOO_SHORT } = require("../../utils/passwordRules");
 const { buildCompaniesPayload } = require("../../utils/tenantHelpers");
 const { getBrandingForClient } = require("../../utils/brandingHelpers");
 const { resolveMediaUrl } = require("../../utils/r2Storage");
@@ -360,8 +361,8 @@ route.post("/set_new_password", readPasswords("newPassword"), async (req, res) =
       return res.json({ error: true, message: "This reset link is wrong, already used or expired. Ask for a new one." });
     }
     if (!newPassword) return res.json({ error: false, message: "Valid Token" });
-    if (typeof newPassword !== "string" || newPassword.length < 6) {
-      return res.json({ error: true, message: "Password must be at least 6 characters." });
+    if (typeof newPassword !== "string" || passwordTooShort(newPassword)) {
+      return res.json({ error: true, message: PASSWORD_TOO_SHORT });
     }
 
     user.password = await hashPassword(newPassword);
@@ -416,8 +417,8 @@ route.post("/register", signupLimiter, readPasswords("password"), async (req, re
     if (!email) {
       return res.json({ error: true, message: "Email is required!" });
     }
-    if (!password || String(password).length < 6) {
-      return res.json({ error: true, message: "Password must be at least 6 characters." });
+    if (!password || passwordTooShort(password)) {
+      return res.json({ error: true, message: PASSWORD_TOO_SHORT });
     }
 
     const usernameFound = await User.findOne({ where: { username } });

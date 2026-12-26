@@ -67,8 +67,8 @@ export function SignupForm({ className, ...props }) {
     setError("");
 
     const errors = getFieldErrors(event.currentTarget);
-    if (!errors.password && form.password.length < 6) {
-      errors.password = "Password must be at least 6 characters.";
+    if (!errors.password && form.password.length < 8) {
+      errors.password = "Password must be at least 8 characters.";
     } else if (!errors.confirmPassword && form.password !== form.confirmPassword) {
       errors.confirmPassword = "Passwords do not match.";
     }

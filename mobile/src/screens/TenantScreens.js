@@ -809,7 +809,7 @@ export function PasswordScreen({ navigation }) {
   const submit = async () => {
     const found = {};
     if (!form.old_password) found.old_password = "This field is required.";
-    if (form.password.length < 6) found.password = "Password must be at least 6 characters.";
+    if (form.password.length < 8) found.password = "Password must be at least 8 characters.";
     else if (form.password !== form.confirm) found.confirm = "Passwords do not match.";
     setErrors(found);
     if (Object.keys(found).length) return;
@@ -834,7 +834,7 @@ export function PasswordScreen({ navigation }) {
         {t("Use a strong password you do not reuse elsewhere.")}
       </Txt>
       {field("old_password", "Current Password", "Enter current password")}
-      {field("password", "New Password", "At least 6 characters")}
+      {field("password", "New Password", "At least 8 characters")}
       {field("confirm", "Confirm New Password", "Re-enter new password")}
       <Button title={t("Update Password")} busy={busy} onPress={submit} />
     </AccountPage>

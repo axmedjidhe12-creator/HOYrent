@@ -17,7 +17,7 @@ const schema = {
   password: {
     type: "password",
     label: "New Password",
-    placeholder: "At least 6 characters",
+    placeholder: "At least 8 characters",
     group: 1,
     required: true,
   },

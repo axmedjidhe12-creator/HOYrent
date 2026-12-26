@@ -29,8 +29,8 @@ export default function ResetPasswordPage() {
     event.preventDefault();
     const errors = getFieldErrors(event.currentTarget);
     // The same rules as on the sign-up page.
-    if (!errors.password && form.password.length < 6) {
-      errors.password = "Password must be at least 6 characters.";
+    if (!errors.password && form.password.length < 8) {
+      errors.password = "Password must be at least 8 characters.";
     } else if (!errors.confirmPassword && form.password !== form.confirmPassword) {
       errors.confirmPassword = "Passwords do not match.";
     }
@@ -52,7 +52,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <AuthLayout title="Choose a new password" description="Use at least 6 characters.">
+    <AuthLayout title="Choose a new password" description="Use at least 8 characters.">
       <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
         {error ? <ErrorAlert title="Password not changed" description={error} /> : null}
         <AuthField

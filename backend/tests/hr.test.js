@@ -29,6 +29,8 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const PASSWORD = 'Test-Passw0rd!';
 const STORAGE = fs.mkdtempSync(path.join(os.tmpdir(), 'hr-test-files-'));
 const env = { ...process.env, DB_NAME: TEST_DB, PORT: String(PORT), NODE_ENV: 'test', HR_STORAGE_DIR: STORAGE, ENABLE_ENCRYPTION: 'false', RATE_LIMITING: 'false',
+    // The tests send passwords as they are, not RSA-encrypted like the website and the app.
+    PASSWORD_PLAIN_ALLOWED: 'true',
     SMTP_HOST: '127.0.0.1', SMTP_PORT: String(SMTP_PORT), SMTP_USER: '', SMTP_PASSWORD: '', MAIL_FROM: 'HooyRent <no-reply@example.test>', FRONTEND_URL: 'http://localhost:5173' };
 
 let conn;

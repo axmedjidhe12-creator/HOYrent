@@ -17,6 +17,7 @@ const { FOLDERS, uploadFile, deleteObject, resolveMediaUrl } = require("../utils
 const { replaceUserExtraPermissions } = require("../utils/permissionHelpers");
 const { userChangeError } = require("../utils/userAccess");
 const { hashPassword, verifyPassword, readPasswords } = require("../utils/passwordCrypto");
+const { passwordTooShort, PASSWORD_TOO_SHORT, requireLongPassword } = require("../utils/passwordRules");
 
 /**
  * Settled before any file is touched: the upload step replaces the photo of the account named here.
@@ -178,6 +179,7 @@ route.post(
   verifyRoles(Roles.user_createRoles),
   guardUserChange({ withTarget: false }),
   readPasswords("password"),
+  requireLongPassword("password", { required: true }),
   checkUsernameOrPasswordExist,
   uploadFilesProfile(false),
   async (req, res) => {
@@ -343,10 +345,10 @@ route.put("/profile/update", ownProfileOnly, readPasswords("old_password", "pass
           message: "Current password and new password are required",
         });
       }
-      if (String(password).length < 6) {
+      if (passwordTooShort(password)) {
         return res.json({
           error: true,
-          message: "New password must be at least 6 characters",
+          message: PASSWORD_TOO_SHORT,
         });
       }
 
@@ -435,7 +437,7 @@ route.put("/profile/update", ownProfileOnly, readPasswords("old_password", "pass
   }
 });
 
-route.put("/", verifyRoles(Roles.user_saveRoles), guardUserChange({ withTarget: true }), readPasswords("password"), uploadFilesProfile(true), async (req, res) => {
+route.put("/", verifyRoles(Roles.user_saveRoles), guardUserChange({ withTarget: true }), readPasswords("password"), requireLongPassword("password"), uploadFilesProfile(true), async (req, res) => {
   try {
     const {
       //basic
