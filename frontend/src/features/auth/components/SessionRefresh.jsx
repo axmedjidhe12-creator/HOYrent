@@ -3,25 +3,27 @@ import { useDispatch, useSelector } from "react-redux";
 import { useRefreshTokenMutation } from "@/features/auth/api/authApiSlice";
 import {
   setCredentials,
-  selectCurrentToken,
+  logOut,
+  sessionRestoreEnded,
+  selectSessionRestoring,
 } from "@/features/auth/store/authSlice";
 import { setBranding } from "@/features/settings/store/brandingSlice";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
- * Refreshes the session (and therefore permissions/role/branding) once on
- * every app load. Without this, a page refresh keeps the stale user cached in
- * localStorage until the access token expires or the user logs in again.
+ * The access token is never stored (see authSlice), so a returning visitor gets a new one here,
+ * with the sign-in cookie, before any page opens. The same answer brings the person's current
+ * permissions, role and branding.
  */
 export default function SessionRefresh({ children }) {
   const dispatch = useDispatch();
-  const token = useSelector(selectCurrentToken);
+  const restoring = useSelector(selectSessionRestoring);
   const [refreshToken] = useRefreshTokenMutation();
   const didRun = useRef(false);
 
   useEffect(() => {
-    if (didRun.current) return;
+    if (didRun.current || !restoring) return;
     didRun.current = true;
-    if (!token) return;
 
     (async () => {
       try {
@@ -36,13 +38,25 @@ export default function SessionRefresh({ children }) {
           if (result?.branding && !result.branding.error) {
             dispatch(setBranding(result.branding));
           }
+        } else {
+          dispatch(logOut());
         }
-      } catch {
-        // Keep the existing session; it will be re-validated on the next
-        // authenticated request (401/403 -> reauth flow).
+      } catch (error) {
+        // Refused (signed out, signed in elsewhere, run out): sign in again.
+        // No answer at all (server down): the person stays known, and the next visit asks again.
+        if (error?.status === 401 || error?.status === 403) dispatch(logOut());
+        else dispatch(sessionRestoreEnded());
       }
     })();
-  }, [token, refreshToken, dispatch]);
+  }, [restoring, refreshToken, dispatch]);
+
+  if (restoring) {
+    return (
+      <div className="flex min-h-svh items-center justify-center">
+        <Spinner className="size-6 text-muted-foreground" />
+      </div>
+    );
+  }
 
   return children;
 }
