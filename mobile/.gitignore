@@ -42,3 +42,7 @@ yarn-error.*
 
 # Firebase settings for push notifications: kept out of the public repository (see app.config.js)
 google-services.json
+
+# The Android signing key and its passwords, as "eas credentials" downloads them
+credentials.json
+credentials/
