@@ -7,7 +7,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "icon": {
+        "light": "./assets/icon-light.png",
+        "dark": "./assets/icon.png"
+      }
     },
     "android": {
       "package": "com.hooyrent.app",
@@ -20,8 +24,8 @@
       ],
       "versionCode": 5,
       "adaptiveIcon": {
-        "backgroundColor": "#161C2E",
-        "foregroundImage": "./assets/android-icon-foreground.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/android-icon-foreground-light.png"
       },
       "runtimeVersion": {
         "policy": "appVersion"
@@ -31,6 +35,13 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      [
+        "./plugins/withDayNightIcon",
+        {
+          "backgroundColor": "#161C2E",
+          "foregroundImage": "./assets/android-icon-foreground-night.png"
+        }
+      ],
       "expo-secure-store",
       "expo-font",
       [
